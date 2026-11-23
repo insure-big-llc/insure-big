@@ -20,7 +20,9 @@
  *
  * Pure module: imports only forms-parts.js.
  */
-import { contactFields } from './forms-parts.js';
+import { address, contactFields, ENTITY_TYPES, heading, text, area, num, money, yn, pick, many } from './forms-parts.js';
+
+const WC_CONTACT = ['Call', 'Text', 'Email'];
 
 export const SERVICE_FORMS = {
   referral: {
@@ -63,6 +65,99 @@ export const SERVICE_FORMS = {
           { name: 'fullName', label: 'Their name', type: 'text', required: true, maxLength: 100, width: 'full' },
           ...contactFields({ email: { required: false, placeholder: 'name@example.com' }, phone: { hint: 'We will call or email. We will not text.' } }),
           { name: 'permission', label: 'I have their permission to share these details with Ballentine Insurance Group.', type: 'attest', required: true, requiredMessage: 'Please confirm you have their permission.', width: 'full' },
+        ],
+      },
+    ],
+  },
+
+  // ── Workers' compensation quote request ─────────────────────────────────────
+  // From the Jotform "Workers Compensation Quote request form". Changes, all approved:
+  //   - "Year business established" and "Year business started" were the same question
+  //     twice; it is asked once.
+  //   - The address is split into street, city, state and ZIP (the original was one box).
+  //   - "Your name" is added: the original had only owner names, and a lead needs a person.
+  //   - "Owner payroll (if applicable)" is optional (it was marked required).
+  //   - "Corporation" was listed twice in the entity types.
+  //   - The consent line asks only for a call or email; a text message is a separate
+  //     optional box, as on the quote form.
+  'workers-comp': {
+    id: 'workers-comp',
+    label: 'Workers\u2019 compensation',
+    blurb: 'A workers\u2019 compensation quote.',
+    page: '/forms/workers-comp',
+    route: 'commercial',
+    title: 'Workers\u2019 compensation quote request',
+    intro:
+      'Tell us about your business and your payroll, and a licensed agent will compare workers\u2019 compensation options across our carriers. It takes about five minutes.',
+    consentNote:
+      'By sending this form you agree to be contacted by Ballentine Insurance Group by phone or email about your quote. Your information will never be sold or shared.',
+    upload: { label: 'Your current policy or other documents', hint: 'Optional. It helps us quote faster.' },
+    submitLabel: 'Send my quote request',
+    success: {
+      title: 'Thank you. We have your request.',
+      list: [
+        'A licensed agent reviews your details, usually the same business day.',
+        'We compare options across our carriers and come back with a recommendation, not just a price.',
+        'Nothing is bound and nothing is charged until you say yes.',
+      ],
+    },
+    steps: [
+      {
+        id: 'business',
+        title: 'Your business',
+        intro: 'The basics, so we can price it properly.',
+        fields: [
+          text('businessName', 'Legal business name', { required: true, autocomplete: 'organization', maxLength: 120, width: 'full' }),
+          text('dba', 'DBA or trade name', { hint: 'If different.', maxLength: 120, width: 'full' }),
+          ...address.map((f) => (f.name === 'street' ? { ...f, label: 'Address of operations', hint: 'The physical location where the work is done.' } : f)),
+          yn('multipleLocations', 'Do you operate at multiple locations?', { width: 'full' }),
+          { name: 'businessStartYear', label: 'Year the business was established', type: 'text', required: true, inputmode: 'numeric', maxLength: 4, placeholder: '2018', pattern: 'year', width: 'half' },
+          pick('entityType', 'Entity type', ENTITY_TYPES, { required: true }),
+          text('ownerNames', 'Owner name(s)', { required: true, maxLength: 140 }),
+          { name: 'fein', label: 'FEIN', type: 'text', inputmode: 'numeric', maxLength: 10, placeholder: '12-3456789', pattern: 'fein', hint: 'Optional. Used only for quoting, never shared or published.', sensitive: true, width: 'half' },
+          pick('industry', 'Primary industry category', ['Retail', 'Service', 'Construction', 'Manufacturing', 'Medical', 'Office', 'Other'], { width: 'full' }),
+          area('operations', 'Detailed description of operations', { required: true, hint: 'What kind of work is performed? What do employees do day to day?' }),
+        ],
+      },
+      {
+        id: 'people',
+        title: 'Employees and payroll',
+        intro: 'Roughly is fine. We will confirm the detail.',
+        fields: [
+          num('fullTimeEmployees', 'Number of full time employees', { required: true, hint: '30 or more hours a week.' }),
+          num('partTimeEmployees', 'Number of part time employees', { required: true, hint: 'Less than 30 hours a week.' }),
+          money('annualPayroll', 'Annual payroll estimate', { required: true, hint: 'For the current or the coming year.' }),
+          money('ownerPayroll', 'Owner payroll, if applicable', { hint: 'Leave blank if there are no owners to cover.' }),
+          money('annualRevenue', 'Estimated annual revenue', { required: true, hint: 'A new venture can give an estimate.', width: 'full' }),
+          yn('subcontractors', 'Do you use subcontractors?', { required: true }),
+          yn('employeeDriving', 'Do any employees travel or drive personal or company vehicles?', { required: true }),
+          yn('outOfState', 'Do employees travel out of state or work remotely?', { required: true }),
+          yn('benefits', 'Do you provide health insurance or other employee benefits?', { required: true }),
+          yn('safetyPrograms', 'Any safety or training programs in place?', { required: true }),
+        ],
+      },
+      {
+        id: 'history',
+        title: 'Coverage and history',
+        intro: 'What you have now, and what has happened.',
+        fields: [
+          yn('currentlyCovered', 'Do you currently have workers\u2019 compensation coverage?', { required: true }),
+          text('currentCarrier', 'Current carrier', { hint: 'Leave blank if this is new business.', maxLength: 100, width: 'full' }),
+          yn('claims5yr', 'Any claims in the past 5 years?', { required: true }),
+          many('otherQuotes', 'Interested in other quotes for your business?', [
+            'General Liability', 'Property Coverage', 'Commercial Auto', 'Professional Liability (E&O or D&O)', 'Key Man Life policy', 'Umbrella',
+          ]),
+          area('comments', 'Anything else we should know about your operations?'),
+        ],
+      },
+      {
+        id: 'contact',
+        title: 'How to reach you',
+        intro: 'So we know who to come back to.',
+        fields: [
+          { name: 'fullName', label: 'Your name', type: 'text', required: true, autocomplete: 'name', maxLength: 100, width: 'full' },
+          ...contactFields(),
+          { name: 'preferredContact', label: 'Preferred contact method', type: 'radio', required: true, options: WC_CONTACT, width: 'full' },
         ],
       },
     ],

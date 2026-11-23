@@ -80,6 +80,7 @@ const showSwitch = forms.length > 1;
               </li>
             ))}
           </ol>
+          <p class="qf-stepcount" data-qf-stepcount aria-hidden="true"></p>
 
           <div data-qf-body>
             {f.steps.map((step, si) => (
@@ -496,6 +497,8 @@ const showSwitch = forms.length > 1;
       form.querySelector('[data-qf-next]').hidden = last;
       form.querySelector('[data-qf-submit]').hidden = !last;
       form.querySelector('[data-qf-status]').textContent = '';
+      const count = form.querySelector('[data-qf-stepcount]');
+      if (count) count.textContent = `Step ${index + 1} of ${steps.length}`;
       if (focus) {
         const legend = steps[index].querySelector('.qf-legend');
         legend.focus({ preventScroll: true });
@@ -786,8 +789,11 @@ const showSwitch = forms.length > 1;
     background: #ececec; color: var(--color-ink);
   }
   .qf-progress-item.is-current .qf-progress-num { background: var(--color-brand-500); }
+  .qf-stepcount { display: none; margin: -0.75rem 0 1rem; font-size: 0.9375rem; font-weight: 600; color: var(--color-ink-muted); }
+  /* On a phone the labels crowd a four or six step bar, so it shows "Step 2 of 4" instead. */
   @media (max-width: 560px) {
-    .qf-progress-item:not(.is-current) .qf-progress-label { visibility: hidden; }
+    .qf-progress-label { display: none; }
+    .qf-js .qf-stepcount { display: block; }
   }
 
   .qf-step { border: 0; margin: 0 0 2rem; padding: 0; min-width: 0; }
