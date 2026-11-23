@@ -346,4 +346,132 @@ export const SERVICE_FORMS = {
       },
     ],
   },
+
+  // ── Contractor insurance questionnaire ──────────────────────────────────────
+  // From the Jotform "Commercial Contractor Insurance Questionnaire". Changes, all approved:
+  //   - The trade was asked twice (one choice, one tick list, the same 17 trades). It is asked
+  //     once, as a tick list, because a contractor often does more than one trade.
+  //   - Only landscaping and HVAC had follow up questions, so only those are here. Plumbing and
+  //     electrical had empty sections in the Jotform; add questions to this file when Bret and
+  //     Pete decide what to ask for them.
+  //   - The page promised "upload supporting documents" but had no upload. It has one now.
+  //   - "Your name" is added (the Jotform had no contact person), and "States worked in" is a
+  //     text box where the Jotform had a 50 state list.
+  contractor: {
+    id: 'contractor',
+    label: 'Contractor',
+    blurb: 'A contractor insurance quote.',
+    page: '/forms/contractor',
+    route: 'commercial',
+    title: 'Contractor insurance questionnaire',
+    intro:
+      'Tell us about your contracting operations, your employees and the jobs you take, and upload supporting documents if you have them. A licensed agent will compare options across our carriers.',
+    consentNote:
+      'By sending this form you agree to be contacted by Ballentine Insurance Group by phone or email about your quote.',
+    upload: { label: 'Supporting documents', hint: 'Optional. For example your current policy, loss runs, or a list of equipment.' },
+    submitLabel: 'Send my questionnaire',
+    success: {
+      title: 'Thank you. We have your questionnaire.',
+      list: [
+        'A licensed agent reviews your details, usually the same business day.',
+        'We compare options across our carriers and come back with a recommendation, not just a price.',
+        'Nothing is bound and nothing is charged until you say yes.',
+      ],
+    },
+    steps: [
+      {
+        id: 'business',
+        title: 'Your business',
+        intro: 'Who you are and how to reach you.',
+        fields: [
+          text('businessName', 'Legal business name', { required: true, autocomplete: 'organization', maxLength: 120, width: 'full' }),
+          text('dba', 'DBA', { maxLength: 120, width: 'full' }),
+          { name: 'fein', label: 'FEIN', type: 'text', inputmode: 'numeric', maxLength: 10, placeholder: '12-3456789', pattern: 'fein', hint: 'Optional. We can collect it on the call.', sensitive: true, width: 'half' },
+          pick('entityType', 'Entity type', ['Sole Proprietorship', 'Partnership', 'Limited Liability Company (LLC)', 'Corporation', 'S Corporation', 'Nonprofit', 'Other'], { required: true }),
+          ...address.map((f) => (f.name === 'street' ? { ...f, label: 'Business address' } : f)),
+          { name: 'fullName', label: 'Your name', type: 'text', required: true, autocomplete: 'name', maxLength: 100, width: 'full' },
+          ...contactFields({ email: { placeholder: 'you@yourbusiness.com' } }),
+          text('website', 'Website', { maxLength: 160, width: 'full' }),
+          { name: 'businessStartYear', label: 'Year business started', type: 'text', inputmode: 'numeric', maxLength: 4, placeholder: '2018', pattern: 'year', width: 'half' },
+          num('yearsExperience', 'Years of industry experience'),
+          area('operations', 'Describe your business operations', { required: true }),
+        ],
+      },
+      {
+        id: 'trade',
+        title: 'Your trade',
+        intro: 'Pick every trade you do. A few trades have extra questions.',
+        fields: [
+          many('trades', 'What type of contractor are you?', [
+            'General Contractor', 'HVAC', 'Plumbing', 'Electrical', 'Roofing', 'Landscaping or Lawn Care', 'Tree Service',
+            'Concrete or Masonry', 'Excavation or Grading', 'Carpentry', 'Drywall or Painting', 'Flooring', 'Fencing or Decks',
+            'Playground Equipment Installation', 'Handyman', 'Janitorial or Pressure Washing', 'Other',
+          ], { required: true, requiredMessage: 'Pick at least one trade.', hint: 'Pick all that apply.' }),
+
+          heading('Landscaping and lawn care details', { showIf: { field: 'trades', equals: 'Landscaping or Lawn Care' } }),
+          ...[
+            ['lcLawn', 'Percentage of lawn maintenance work'],
+            ['lcInstall', 'Percentage of landscape installation work'],
+            ['lcHardscape', 'Percentage of hardscaping work'],
+            ['lcIrrigation', 'Percentage of irrigation installation or repair work'],
+            ['lcPesticide', 'Percentage of pesticide or herbicide application work'],
+            ['lcSnow', 'Percentage of snow removal work'],
+            ['lcTree', 'Percentage of tree trimming work'],
+          ].map(([name, label]) => num(name, label, { max: 100, hint: '0 to 100', showIf: { field: 'trades', equals: 'Landscaping or Lawn Care' } })),
+          yn('lcAbove15', 'Any work above 15 feet?', { showIf: { field: 'trades', equals: 'Landscaping or Lawn Care' } }),
+          money('lcMaxJob', 'Maximum landscaping job size', { showIf: { field: 'trades', equals: 'Landscaping or Lawn Care' } }),
+          yn('lcSubs', 'Are subcontractors used?', { showIf: { field: 'trades', equals: 'Landscaping or Lawn Care' } }),
+          yn('lcPesticideLicensed', 'Are pesticide applicators properly licensed?', { showIf: { field: 'trades', equals: 'Landscaping or Lawn Care' } }),
+          yn('lcTrailers', 'Is equipment transported on trailers?', { showIf: { field: 'trades', equals: 'Landscaping or Lawn Care' } }),
+
+          heading('HVAC contractor details', { showIf: { field: 'trades', equals: 'HVAC' } }),
+          ...[
+            ['hvacResidential', 'Percentage of HVAC work that is residential'],
+            ['hvacCommercial', 'Percentage of HVAC work that is commercial'],
+            ['hvacInstall', 'Percentage of installation work'],
+            ['hvacService', 'Percentage of service and repair work'],
+            ['hvacNew', 'Percentage of new construction work'],
+          ].map(([name, label]) => num(name, label, { max: 100, hint: '0 to 100', showIf: { field: 'trades', equals: 'HVAC' } })),
+          yn('hvacRefrigeration', 'Is refrigeration work performed?', { showIf: { field: 'trades', equals: 'HVAC' } }),
+          yn('hvacBoiler', 'Is boiler work performed?', { showIf: { field: 'trades', equals: 'HVAC' } }),
+          yn('hvacGas', 'Is gas line work performed?', { showIf: { field: 'trades', equals: 'HVAC' } }),
+          yn('hvacDuct', 'Is duct cleaning performed?', { showIf: { field: 'trades', equals: 'HVAC' } }),
+          money('hvacLargest', 'Largest HVAC job completed', { showIf: { field: 'trades', equals: 'HVAC' } }),
+          money('hvacMaxPlanned', 'Maximum planned HVAC job', { showIf: { field: 'trades', equals: 'HVAC' } }),
+          yn('hvacSubs', 'Are subcontractors used?', { showIf: { field: 'trades', equals: 'HVAC' } }),
+          yn('hvacLicensed', 'Do technicians hold the required licenses?', { showIf: { field: 'trades', equals: 'HVAC' } }),
+        ],
+      },
+      {
+        id: 'size',
+        title: 'Size and type of work',
+        intro: 'Roughly is fine. The work mix is a percentage of all your work.',
+        fields: [
+          heading('Core contractor operations'),
+          money('annualReceipts', 'Annual gross receipts', { required: true }),
+          money('annualPayroll', 'Annual payroll', { required: true }),
+          num('totalEmployees', 'Total number of employees', { required: true }),
+          num('pctResidential', 'Percentage of work that is residential', { required: true, max: 100, hint: '0 to 100' }),
+          num('pctCommercial', 'Percentage of work that is commercial', { required: true, max: 100, hint: '0 to 100' }),
+          num('pctNew', 'Percentage of work that is new construction', { required: true, max: 100, hint: '0 to 100' }),
+          num('pctRemodel', 'Percentage of work that is remodeling', { required: true, max: 100, hint: '0 to 100' }),
+          num('pctService', 'Percentage of work that is service or repair', { required: true, max: 100, hint: '0 to 100' }),
+        ],
+      },
+      {
+        id: 'jobs',
+        title: 'Jobs and where you work',
+        intro: 'The size of your jobs and the states you work in.',
+        fields: [
+          money('largestJob', 'Largest job completed in the past 3 years', { required: true }),
+          money('avgJob', 'Average job size', { required: true }),
+          money('maxPlannedJob', 'Maximum planned job size in the next 12 months', { required: true }),
+          num('maxHeight', 'Maximum height worked, in feet', { required: true }),
+          num('maxDepth', 'Maximum depth below grade, in feet', { required: true }),
+          text('statesWorked', 'States worked in', { required: true, placeholder: 'MO, KS', hint: 'List the states, like MO, KS.' }),
+          yn('outOfState', 'Is work performed outside the home state?', { required: true }),
+        ],
+      },
+    ],
+  },
 };

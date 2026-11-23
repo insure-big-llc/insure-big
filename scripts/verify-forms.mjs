@@ -428,6 +428,36 @@ for (const slug of ['home', 'auto']) {
     needs({ desiredEffective: '2027-02-31x' }, 'desiredEffective', 'a bad date must be refused');
   }
 
+  // 6e3. The contractor questionnaire: trade follow ups show only for the ticked trade.
+  {
+    const base = {
+      businessName: 'Roe Mechanical LLC', entityType: 'Limited Liability Company (LLC)', street: '16 SE 3rd St', city: "Lee's Summit", state: 'MO', zip: '64063',
+      fullName: 'Sam Roe', phone: '8165550111', email: 'sam@roemech.com', operations: 'Heating and cooling service.',
+      trades: ['HVAC'], annualReceipts: '900000', annualPayroll: '300000', totalEmployees: '8',
+      pctResidential: '70', pctCommercial: '30', pctNew: '20', pctRemodel: '10', pctService: '70',
+      largestJob: '60000', avgJob: '4500', maxPlannedJob: '90000', maxHeight: '12', maxDepth: '4', statesWorked: 'MO, KS', outOfState: 'Yes',
+    };
+    const ok = validateSubmission('contractor', { ...base, hvacResidential: '70', lcLawn: '40' });
+    if (!ok.ok) fail(`contractor: a good questionnaire was rejected: ${JSON.stringify(ok.errors)}`);
+    else {
+      if (ok.clean.hvacResidential !== '70') fail('contractor: an HVAC answer must be kept when HVAC is ticked');
+      if (ok.clean.lcLawn !== '') fail('contractor: a landscaping answer must be dropped when landscaping is not ticked');
+    }
+    const land = validateSubmission('contractor', { ...base, trades: ['Roofing', 'Landscaping or Lawn Care'], lcLawn: '60', hvacResidential: '99' });
+    if (land.clean.lcLawn !== '60' || land.clean.hvacResidential !== '') fail('contractor: two trades must show their own follow ups only');
+    if (validateSubmission('contractor', { ...base, trades: [] }).ok) fail('contractor: at least one trade is required');
+    if (validateSubmission('contractor', { ...base, trades: ['Astronaut'] }).ok) fail('contractor: an unknown trade must be refused');
+    if (validateSubmission('contractor', { ...base, pctResidential: '120' }).ok) fail('contractor: a percentage over 100 must be refused');
+    if (validateSubmission('contractor', { ...base, hvacResidential: '101' }).ok) fail('contractor: a shown percentage over 100 must be refused');
+    if (!validateSubmission('contractor', { ...base, trades: ['Roofing'], hvacResidential: '101' }).ok) fail('contractor: a hidden bad HVAC value must not block the form');
+    for (const k of ['annualReceipts', 'maxHeight', 'statesWorked', 'outOfState', 'operations']) {
+      const r = validateSubmission('contractor', { ...base, [k]: '' });
+      if (r.ok || !r.errors[k]) fail(`contractor: ${k} must be required`);
+    }
+    const trades = FORMS.contractor.steps.flatMap((s) => s.fields).find((f) => f.name === 'trades');
+    if (trades.options.length !== 17) fail(`contractor: expected the 17 trades of the Jotform, found ${trades.options.length}`);
+  }
+
   // 6f. The built pages: each service form, noindex, no sitemap entry, every field present.
   const sitemap = existsSync(join(DIST, 'sitemap.xml')) ? readFileSync(join(DIST, 'sitemap.xml'), 'utf8') : '';
   for (const [id, form] of Object.entries(SERVICE_FORMS)) {
