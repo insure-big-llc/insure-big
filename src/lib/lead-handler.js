@@ -11,7 +11,10 @@
  *   4. The same validator the page uses (src/config/forms.js), for every form in the
  *      registry. Forms with an upload also get their files checked: count, size, and the
  *      real type read from the first bytes (never trusted from the name).
- *   5. Forward to the n8n webhook with a shared secret, 8 second timeout, one retry.
+ *   5. Forward to the n8n webhook with a shared secret, 8 second timeout, one retry. The two
+ *      quote forms go to the quote workflow (webhookUrl); every service form goes to its own
+ *      workflow (serviceWebhookUrl). A service form with no service address configured is
+ *      refused, never sent to the quote workflow.
  *   6. Success only when n8n has said so. Otherwise a 502 and the visitor is told
  *      to call. Logs carry the reference and the status, never personal details.
  */
@@ -137,7 +140,7 @@ async function forward(fetchImpl, url, secret, payload) {
  */
 export async function handleLead(req, opts = {}) {
   const {
-    webhookUrl, webhookSecret, ip = '', fetchImpl = fetch,
+    webhookUrl, serviceWebhookUrl, webhookSecret, ip = '', fetchImpl = fetch,
     now = () => Date.now(), rand = Math.random,
     log = (o) => console.log(JSON.stringify(o)),
   } = opts;
@@ -205,7 +208,8 @@ export async function handleLead(req, opts = {}) {
     sentFiles = checked.files;
   }
 
-  if (!webhookUrl || !webhookSecret) {
+  const targetUrl = form.page ? serviceWebhookUrl : webhookUrl;
+  if (!targetUrl || !webhookSecret) {
     log({ evt: 'lead', ref, status: 'misconfigured' });
     return json(500, { ok: false, message: 'Please call us and we will take it from here.' });
   }
@@ -242,7 +246,7 @@ export async function handleLead(req, opts = {}) {
     },
   };
 
-  const sent = await forward(fetchImpl, webhookUrl, webhookSecret, payload);
+  const sent = await forward(fetchImpl, targetUrl, webhookSecret, payload);
   log({ evt: 'lead', ref, type, status: sent.ok ? 'forwarded' : 'failed', reason: sent.reason ?? '', files: sentFiles.length });
   if (!sent.ok) {
     if (wantsJson) {

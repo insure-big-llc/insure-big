@@ -8,12 +8,15 @@ declare const Netlify: { env: { get(name: string): string | undefined } };
  * gate can test it. This file only supplies the environment.
  *
  * Environment variables (Netlify > Project configuration > Environment variables):
- *   N8N_LEAD_WEBHOOK_URL     the production webhook URL of "BIG - Website Lead Intake"
+ *   N8N_LEAD_WEBHOOK_URL     the production webhook URL of "BIG - Website Lead Intake" (the two quote forms)
+ *   N8N_SERVICE_WEBHOOK_URL  the production webhook URL of "BIG - Website Service Forms" (restaurant,
+ *                            workers comp, contractor, referral)
  *   N8N_LEAD_WEBHOOK_SECRET  the shared secret that workflow checks in X-Lead-Secret
  */
 export default async (req: Request, context: Context) =>
   handleLead(req, {
     webhookUrl: Netlify.env.get('N8N_LEAD_WEBHOOK_URL'),
+    serviceWebhookUrl: Netlify.env.get('N8N_SERVICE_WEBHOOK_URL'),
     webhookSecret: Netlify.env.get('N8N_LEAD_WEBHOOK_SECRET'),
     ip: context.ip,
   });

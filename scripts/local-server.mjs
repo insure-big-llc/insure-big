@@ -13,9 +13,9 @@
  * saved to reports/local-leads/<reference>.txt (readable), .json (exactly what would
  * be sent to n8n) and a <reference>-files/ folder holding any uploads.
  *
- * LIVE MODE (optional). Create site/local.config.json (it is gitignored) holding a
- * test webhook address and its shared key, in the same two settings the Netlify
- * function reads. Point it at a TEST webhook, never the live one.
+ * LIVE MODE (optional). Create site/local.config.json (it is gitignored) holding
+ * webhookUrl, serviceWebhookUrl (optional) and webhookKey: the same settings the Netlify
+ * function reads. Point them at TEST webhooks, never the live ones.
  */
 import http from 'node:http';
 import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -136,8 +136,8 @@ const server = http.createServer(async (req, res) => {
       body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
     });
     const options = live
-      ? { webhookUrl: live.webhookUrl, webhookSecret: live.webhookKey, ip: req.socket.remoteAddress ?? '' }
-      : { webhookUrl: 'http://dry-run.local/lead', webhookSecret: 'dry-run', fetchImpl: dryRunFetch(), ip: '127.0.0.1' };
+      ? { webhookUrl: live.webhookUrl, serviceWebhookUrl: live.serviceWebhookUrl || live.webhookUrl, webhookSecret: live.webhookKey, ip: req.socket.remoteAddress ?? '' }
+      : { webhookUrl: 'http://dry-run.local/lead', serviceWebhookUrl: 'http://dry-run.local/service', webhookSecret: 'dry-run', fetchImpl: dryRunFetch(), ip: '127.0.0.1' };
     const out = await handleLead(request, options);
     res.writeHead(out.status, Object.fromEntries(out.headers));
     res.end(Buffer.from(await out.arrayBuffer()));

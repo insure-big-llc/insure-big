@@ -98,6 +98,7 @@ for (const o of ['https://evil.example', 'https://insure-big.com.evil.example', 
 // ── 3. Handler against a fake n8n ────────────────────────────────────────────
 const SECRET = 'test-secret';
 const URL_N8N = 'https://n8n.invalid/webhook/lead';
+const URL_SERVICE = 'https://n8n.invalid/webhook/service';
 function makeFetch(plan) {
   const calls = [];
   const impl = async (url, init) => {
@@ -118,7 +119,7 @@ const T0 = 1_800_000_000_000;
 const run = async (req, plan = [200], extra = {}) => {
   const f = makeFetch(plan);
   const res = await handleLead(req, {
-    webhookUrl: URL_N8N, webhookSecret: SECRET, ip: '203.0.113.9', fetchImpl: f.impl,
+    webhookUrl: URL_N8N, serviceWebhookUrl: URL_SERVICE, webhookSecret: SECRET, ip: '203.0.113.9', fetchImpl: f.impl,
     now: () => T0, rand: () => 0.5, log: () => {}, ...extra,
   });
   return { res, calls: f.calls };
@@ -385,6 +386,20 @@ for (const slug of ['home', 'auto']) {
   const ref = sentOf(noUpload);
   if (ref.type !== 'referral' || ref.route !== 'referral' || ref.lead.fullName !== 'Sam Roe' || !ref.attestations?.[0]?.given) fail('referral: the payload is missing the type, route, lead or attestation');
   if (!ref.schema?.some((s) => s.items.some((i) => i.name === 'referrerName'))) fail('referral: the schema must list the referrer');
+
+  // Routing: quote forms go to the quote workflow, service forms to the service workflow, and a
+  // service form with no service address is refused rather than sent to the quote workflow.
+  const toQuote = await run(post({ formType: 'personal', renderedAt: T0 - 60_000, ...goodPersonal }));
+  if (toQuote.calls[0]?.url !== URL_N8N) fail('routing: a quote form must go to the quote workflow');
+  const toService = await run(new Request('https://insure-big.com/api/lead', { method: 'POST', headers: { Origin: 'https://insure-big.com', 'Content-Type': 'application/json' }, body: JSON.stringify({ formType: 'referral', renderedAt: T0 - 60_000, ...goodReferral }) }));
+  if (toService.calls[0]?.url !== URL_SERVICE) fail('routing: a service form must go to the service workflow');
+  const noService = await run(new Request('https://insure-big.com/api/lead', { method: 'POST', headers: { Origin: 'https://insure-big.com', 'Content-Type': 'application/json' }, body: JSON.stringify({ formType: 'referral', renderedAt: T0 - 60_000, ...goodReferral }) }), [200], { serviceWebhookUrl: '' });
+  if (noService.res.status !== 500 || noService.calls.length) fail('routing: a service form with no service address must be refused (500), never sent to the quote workflow');
+
+  // The schema marks the sensitive fields, so the team email can leave them out.
+  const wcSchema = formSchema('workers-comp').flatMap((s) => s.items);
+  if (!wcSchema.find((i) => i.name === 'fein')?.sensitive) fail('schema: FEIN must be marked sensitive');
+  if (formSchema('restaurant').flatMap((s) => s.items).filter((i) => i.sensitive).map((i) => i.name).join() !== 'fein') fail('schema: only FEIN is sensitive on the restaurant form');
 
   // An unknown form id is refused, including inherited object names.
   for (const id of ['__proto__', 'constructor', 'toString', 'nope']) {
