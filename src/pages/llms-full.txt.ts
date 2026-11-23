@@ -76,7 +76,7 @@ export const GET: APIRoute = () => {
 
   h(2, 'Insurance lines');
   out.push(
-    clean(`The agency writes 26 lines of coverage across personal, business, life and
+    clean(`The agency writes ${SERVICES.length} lines of coverage across personal, business, life and
     specialty insurance. Each line has its own page with a quote form.`),
     '',
   );

@@ -20,12 +20,16 @@ const {
   line = '',
   phone = CONTACT.phone,
   phoneHref = CONTACT.phoneHref,
+  /** An industry page sends the visitor to its own questionnaire instead. */
+  href: hrefOverride = undefined,
+  startLabel = 'Start your quote',
+  minutes = 'about two minutes',
 } = Astro.props;
 
 const params = new URLSearchParams({ type: form === 'business' ? 'business' : 'personal' });
 if (line) params.set('line', line);
 params.set('from', path);
-const href = `/get-a-quote?${params.toString()}`;
+const href = hrefOverride ?? `/get-a-quote?${params.toString()}`;
 ---
 
 <section
@@ -38,10 +42,10 @@ const href = `/get-a-quote?${params.toString()}`;
     with options compared across multiple carriers. No obligation.
   </p>
   <a href={href} class="btn btn-primary mt-6 w-full sm:w-auto" data-quote-cta>
-    Start your quote
+    {startLabel}
   </a>
   <p class="mt-3 text-sm text-[var(--color-ink-muted)]">
-    Takes about two minutes. Prefer to talk? <a href="/contact" class="font-semibold underline">Contact us</a>
+    Takes {minutes}. Prefer to talk? <a href="/contact" class="font-semibold underline">Contact us</a>
     {' '}or call <a href={phoneHref} class="font-semibold underline">{phone}</a>.
   </p>
 </section>

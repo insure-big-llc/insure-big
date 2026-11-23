@@ -974,6 +974,102 @@ export const SERVICES = [
       },
     ],
   },
+  {
+    // Industry page for restaurants. `questionnaire` sends the quote buttons to /forms/restaurant
+    // (the long questionnaire) instead of the short quote form. Facts here are standard cover
+    // types and the subjects the questionnaire asks about. Bret and Pete should read it.
+    slug: 'restaurant-insurance',
+    hub: 'business-insurance',
+    name: 'Restaurant Insurance',
+    h1: 'Restaurant Insurance in Kansas City',
+    metaTitle: 'Restaurant Insurance in Kansas City & Missouri | BIG',
+    metaDescription:
+      'Restaurant insurance for Kansas City metro owners: liquor liability, kitchen fire, equipment, workers\u2019 comp and more, compared across carriers.',
+    blurb:
+      'One program for the kitchen, the bar and the dining room, compared across carriers instead of sold from one shelf.',
+    form: 'business',
+    questionnaire: 'restaurant',
+    source: 'site:business-insurance',
+    covers: [
+      'General liability for guests and customers',
+      'Liquor liability for restaurants and bars that serve beer, wine or spirits',
+      'Property cover for the building, kitchen equipment, furniture and inventory',
+      'Business income if a fire or breakdown closes you for a time',
+      'Equipment breakdown for coolers, freezers and kitchen equipment',
+      'Workers\u2019 compensation for kitchen and floor staff',
+      'Commercial auto for delivery and catering vehicles, and for staff who use their own cars',
+      'Umbrella cover above general liability',
+    ],
+    searchIntent: 'restaurant insurance Kansas City',
+    faq: [
+      {
+        q: 'What does restaurant insurance usually include?',
+        s: 'A package of general liability, property, liquor liability where you serve alcohol, workers\u2019 compensation, and often equipment breakdown and business income cover.',
+        a: 'Which pieces you need depends on whether you own or lease the building, whether you serve alcohol, and whether you deliver or cater. The questionnaire asks about each one, so the quote fits your restaurant.',
+      },
+      {
+        q: 'Do I need liquor liability if I only serve beer and wine?',
+        s: 'Usually yes. Liquor liability is the cover for claims that come from serving alcohol, and beer and wine count.',
+        a: 'General liability policies often exclude it. We ask about happy hours, drink specials, ID checks and bartender training because carriers look at them closely.',
+      },
+      {
+        q: 'Why do you ask about fryers, hoods and fire extinguishers?',
+        s: 'Kitchen fire is the biggest property risk for a restaurant, and carriers price it on how the kitchen is protected.',
+        a: 'An automatic hood suppression system, regular hood cleaning and yearly extinguisher inspections can all affect which carriers will quote you and at what price.',
+      },
+      {
+        q: 'What do I need to get a restaurant quote?',
+        s: 'Your annual sales split between food and alcohol, your payroll, seating and occupancy, and whether you own or lease the building.',
+        a: 'You can also attach your current policy, five year loss runs, a payroll report and your profit and loss statement. Roughly is fine, and we confirm the details with you.',
+      },
+    ],
+  },
+  {
+    // Industry page for contractors. `questionnaire` sends the quote buttons to /forms/contractor.
+    slug: 'contractor-insurance',
+    hub: 'business-insurance',
+    name: 'Contractor Insurance',
+    h1: 'Contractor Insurance in Kansas City',
+    metaTitle: 'Contractor Insurance in Kansas City & Missouri | BIG',
+    metaDescription:
+      'Contractor insurance for Kansas City metro trades: general liability, tools and equipment, commercial auto and workers\u2019 comp, compared across carriers.',
+    blurb:
+      'Cover matched to your trade: general liability, tools and equipment, commercial auto and workers\u2019 compensation, built as one program.',
+    form: 'business',
+    questionnaire: 'contractor',
+    source: 'site:business-insurance',
+    covers: [
+      'General liability for jobsite injury and property damage',
+      'Tools and equipment cover, on the job and in transit',
+      'Commercial auto for work trucks and trailers',
+      'Workers\u2019 compensation for your crew',
+      'Umbrella cover above your liability limits',
+      'Certificates of insurance for the contracts you bid',
+    ],
+    searchIntent: 'contractor insurance Kansas City',
+    faq: [
+      {
+        q: 'Which trades do you cover?',
+        s: 'The questionnaire covers 17 kinds of contracting work, including roofing, HVAC, plumbing, electrical, landscaping, concrete and carpentry.',
+        a: 'If your work is not listed, choose Other and tell us what you do. We match the cover to the trade, because a roofer and an electrician do not carry the same exposure.',
+      },
+      {
+        q: 'Why do you ask how much of my work is residential, commercial or new construction?',
+        s: 'Carriers price contractors on the mix of work, because each kind carries a different risk.',
+        a: 'Remodeling, new construction and service work are rated differently, and so are residential and commercial jobs. Giving us the mix means the quote starts closer to the real number.',
+      },
+      {
+        q: 'Are subcontractors covered by my policy?',
+        s: 'It depends on whether they carry their own cover.',
+        a: 'An uninsured subcontractor can fall back onto your policy at audit time. Tell us how you use subcontractors and we explain what the carrier will ask for.',
+      },
+      {
+        q: 'What do I need to get a contractor quote?',
+        s: 'Your annual receipts and payroll, your number of employees, your work mix, your job sizes and the states you work in.',
+        a: 'A current policy and your loss runs help, and you can attach them to the questionnaire. Roughly is fine.',
+      },
+    ],
+  },
 
   // ─────────────────────────── LIFE & HEALTH (3) ───────────────────────────
   {
