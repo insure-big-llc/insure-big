@@ -17,6 +17,9 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { QUOTE_FORMS, allFields, validateSubmission, validateField, allowedOrigin, formatPhone, CONSENT } from '../src/config/forms.js';
 import { handleLead } from '../src/lib/lead-handler.js';
+import { QR_TARGETS, qrShortUrl, qrDestination } from '../src/config/qr.js';
+import jsQR from 'jsqr';
+import sharp from 'sharp';
 
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const errors = [];
@@ -222,6 +225,31 @@ for (const slug of ['home', 'auto']) {
       fail(`/personal-insurance/${slug}: the quote card must link to /get-a-quote with the type and line`);
     }
   }
+}
+
+// ── 5. QR codes: each image decodes to its short address, and the redirect exists ──
+{
+  const redirects = existsSync(join(DIST, '_redirects')) ? readFileSync(join(DIST, '_redirects'), 'utf8') : '';
+  const slugs = new Set();
+  for (const target of QR_TARGETS) {
+    if (slugs.has(target.slug)) fail(`qr: duplicate slug "${target.slug}"`);
+    slugs.add(target.slug);
+    const want = qrShortUrl(target);
+    for (const ext of ['png', 'svg']) {
+      if (!existsSync(join(DIST, 'qr', `${target.slug}.${ext}`))) fail(`qr: dist/qr/${target.slug}.${ext} is missing (run npm run qr)`);
+    }
+    const png = join(DIST, 'qr', `${target.slug}.png`);
+    if (existsSync(png)) {
+      const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const decoded = jsQR(new Uint8ClampedArray(data), info.width, info.height);
+      if (!decoded) fail(`qr: ${target.slug}.png does not decode`);
+      else if (decoded.data !== want) fail(`qr: ${target.slug}.png decodes to "${decoded.data}", expected "${want}"`);
+    }
+    const rule = `/q/${target.slug}    ${qrDestination(target)}    302`;
+    if (!redirects.includes(rule)) fail(`qr: the redirect for /q/${target.slug} is missing from _redirects`);
+    if (!existsSync(join(DIST, (target.path === '/' ? 'index' : target.path.replace(/^\//, '').split('?')[0]) + (target.path === '/' ? '.html' : '.html')))) fail(`qr: the target ${target.path} is not a built page`);
+  }
+  notes.push(`${QR_TARGETS.length} QR codes decode to their short address and redirect (302) to a tagged, built page`);
 }
 
 if (errors.length) {

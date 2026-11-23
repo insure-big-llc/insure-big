@@ -10,6 +10,9 @@
     "prebuild": "node scripts/build-fonts.mjs",
     "build": "astro build && node scripts/postbuild.mjs",
     "preview": "astro preview",
+    "preview:local": "node scripts/local-server.mjs",
+    "local": "npm run build && node scripts/local-server.mjs",
+    "qr": "node scripts/build-qr.mjs",
     "check": "astro check",
     "verify": "node scripts/verify-content.mjs && node scripts/verify-forms.mjs && node scripts/verify-seo.mjs && node scripts/verify-assets.mjs",
     "verify:seo": "node scripts/verify-seo.mjs",
@@ -32,8 +35,10 @@
   "devDependencies": {
     "@fontsource/cantarell": "^5.3.0",
     "@fontsource/poppins": "^5.3.0",
+    "jsqr": "^1.4.0",
     "lighthouse": "^13.5.0",
     "playwright-core": "^1.64.1",
+    "qrcode": "^1.5.4",
     "sharp": "^0.34.5"
   },
   "engines": {

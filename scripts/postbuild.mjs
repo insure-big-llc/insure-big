@@ -94,6 +94,11 @@ for (const m of partnersConfig.matchAll(blockRe)) {
   }
 }
 
+// QR code short addresses: /q/<slug> -> the real page, tagged with utm_source=qr. 302 so a
+// destination can be changed later without reprinting. See src/config/qr.js.
+const { QR_TARGETS, qrDestination } = await import('../src/config/qr.js');
+for (const t of QR_TARGETS) redirectRules.push(`/q/${t.slug}    ${qrDestination(t)}    302`);
+
 const redirectsPath = join(DIST, '_redirects');
 if (!existsSync(redirectsPath)) {
   console.warn('postbuild: dist/_redirects missing — partner redirects not written');
@@ -114,6 +119,7 @@ if (!existsSync(redirectsPath)) {
     '# for this path, which is the exact leak this site is trying to stop.',
     '# Medicare is deliberately absent: its link is withheld until the',
     '# arrangement is confirmed.',
+    '# The /q/ rules are the QR code short addresses (src/config/qr.js).',
     '',
     ...redirectRules,
     '',
