@@ -392,6 +392,42 @@ for (const slug of ['home', 'auto']) {
     if (r.res.status !== 422 || r.calls.length) fail(`handler: formType "${id}" must be refused`);
   }
 
+  // 6e2. The restaurant questionnaire keeps the Jotform's rules.
+  {
+    const base = {
+      businessName: 'Roe Grill LLC', street: '16 SE 3rd St', city: "Lee's Summit", state: 'MO', zip: '64063',
+      phone: '8165550111', email: 'sam@roegrill.com', businessStartYear: '2015', ownerYears: '4', locations: '1',
+      operations: 'Family restaurant and bar.', grossSales: '1800000', totalEmployees: '32', annualPayroll: '640000',
+      businessHours: '11 to 10 daily', maxOccupancy: '140', ownOrLease: 'Lease', tenantImprovements: '90000',
+      hadClaims: 'No', desiredEffective: '2027-01-01', certify: 'true', fullName: 'Sam Roe', jobTitle: 'Owner',
+    };
+    const good = validateSubmission('restaurant', base);
+    if (!good.ok) fail(`restaurant: a good questionnaire was rejected: ${JSON.stringify(good.errors)}`);
+    const total = allFields('restaurant').length;
+    if (total < 95) fail(`restaurant: only ${total} fields, the Jotform had about 96 questions`);
+    const needs = (extra, field, why) => {
+      const r = validateSubmission('restaurant', { ...base, ...extra });
+      if (r.ok || !r.errors[field]) fail(`restaurant: ${why}`);
+    };
+    needs({ thirdPartyDelivery: 'Yes' }, 'deliveryServices', 'third party delivery Yes must require the services');
+    if (!validateSubmission('restaurant', { ...base, thirdPartyDelivery: 'Yes', deliveryServices: ['DoorDash'] }).ok) fail('restaurant: services given, delivery Yes, must pass');
+    if (!validateSubmission('restaurant', { ...base, thirdPartyDelivery: 'No', deliveryServices: [] }).ok) fail('restaurant: delivery No must not need services');
+    needs({ security: 'Yes' }, 'securityDetails', 'security Yes must require the details');
+    needs({ alcoholClaims: 'Yes' }, 'alcoholClaimsDetail', 'alcohol claims Yes must require the explanation');
+    needs({ hadClaims: 'Yes' }, 'claimsDetail', 'claims Yes must require the details');
+    needs({ ownOrLease: 'Own', tenantImprovements: '' }, 'replacementCost', 'Own must require the replacement cost');
+    needs({ ownOrLease: 'Lease', tenantImprovements: '' }, 'tenantImprovements', 'Lease must require the improvements value');
+    if (!validateSubmission('restaurant', { ...base, ownOrLease: 'Own', replacementCost: '800000', tenantImprovements: '' }).ok) fail('restaurant: Own with a replacement cost must pass without improvements');
+    const own = validateSubmission('restaurant', { ...base, ownOrLease: 'Own', replacementCost: '800000', tenantImprovements: '55' });
+    if (own.clean.tenantImprovements !== '') fail('restaurant: a value under a hidden field (lease only) must not be kept');
+    if (!validateSubmission('restaurant', { ...base, liquorLicense: 'No', licenseType: 'x' }).ok) fail('restaurant: a hidden license type must be ignored');
+    if (validateSubmission('restaurant', { ...base, liquorLicense: 'Yes', licenseType: '' }).ok === false) fail('restaurant: the license type is optional when shown');
+    for (const [k, v] of [['grossSales', '12ab'], ['maxOccupancy', ''], ['businessHours', ''], ['ownerYears', ''], ['desiredEffective', ''], ['certify', ''], ['jobTitle', ''], ['hadClaims', '']]) {
+      needs({ [k]: v }, k, `${k} must be required`);
+    }
+    needs({ desiredEffective: '2027-02-31x' }, 'desiredEffective', 'a bad date must be refused');
+  }
+
   // 6f. The built pages: each service form, noindex, no sitemap entry, every field present.
   const sitemap = existsSync(join(DIST, 'sitemap.xml')) ? readFileSync(join(DIST, 'sitemap.xml'), 'utf8') : '';
   for (const [id, form] of Object.entries(SERVICE_FORMS)) {
