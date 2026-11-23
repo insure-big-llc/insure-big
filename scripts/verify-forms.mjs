@@ -15,7 +15,8 @@
  */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUOTE_FORMS, allFields, validateSubmission, validateField, allowedOrigin, formatPhone, CONSENT } from '../src/config/forms.js';
+import { QUOTE_FORMS, FORMS, allFields, validateSubmission, validateField, validateFields, isVisible, formSchema, allowedOrigin, formatPhone, CONSENT } from '../src/config/forms.js';
+import { SERVICE_FORMS } from '../src/config/forms-service.js';
 import { handleLead } from '../src/lib/lead-handler.js';
 import { QR_TARGETS, qrShortUrl, qrDestination } from '../src/config/qr.js';
 import jsQR from 'jsqr';
@@ -225,6 +226,192 @@ for (const slug of ['home', 'auto']) {
       fail(`/personal-insurance/${slug}: the quote card must link to /get-a-quote with the type and line`);
     }
   }
+}
+
+// ── 6. The service forms and the engine behind them ──────────────────────────
+{
+  // 6a. Every service form is defined sanely.
+  for (const [id, form] of Object.entries(SERVICE_FORMS)) {
+    const seen = new Set();
+    const order = [];
+    if (form.id !== id) fail(`${id}: the id inside the form does not match its key`);
+    if (form.page !== `/forms/${id}`) fail(`${id}: page must be /forms/${id}`);
+    if (!form.route) fail(`${id}: no route (which team gets the lead)`);
+    if (!form.title || !form.intro) fail(`${id}: needs a title and an intro`);
+    if (!form.success?.title || !form.success?.list?.length) fail(`${id}: needs a success message`);
+    if (form.steps.length < 2) fail(`${id}: needs at least two steps`);
+    for (const step of form.steps) {
+      if (!step.title) fail(`${id}: a step has no title`);
+      for (const f of step.fields) {
+        if (f.type !== 'heading') {
+          if (seen.has(f.name)) fail(`${id}: duplicate field name "${f.name}"`);
+          seen.add(f.name);
+          order.push(f.name);
+          if (!f.label) fail(`${id}.${f.name}: no label`);
+          if (['select', 'radio', 'checkbox-group'].includes(f.type) && !f.options?.length) fail(`${id}.${f.name}: choice field without options`);
+        }
+        if (f.showIf) {
+          if (!order.includes(f.showIf.field)) fail(`${id}.${f.name}: showIf points at "${f.showIf.field}", which is not an earlier field`);
+          else {
+            const parent = allFields(id).find((x) => x.name === f.showIf.field);
+            if (f.showIf.equals !== undefined && parent?.options && !parent.options.includes(f.showIf.equals)) fail(`${id}.${f.name}: showIf value "${f.showIf.equals}" is not an option of ${f.showIf.field}`);
+          }
+          if (f.required && f.type !== 'heading') notes.push(`${id}.${f.name}: required only while shown`);
+        }
+      }
+    }
+    for (const g of form.oneOf ?? []) for (const n of g.fields) if (!seen.has(n)) fail(`${id}: oneOf names "${n}", which is not a field`);
+    for (const need of ['fullName', 'phone']) if (!seen.has(need)) fail(`${id}: the lead needs a "${need}" field`);
+    const schema = formSchema(id);
+    const inSchema = new Set(schema.flatMap((s) => s.items.map((i) => i.name)));
+    for (const n of seen) if (!inSchema.has(n)) fail(`${id}: field "${n}" is missing from the team email schema`);
+  }
+
+  // 6b. Conditions: a hidden field is not required, not validated, and not kept.
+  const demo = [
+    { name: 'trade', label: 'Trade', type: 'select', options: ['HVAC', 'Roofing'], required: true },
+    { name: 'gas', label: 'Gas lines', type: 'radio', options: ['Yes', 'No'], required: true, showIf: { field: 'trade', equals: 'HVAC' } },
+    { name: 'gasDetail', label: 'Detail', type: 'text', required: true, showIf: { field: 'gas', equals: 'Yes' } },
+    { name: 'amount', label: 'Amount', type: 'number', money: true, max: 5000000 },
+    { name: 'ok', label: 'Confirm', type: 'attest', required: true },
+  ];
+  const by = Object.fromEntries(demo.map((f) => [f.name, f]));
+  const v1 = { trade: 'Roofing', gas: '', gasDetail: '', amount: '', ok: 'true' };
+  if (Object.keys(validateFields(demo, v1)).length) fail('conditions: a hidden required field must not be asked for');
+  const v2 = { trade: 'HVAC', gas: '', gasDetail: '', amount: '', ok: 'true' };
+  if (!validateFields(demo, v2).gas) fail('conditions: a shown required field must be asked for');
+  const v3 = { trade: 'HVAC', gas: 'Yes', gasDetail: '', amount: '', ok: 'true' };
+  if (!validateFields(demo, v3).gasDetail) fail('conditions: a field shown by a shown field must be asked for');
+  const v4 = { trade: 'Roofing', gas: 'Yes', gasDetail: '', amount: '', ok: 'true' };
+  if (validateFields(demo, v4).gasDetail) fail('conditions: a field under a HIDDEN field must stay hidden even if its parent still holds an old answer');
+  if (isVisible(by.gasDetail, v4, by)) fail('isVisible: chain through a hidden parent must be hidden');
+  if (!isVisible(by.gasDetail, v3, by)) fail('isVisible: chain through a shown parent must be shown');
+
+  // 6c. Number, money and certification.
+  for (const good of ['0', '12', '1,250,000', '$500.50', ' 42 ']) {
+    if (validateField(demo[3], good)) fail(`number: "${good}" should be accepted`);
+  }
+  for (const bad of ['abc', '12a', '1.234', '-5', '9'.repeat(14), '6000000']) {
+    if (!validateField(demo[3], bad)) fail(`number: "${bad}" should be refused`);
+  }
+  if (!validateField(demo[4], '')) fail('attest: an empty required certification must be refused');
+  if (!validateField(demo[4], 'maybe')) fail('attest: only "true" counts as ticked');
+  if (validateField(demo[4], 'true')) fail('attest: "true" must be accepted');
+  if (validateField({ name: 'd', label: 'D', type: 'date', pattern: 'date' }, '2026-13-40') === '') fail('date: an impossible date must be refused');
+  if (validateField({ name: 'd', label: 'D', type: 'date', pattern: 'date' }, '2026-12-01') !== '') fail('date: a real date must be accepted');
+
+  // 6d. The referral form, end to end through the validator.
+  const goodReferral = { referrerName: 'Pat Lee', referrerEmail: 'pat@example.com', fullName: 'Sam Roe', phone: '816-555-0111', permission: 'true' };
+  const r1 = validateSubmission('referral', goodReferral);
+  if (!r1.ok) fail(`referral: a good referral was rejected: ${JSON.stringify(r1.errors)}`);
+  else if (r1.clean.phone !== '(816) 555-0111') fail('referral: the phone was not formatted');
+  const r2 = validateSubmission('referral', { ...goodReferral, referrerEmail: '', referrerPhone: '' });
+  if (r2.ok || !r2.errors.referrerPhone) fail('referral: a referrer with no phone and no email must be refused');
+  if (!validateSubmission('referral', { ...goodReferral, referrerEmail: '', referrerPhone: '816 555 0100' }).ok) fail('referral: a phone alone must be enough');
+  if (validateSubmission('referral', { ...goodReferral, permission: '' }).ok) fail('referral: the permission tick is required');
+  if (validateSubmission('referral', { ...goodReferral, phone: '' }).ok) fail('referral: the referred phone is required');
+  if (!validateSubmission('referral', { ...goodReferral, email: '' }).ok) fail('referral: the referred email is optional');
+
+  // 6e. The handler with files: a fake upload form is added for the test and removed after.
+  FORMS._upload_test = {
+    id: '_upload_test', label: 'Test', title: 'Test', route: 'test', page: '/forms/_upload_test',
+    upload: { label: 'Files', hint: 'Any.' },
+    steps: [{ id: 'a', title: 'A', fields: [{ name: 'fullName', label: 'Name', type: 'text', required: true }, { name: 'phone', label: 'Phone', type: 'tel', pattern: 'phone', required: true }] }],
+  };
+  const bytes = (...b) => new Uint8Array(b);
+  const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3]);
+  const exe = new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00]);
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+  const zipDoc = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x06, 0x00]);
+  const multi = (files, { accept = 'application/json', extra = {} } = {}) => {
+    const fd = new FormData();
+    fd.append('formType', '_upload_test');
+    fd.append('renderedAt', String(T0 - 60_000));
+    fd.append('fullName', 'Sam Roe');
+    fd.append('phone', '8165550111');
+    for (const [k, v] of Object.entries(extra)) fd.append(k, v);
+    for (const [name, data] of files) fd.append('files', new File([data], name));
+    return new Request('https://insure-big.com/api/lead', { method: 'POST', headers: { Origin: 'https://insure-big.com', Accept: accept }, body: fd });
+  };
+  const sentOf = (r) => JSON.parse(r.calls[0]?.init.body ?? '{}');
+  const bodyOf = async (r) => r.res.json().catch(() => ({}));
+
+  const okFiles = await run(multi([['Dec Page.pdf', pdf], ['photo.png', png], ['Loss runs.docx', zipDoc]]));
+  const okBody = await bodyOf(okFiles);
+  if (okFiles.res.status !== 200 || !okBody.ok) fail(`uploads: three good files were refused (${okFiles.res.status} ${JSON.stringify(okBody)})`);
+  else {
+    const s = sentOf(okFiles);
+    if (s.files?.length !== 3) fail('uploads: the three files were not forwarded');
+    else {
+      if (s.files[0].name !== '1-Dec Page.pdf' || s.files[0].type !== 'application/pdf') fail(`uploads: file name or type wrong: ${JSON.stringify({ n: s.files[0].name, t: s.files[0].type })}`);
+      if (Buffer.from(s.files[0].data, 'base64').compare(Buffer.from(pdf)) !== 0) fail('uploads: the file bytes changed on the way');
+      if (s.files[2].type !== 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') fail('uploads: docx type wrong');
+    }
+    if (!s.schema?.length || s.route !== 'test' || s.formLabel !== 'Test') fail('payload: schema, route and form label must be sent');
+  }
+  const spoof = await run(multi([['invoice.pdf', exe]]));
+  if (spoof.res.status !== 422 || spoof.calls.length) fail('uploads: a program renamed .pdf must be refused and not forwarded');
+  const badExt = await run(multi([['run.exe', pdf]]));
+  if (badExt.res.status !== 422 || badExt.calls.length) fail('uploads: a .exe name must be refused even with PDF bytes');
+  const macro = await run(multi([['macro.docm', zipDoc]]));
+  if (macro.res.status !== 422 || macro.calls.length) fail('uploads: a macro enabled .docm must be refused');
+  const mismatch = await run(multi([['photo.jpg', pdf]]));
+  if (mismatch.res.status !== 422 || mismatch.calls.length) fail('uploads: a PDF named .jpg must be refused');
+  const four = await run(multi([['a.pdf', pdf], ['b.pdf', pdf], ['c.pdf', pdf], ['d.pdf', pdf]]));
+  if (four.res.status !== 422 || four.calls.length) fail('uploads: four files must be refused');
+  const big = new Uint8Array(4 * 1024 * 1024 + 1000); big.set(pdf);
+  const tooBig = await run(multi([['big.pdf', big]]));
+  if (tooBig.res.status !== 422 || tooBig.calls.length) fail('uploads: files over 4 MB must be refused');
+  const huge = new Uint8Array(6_000_000); huge.set(pdf);
+  const hugeReq = multi([['huge.pdf', huge]]);
+  const tooHuge = await run(new Request(hugeReq.url, { method: 'POST', headers: { Origin: 'https://insure-big.com', 'Content-Type': hugeReq.headers.get('content-type'), 'content-length': '6100000' }, body: await hugeReq.arrayBuffer() }));
+  if (tooHuge.res.status !== 413 || tooHuge.calls.length) fail('uploads: a request over the size limit must get 413');
+  const dirty = await run(multi([['..\\..\\etc\\pass wd?.pdf', pdf]]));
+  const dn = sentOf(dirty).files?.[0]?.name ?? '';
+  if (!/^1-[A-Za-z0-9._ ()-]+\.pdf$/.test(dn) || dn.includes('..') || dn.includes('/') || dn.includes('\\')) fail(`uploads: the file name was not cleaned: "${dn}"`);
+  const empty = await run(multi([['empty.pdf', new Uint8Array(0)]]));
+  if (empty.res.status !== 200 || sentOf(empty).files?.length) fail('uploads: an empty file part must be ignored, not forwarded');
+  const plainPost = await run(multi([['Dec Page.pdf', pdf]], { accept: 'text/html' }));
+  const loc2 = plainPost.res.headers.get('location') ?? '';
+  if (plainPost.res.status !== 303 || !loc2.startsWith('/quote-received?ref=BIG-') || !loc2.endsWith('&form=_upload_test')) fail(`uploads: a plain multipart post must redirect with the form id, got ${plainPost.res.status} ${loc2}`);
+  delete FORMS._upload_test;
+
+  // A form with no upload drops any files it is sent.
+  const noUpload = await run(new Request('https://insure-big.com/api/lead', {
+    method: 'POST', headers: { Origin: 'https://insure-big.com', Accept: 'application/json' },
+    body: (() => { const fd = new FormData(); fd.append('formType', 'referral'); fd.append('renderedAt', String(T0 - 60_000)); for (const [k, v] of Object.entries({ ...goodReferral })) fd.append(k, v); fd.append('files', new File([pdf], 'x.pdf')); return fd; })(),
+  }));
+  if (noUpload.res.status !== 200 || sentOf(noUpload).files?.length) fail('uploads: a form without an upload must drop files it is sent');
+  const ref = sentOf(noUpload);
+  if (ref.type !== 'referral' || ref.route !== 'referral' || ref.lead.fullName !== 'Sam Roe' || !ref.attestations?.[0]?.given) fail('referral: the payload is missing the type, route, lead or attestation');
+  if (!ref.schema?.some((s) => s.items.some((i) => i.name === 'referrerName'))) fail('referral: the schema must list the referrer');
+
+  // An unknown form id is refused, including inherited object names.
+  for (const id of ['__proto__', 'constructor', 'toString', 'nope']) {
+    const r = await run(post({ formType: id, renderedAt: T0 - 60_000, fullName: 'A', phone: '8165550111' }));
+    if (r.res.status !== 422 || r.calls.length) fail(`handler: formType "${id}" must be refused`);
+  }
+
+  // 6f. The built pages: each service form, noindex, no sitemap entry, every field present.
+  const sitemap = existsSync(join(DIST, 'sitemap.xml')) ? readFileSync(join(DIST, 'sitemap.xml'), 'utf8') : '';
+  for (const [id, form] of Object.entries(SERVICE_FORMS)) {
+    const f = join(DIST, 'forms', `${id}.html`);
+    if (!existsSync(f)) { fail(`dist/forms/${id}.html is missing`); continue; }
+    const html = readFileSync(f, 'utf8');
+    if (!/name="robots" content="noindex/.test(html)) fail(`/forms/${id} must be noindex`);
+    if (sitemap.includes(`/forms/${id}`)) fail(`/forms/${id} must stay out of the sitemap`);
+    if (!new RegExp(`<form[^>]*data-type="${id}"`).test(html)) fail(`/forms/${id}: the form is missing`);
+    if (!html.includes('action="/api/lead"') || !html.includes('name="hp_website"')) fail(`/forms/${id}: needs the /api/lead action and the honeypot`);
+    for (const fld of allFields(id)) if (!html.includes(`name="${fld.name}"`)) fail(`/forms/${id}: field "${fld.name}" is missing from the page`);
+    const hasUpload = /enctype="multipart\/form-data"/.test(html);
+    if (Boolean(form.upload) !== hasUpload) fail(`/forms/${id}: the upload box must appear exactly when the form defines an upload`);
+    if (form.upload && !/type="file"[^>]*name="files"|name="files"[^>]*type="file"/.test(html)) fail(`/forms/${id}: the file input is missing`);
+    for (const fld of form.steps.flatMap((s) => s.fields).filter((x) => x.showIf)) {
+      if (!html.includes('data-showif=')) fail(`/forms/${id}: conditional fields must carry data-showif`);
+      break;
+    }
+  }
+  notes.push(`${Object.keys(SERVICE_FORMS).length} service form(s): definitions, conditions, number and certification rules, uploads (type from bytes, size, count, name cleaning), built pages noindex`);
 }
 
 // ── 5. QR codes: each image decodes to its short address, and the redirect exists ──

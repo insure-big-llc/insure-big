@@ -8,14 +8,19 @@
  *   2. The request must come from one of our own origins.
  *   3. Bots: a filled honeypot or a submission under 2.5 seconds after the page
  *      rendered gets a convincing success and goes nowhere. No feedback to learn from.
- *   4. The same validator the page uses (src/config/forms.js).
+ *   4. The same validator the page uses (src/config/forms.js), for every form in the
+ *      registry. Forms with an upload also get their files checked: count, size, and the
+ *      real type read from the first bytes (never trusted from the name).
  *   5. Forward to the n8n webhook with a shared secret, 8 second timeout, one retry.
  *   6. Success only when n8n has said so. Otherwise a 502 and the visitor is told
  *      to call. Logs carry the reference and the status, never personal details.
  */
-import { validateSubmission, allowedOrigin, makeRef, CONSENT } from '../config/forms.js';
+import { validateSubmission, allowedOrigin, makeRef, allFields, formSchema, FORMS, CONSENT } from '../config/forms.js';
 
-const MAX_BODY_BYTES = 20_000;
+const MAX_BODY_BYTES = 60_000; // a form with no files, JSON
+const MAX_MULTIPART_BYTES = 5_800_000; // Netlify accepts about 6 MB a request
+const MAX_FILES = 3;
+const MAX_FILE_TOTAL = 4 * 1024 * 1024; // 4 MB of files, which grow by a third once encoded
 const MIN_FILL_MS = 2_500;
 const FORWARD_TIMEOUT_MS = 8_000;
 
@@ -31,19 +36,74 @@ const redirect = (location) =>
 const cleanPath = (v) => (typeof v === 'string' && /^\/[A-Za-z0-9/_\-%.?=&]{0,200}$/.test(v) ? v : '');
 const short = (v, n = 120) => (typeof v === 'string' ? v.slice(0, n) : '');
 
+const asksForJson = (req) => (req.headers.get('accept') ?? '').includes('application/json');
+const isFile = (v) => v && typeof v === 'object' && typeof v.arrayBuffer === 'function';
+
 async function readBody(req) {
   const type = req.headers.get('content-type') ?? '';
   if (type.includes('application/json')) {
     const data = await req.json();
-    return { data: data && typeof data === 'object' ? data : {}, wantsJson: true };
+    return { data: data && typeof data === 'object' ? data : {}, wantsJson: true, files: [] };
   }
   const form = await req.formData();
   const data = {};
+  const files = [];
   for (const key of new Set(form.keys())) {
-    const all = form.getAll(key).filter((v) => typeof v === 'string');
-    data[key] = all.length > 1 ? all : (all[0] ?? '');
+    const all = form.getAll(key);
+    if (key === 'files') {
+      files.push(...all.filter((v) => isFile(v) && v.size > 0));
+      continue;
+    }
+    const strings = all.filter((v) => typeof v === 'string');
+    data[key] = strings.length > 1 ? strings : (strings[0] ?? '');
   }
-  return { data, wantsJson: false };
+  return { data, wantsJson: asksForJson(req), files };
+}
+
+/** What a file really is, from its first bytes. */
+function sniff(b) {
+  if (b.length < 4) return '';
+  if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'pdf';
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'png';
+  if (b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04) return 'zip'; // docx, xlsx
+  if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return 'ole'; // doc, xls
+  return '';
+}
+const EXTENSIONS = { pdf: ['pdf'], jpg: ['jpg', 'jpeg'], png: ['png'], zip: ['docx', 'xlsx'], ole: ['doc', 'xls'] };
+const MIME = {
+  pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  doc: 'application/msword', xls: 'application/vnd.ms-excel',
+};
+
+/** A safe file name: no folders, plain characters, a known extension, short. */
+export function safeFileName(name, index) {
+  const base = String(name ?? '').split(/[\\/]/).pop().replace(/[^A-Za-z0-9._ ()-]/g, '_').replace(/\s+/g, ' ').trim();
+  const dot = base.lastIndexOf('.');
+  const ext = dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
+  const stem = (dot > 0 ? base.slice(0, dot) : base).replace(/^\.+/, '').slice(0, 60) || 'file';
+  return { name: `${index + 1}-${stem}.${ext}`, ext };
+}
+
+/** Check the uploads. Returns { files } ready to send on, or { error }. */
+async function checkFiles(files) {
+  if (files.length > MAX_FILES) return { error: `Please attach ${MAX_FILES} files or fewer.` };
+  const out = [];
+  let total = 0;
+  for (let i = 0; i < files.length; i += 1) {
+    const buf = new Uint8Array(await files[i].arrayBuffer());
+    total += buf.length;
+    if (total > MAX_FILE_TOTAL) return { error: 'The files are over 4 MB together. Please send smaller files, or email them to us.' };
+    const kind = sniff(buf);
+    const { name, ext } = safeFileName(files[i].name, i);
+    if (!kind || !EXTENSIONS[kind].includes(ext)) {
+      return { error: `${name.replace(/^\d+-/, '')} is not a PDF, JPG, PNG, Word or Excel file.` };
+    }
+    out.push({ name, type: MIME[ext], size: buf.length, data: Buffer.from(buf).toString('base64') });
+  }
+  return { files: out };
 }
 
 async function forward(fetchImpl, url, secret, payload) {
@@ -85,7 +145,10 @@ export async function handleLead(req, opts = {}) {
   if (req.method !== 'POST') return json(405, { ok: false, message: 'POST only.' }, { Allow: 'POST' });
 
   const length = Number(req.headers.get('content-length') ?? 0);
-  if (length > MAX_BODY_BYTES) return json(413, { ok: false, message: 'That was too large.' });
+  const multipart = (req.headers.get('content-type') ?? '').includes('multipart/form-data');
+  if (length > (multipart ? MAX_MULTIPART_BYTES : MAX_BODY_BYTES)) {
+    return json(413, { ok: false, errors: { files: 'That was too large. Please send smaller files, or email them to us.' }, message: 'That was too large.' });
+  }
 
   let origin = req.headers.get('origin') || '';
   if (!origin && req.headers.get('referer')) {
@@ -106,12 +169,16 @@ export async function handleLead(req, opts = {}) {
   } catch {
     return json(400, { ok: false, message: 'We could not read that.' });
   }
-  const { data, wantsJson } = body;
-  const type = data.formType === 'business' ? 'business' : data.formType === 'personal' ? 'personal' : '';
+  const { data, wantsJson, files } = body;
+  const type = typeof data.formType === 'string' && Object.hasOwn(FORMS, data.formType) ? data.formType : '';
+  const form = type ? FORMS[type] : null;
   const ref = makeRef(now(), rand);
 
   const success = () =>
-    wantsJson ? json(200, { ok: true, ref }) : redirect(`/quote-received?ref=${encodeURIComponent(ref)}`);
+    wantsJson
+      ? json(200, { ok: true, ref })
+      : redirect(`/quote-received?ref=${encodeURIComponent(ref)}${type && form?.page ? `&form=${type}` : ''}`);
+  const retryUrl = () => (form?.page ? `${form.page}?retry=1` : `/get-a-quote?type=${type || 'personal'}&retry=1`);
 
   // Bots get a convincing success and nothing else.
   const renderedAt = Number(data.renderedAt);
@@ -124,7 +191,18 @@ export async function handleLead(req, opts = {}) {
   const result = validateSubmission(type, data);
   if (!type || !result.ok) {
     if (wantsJson) return json(422, { ok: false, errors: result.errors });
-    return redirect(`/get-a-quote?type=${type || 'personal'}&retry=1`);
+    return redirect(retryUrl());
+  }
+
+  // Uploads: only a form that asks for them accepts them; anything else is dropped.
+  let sentFiles = [];
+  if (form.upload && files.length) {
+    const checked = await checkFiles(files);
+    if (checked.error) {
+      if (wantsJson) return json(422, { ok: false, errors: { files: checked.error } });
+      return redirect(retryUrl());
+    }
+    sentFiles = checked.files;
   }
 
   if (!webhookUrl || !webhookSecret) {
@@ -136,7 +214,14 @@ export async function handleLead(req, opts = {}) {
     ref,
     type,
     receivedAt: new Date(now()).toISOString(),
+    formLabel: form.title ?? form.label,
+    route: form.route ?? 'quote',
+    schema: formSchema(type),
     lead: result.clean,
+    attestations: allFields(type)
+      .filter((f) => f.type === 'attest')
+      .map((f) => ({ name: f.name, statement: f.label, given: result.clean[f.name] === 'true' })),
+    files: sentFiles,
     consent: {
       given: result.consentGiven,
       version: CONSENT.version,
@@ -158,12 +243,12 @@ export async function handleLead(req, opts = {}) {
   };
 
   const sent = await forward(fetchImpl, webhookUrl, webhookSecret, payload);
-  log({ evt: 'lead', ref, type, status: sent.ok ? 'forwarded' : 'failed', reason: sent.reason ?? '' });
+  log({ evt: 'lead', ref, type, status: sent.ok ? 'forwarded' : 'failed', reason: sent.reason ?? '', files: sentFiles.length });
   if (!sent.ok) {
     if (wantsJson) {
       return json(502, { ok: false, message: 'We could not send that just now. Please call us and we will take it from here.' });
     }
-    return redirect(`/get-a-quote?type=${type}&retry=1`);
+    return redirect(retryUrl());
   }
   return success();
 }

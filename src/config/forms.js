@@ -15,9 +15,15 @@
  *     it mandatory once compliance has decided.
  *   - "Best time for call" is a simple choice, not a time picker.
  *
- * Pure module: no imports, no JSON, no DOM. Keep it that way, the function
- * bundle and the verify script both import it directly.
+ * The same file also holds the registry (FORMS): the two quote forms below plus the
+ * service forms in forms-service.js (restaurant, workers' comp, contractor, referral).
+ * Every form is defined once and read by the page, the browser script and the server.
+ *
+ * Pure modules: imports only other pure config modules, no JSON, no DOM. Keep it that
+ * way, the function bundle and the verify script both import it directly.
  */
+import { address, BEST_TIME } from './forms-parts.js';
+import { SERVICE_FORMS } from './forms-service.js';
 
 export const CONSENT = {
   /** Bump when the wording changes. Stored with every lead as the record. */
@@ -34,15 +40,6 @@ const CARRIERS = [
   'State Farm', 'Shelter', 'Progressive', 'American Family', 'Farm Bureau', 'Auto-Owners',
   'Chubb', 'GEICO', 'AAA', 'Allstate', 'Travelers', 'Nationwide', 'USAA', 'Safeco',
   'Other', 'Not currently insured',
-];
-
-const BEST_TIME = ['Morning', 'Midday', 'Afternoon', 'Anytime'];
-
-const address = [
-  { name: 'street', label: 'Street address', type: 'text', required: true, autocomplete: 'street-address', maxLength: 120, width: 'full' },
-  { name: 'city', label: 'City', type: 'text', required: true, autocomplete: 'address-level2', maxLength: 80, width: 'half' },
-  { name: 'state', label: 'State', type: 'text', required: true, autocomplete: 'address-level1', maxLength: 2, width: 'quarter', placeholder: 'MO', pattern: 'state' },
-  { name: 'zip', label: 'ZIP code', type: 'text', required: true, autocomplete: 'postal-code', inputmode: 'numeric', maxLength: 10, width: 'quarter', placeholder: '64063', pattern: 'zip' },
 ];
 
 export const QUOTE_FORMS = {
@@ -130,11 +127,56 @@ export const QUOTE_FORMS = {
   },
 };
 
-/** Flat field list for a form, with the step index attached. */
+/** Every form the site can submit, by id. The two quote forms plus the service forms. */
+export const FORMS = { ...QUOTE_FORMS, ...SERVICE_FORMS };
+
+/** Flat field list for a form, with the step index attached. Headings carry no value, so they are left out. */
 export function allFields(type) {
-  const form = QUOTE_FORMS[type];
+  const form = FORMS[type];
   if (!form) return [];
-  return form.steps.flatMap((step, stepIndex) => step.fields.map((f) => ({ ...f, stepIndex })));
+  return form.steps.flatMap((step, stepIndex) => step.fields.map((f) => ({ ...f, stepIndex }))).filter((f) => f.type !== 'heading');
+}
+
+/**
+ * Is this field showing, given the answers so far? A field with no `showIf` always is.
+ * `byName` lets a condition follow a chain: a field is hidden when the answer it depends on
+ * is itself hidden.
+ */
+export function isVisible(field, values, byName = null) {
+  const c = field.showIf;
+  if (!c) return true;
+  const parent = byName?.[c.field];
+  if (parent && !isVisible(parent, values, byName)) return false;
+  const v = values[c.field];
+  const have = Array.isArray(v) ? v : [v ?? ''];
+  if (c.equals !== undefined) return have.includes(c.equals);
+  if (c.in) return have.some((x) => c.in.includes(x));
+  return true;
+}
+
+/**
+ * The form as sections of labelled fields, for the team email and the saved record. The
+ * browser never needs it; the handler sends it to n8n so the email is built from the
+ * definition and a new form needs no new email code. Sensitive fields are marked so the
+ * email can leave them out.
+ */
+export function formSchema(type) {
+  const form = FORMS[type];
+  if (!form) return [];
+  const out = [];
+  for (const step of form.steps) {
+    let current = { section: step.title, items: [] };
+    out.push(current);
+    for (const f of step.fields) {
+      if (f.type === 'heading') {
+        current = { section: f.label, items: [] };
+        out.push(current);
+      } else {
+        current.items.push({ name: f.name, label: f.label, ...(f.sensitive ? { sensitive: true } : {}) });
+      }
+    }
+  }
+  return out.filter((s) => s.items.length);
 }
 
 /**
@@ -195,8 +237,17 @@ export function validateField(field, value) {
   if (empty) {
     if (field.required) {
       if (field.requiredMessage) return field.requiredMessage;
+      if (field.type === 'attest') return 'Please tick the box to continue.';
       return field.type === 'select' || field.type === 'radio' ? 'Please choose one.' : 'This is needed so we can help.';
     }
+    return '';
+  }
+
+  if (field.type === 'attest') return text === 'true' ? '' : 'Please tick the box to continue.';
+  if (field.type === 'number' && !isArray) {
+    const n = text.replace(/[$,\s]/g, '');
+    if (!/^\d{1,12}(\.\d{1,2})?$/.test(n)) return field.money ? 'Enter an amount in dollars, digits only.' : 'Enter a number, digits only.';
+    if (field.max != null && Number(n) > field.max) return `Enter ${field.max} or less.`;
     return '';
   }
 
@@ -228,6 +279,12 @@ export function validateField(field, value) {
     }
     case 'fein':
       return /^\d{2}-?\d{7}$/.test(text) ? '' : 'Use the format 12-3456789.';
+    case 'date': {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return 'Enter a valid date.';
+      const d = new Date(`${text}T00:00:00Z`);
+      const y = Number(text.slice(0, 4));
+      return Number.isNaN(d.getTime()) || y < 2000 || y > 2100 ? 'Enter a valid date.' : '';
+    }
     case 'dob': {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return 'Enter a valid date.';
       const d = new Date(`${text}T00:00:00Z`);
@@ -242,7 +299,9 @@ export function validateField(field, value) {
 /** Validate a list of fields against a flat values object. Returns { name: message }. */
 export function validateFields(fields, values) {
   const errors = {};
+  const byName = Object.fromEntries(fields.map((f) => [f.name, f]));
   for (const f of fields) {
+    if (!isVisible(f, values, byName)) continue; // hidden means not asked, so never required
     const msg = validateField(f, values[f.name]);
     if (msg) errors[f.name] = msg;
   }
@@ -254,15 +313,27 @@ export function validateFields(fields, values) {
  * `{ ok, errors, clean }` where `clean` holds only known fields, trimmed.
  */
 export function validateSubmission(type, raw) {
-  if (!QUOTE_FORMS[type]) return { ok: false, errors: { _form: 'Unknown form.' }, clean: {} };
+  const form = FORMS[type];
+  if (!form) return { ok: false, errors: { _form: 'Unknown form.' }, clean: {} };
   const fields = allFields(type);
   const values = {};
   for (const f of fields) {
     const v = raw?.[f.name];
     if (f.type === 'checkbox-group') values[f.name] = Array.isArray(v) ? v.map(String) : v ? [String(v)] : [];
+    else if (f.type === 'attest') values[f.name] = v === true || v === 'true' || v === 'on' || v === '1' ? 'true' : '';
     else values[f.name] = typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim();
   }
   const errors = validateFields(fields, values);
+
+  // "At least one of these": for example a phone or an email.
+  const byName = Object.fromEntries(fields.map((f) => [f.name, f]));
+  for (const group of form.oneOf ?? []) {
+    const empty = group.fields.every((n) => {
+      const v = values[n];
+      return Array.isArray(v) ? v.length === 0 : v === '';
+    });
+    if (empty && isVisible(byName[group.fields[0]], values, byName)) errors[group.fields[0]] = group.message;
+  }
 
   const consentGiven = raw?.consent === true || raw?.consent === 'true' || raw?.consent === 'on' || raw?.consent === '1';
   if (CONSENT.required && !consentGiven) errors.consent = 'Please tick the box to continue.';
@@ -270,8 +341,10 @@ export function validateSubmission(type, raw) {
   const clean = {};
   for (const f of fields) {
     const v = values[f.name];
-    if (f.pattern === 'phone' && v) clean[f.name] = formatPhone(v);
+    if (!isVisible(f, values, byName)) clean[f.name] = Array.isArray(v) ? [] : '';
+    else if (f.pattern === 'phone' && v) clean[f.name] = formatPhone(v);
     else if (f.pattern === 'state' && v) clean[f.name] = v.toUpperCase();
+    else if (f.type === 'number' && v) clean[f.name] = v.replace(/[$,\s]/g, '');
     else clean[f.name] = v;
   }
   return { ok: Object.keys(errors).length === 0, errors, clean, consentGiven };

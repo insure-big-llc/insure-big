@@ -7,6 +7,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionBand from '../components/SectionBand.astro';
 import { CONTACT } from '../config/site.js';
+import { SERVICE_FORMS } from '../config/forms-service.js';
+
+/** What each service form says afterwards, for a plain (no JavaScript) form post. */
+const copy = Object.fromEntries(Object.values(SERVICE_FORMS).map((f) => [f.id, f.success]));
 ---
 
 <BaseLayout
@@ -18,7 +22,8 @@ import { CONTACT } from '../config/site.js';
   <SectionBand title="Thank you. We have it." kicker="Request received" />
   <section class="container-page py-12">
     <div class="max-w-2xl">
-      <p class="text-lg leading-relaxed text-[var(--color-ink-soft)]">
+      <ul id="form-list" hidden class="list-disc space-y-2 pl-6 text-lg leading-relaxed text-[var(--color-ink-soft)]"></ul>
+      <p id="lede" class="text-lg leading-relaxed text-[var(--color-ink-soft)]">
         A licensed agent reviews your details, usually the same business day, and comes
         back with options compared across our carriers. Nothing is bound and nothing is
         charged until you say yes.
@@ -32,7 +37,19 @@ import { CONTACT } from '../config/site.js';
       <p class="mt-8"><a href="/" class="btn btn-secondary">Back to the home page</a></p>
     </div>
   </section>
-  <script>
+  <script define:vars={{ copy }}>
+    const form = new URLSearchParams(location.search).get('form');
+    if (form && Object.hasOwn(copy, form)) {
+      const list = document.getElementById('form-list');
+      for (const line of copy[form].list) {
+        const li = document.createElement('li');
+        li.textContent = line;
+        list.append(li);
+      }
+      list.hidden = false;
+      document.getElementById('lede').hidden = true;
+      document.querySelector('h1').textContent = copy[form].title;
+    }
     const ref = new URLSearchParams(location.search).get('ref');
     if (ref && /^BIG-[A-Z0-9-]{4,20}$/.test(ref)) {
       document.getElementById('ref').textContent = ref;

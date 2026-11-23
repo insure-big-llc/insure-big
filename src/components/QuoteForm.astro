@@ -1,9 +1,15 @@
 ---
 /**
- * The quote form: personal and business, three steps each, one component.
+ * The form component: one or more forms from the registry, stepped, one component.
  *
- * Replaces the two Jotforms. Fields come from src/config/forms.js (the same file
- * the server validates against), and the form posts to /api/lead.
+ * It renders the two quote forms on /get-a-quote (with the personal / business switch)
+ * and a single service form on /forms/<id> (pass `forms={[FORMS.restaurant]}`). Fields
+ * come from src/config/forms.js (the same file the server validates against), and the
+ * form posts to /api/lead.
+ *
+ * A field can carry `showIf`: it is shown, and checked, only when another answer matches.
+ * A form can carry `upload`: a document picker (PDF, JPG, PNG, Word, Excel, up to 3 files
+ * and 4 MB), with phone photos shrunk in the browser before they are sent.
  *
  * WITHOUT JAVASCRIPT it is still a working form: both panels show, every step
  * shows, and a plain POST to /api/lead redirects to /quote-received.
@@ -20,20 +26,23 @@ import { QUOTE_FORMS, CONSENT } from '../config/forms.js';
 import { CONTACT } from '../config/site.js';
 
 const widthClass = { full: 'qf-w-full', half: 'qf-w-half', quarter: 'qf-w-quarter' };
-const forms = Object.values(QUOTE_FORMS);
+const { forms = Object.values(QUOTE_FORMS) } = Astro.props;
+const showSwitch = forms.length > 1;
 ---
 
 <div data-quote-form data-phone={CONTACT.phone} data-phone-href={CONTACT.phoneHref}>
-  <div class="qf-switch" role="group" aria-label="What do you need to insure?" data-qf-switch>
-    {
-      forms.map((f) => (
-        <button type="button" class="qf-switch-btn" data-type-btn={f.id} aria-pressed="false">
-          <span class="qf-switch-title">{f.label}</span>
-          <span class="qf-switch-blurb">{f.blurb}</span>
-        </button>
-      ))
-    }
-  </div>
+  {
+    showSwitch && (
+      <div class="qf-switch" role="group" aria-label="What do you need to insure?" data-qf-switch>
+        {forms.map((f) => (
+          <button type="button" class="qf-switch-btn" data-type-btn={f.id} aria-pressed="false">
+            <span class="qf-switch-title">{f.label}</span>
+            <span class="qf-switch-blurb">{f.blurb}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
 
   <p class="qf-notice" data-qf-retry hidden role="alert">
     We could not send that. Please check the details and try again, or call us on{' '}
@@ -43,9 +52,9 @@ const forms = Object.values(QUOTE_FORMS);
   {
     forms.map((f) => (
       <section class="qf-panel" data-panel={f.id} aria-labelledby={`qf-title-${f.id}`}>
-        <h2 id={`qf-title-${f.id}`} class="qf-panel-title">{f.label} quote</h2>
+        <h2 id={`qf-title-${f.id}`} class="qf-panel-title">{f.title ?? `${f.label} quote`}</h2>
 
-        <form method="post" action="/api/lead" novalidate data-qf data-type={f.id} class="qf-form">
+        <form method="post" action="/api/lead" enctype={f.upload ? 'multipart/form-data' : undefined} novalidate data-qf data-type={f.id} data-upload={f.upload ? '' : undefined} class="qf-form">
           <input type="hidden" name="formType" value={f.id} />
           <input type="hidden" name="renderedAt" value="" data-rendered-at />
           <input type="hidden" name="pageFrom" value="" data-page-from />
@@ -79,18 +88,37 @@ const forms = Object.values(QUOTE_FORMS);
                 <p class="qf-intro">{step.intro}</p>
                 <div class="qf-grid">
                   {step.fields.map((field) => {
+                    if (field.type === 'heading') {
+                      return (
+                        <h3 class="qf-subhead qf-w-full" data-showif={field.showIf ? JSON.stringify(field.showIf) : undefined}>
+                          {field.label}
+                        </h3>
+                      );
+                    }
                     const id = `${f.id}-${field.name}`;
                     const hintId = field.hint ? `${id}-hint` : undefined;
                     const errId = `${id}-err`;
                     const describedBy = [hintId, errId].filter(Boolean).join(' ');
                     const group = field.type === 'radio' || field.type === 'checkbox-group';
                     return (
-                      <div class={`qf-field ${widthClass[field.width ?? 'full']}`} data-field={field.name}>
-                        {group ? (
+                      <div
+                        class={`qf-field ${widthClass[field.width ?? 'full']}${field.compact ? ' qf-compact' : ''}`}
+                        data-field={field.name}
+                        data-showif={field.showIf ? JSON.stringify(field.showIf) : undefined}
+                      >
+                        {field.type === 'attest' ? (
+                          <label class="qf-attest">
+                            <input type="checkbox" name={field.name} value="true" aria-required={field.required ? 'true' : undefined} aria-describedby={describedBy} />
+                            <span>
+                              {field.label}
+                              {field.required && <span class="qf-req" aria-hidden="true"> *</span>}
+                            </span>
+                          </label>
+                        ) : group ? (
                           <fieldset class="qf-group" aria-describedby={describedBy}>
                             <legend class="qf-label">
                               {field.label}
-                              {field.required ? <span class="qf-req" aria-hidden="true"> *</span> : <span class="qf-opt"> Optional</span>}
+                              {field.required ? <span class="qf-req" aria-hidden="true"> *</span> : field.compact ? null : <span class="qf-opt"> Optional</span>}
                             </legend>
                             <div class="qf-chips">
                               {field.options.map((opt) => (
@@ -127,6 +155,23 @@ const forms = Object.values(QUOTE_FORMS);
                                 class="qf-input qf-textarea"
                                 aria-describedby={describedBy}
                               />
+                            ) : field.type === 'number' ? (
+                              <div class:list={['qf-numwrap', field.money && 'qf-money']}>
+                                {field.money && <span class="qf-prefix" aria-hidden="true">$</span>}
+                                <input
+                                  id={id}
+                                  name={field.name}
+                                  type="text"
+                                  autocomplete="off"
+                                  inputmode={field.inputmode ?? 'numeric'}
+                                  maxlength={field.maxLength}
+                                  placeholder={field.placeholder}
+                                  class="qf-input"
+                                  data-pattern="number"
+                                  aria-required={field.required ? 'true' : undefined}
+                                  aria-describedby={describedBy}
+                                />
+                              </div>
                             ) : (
                               <input
                                 id={id}
@@ -153,15 +198,35 @@ const forms = Object.values(QUOTE_FORMS);
                   })}
                 </div>
 
+                {si === f.steps.length - 1 && f.upload && (
+                  <div class="qf-upload qf-field" data-field="files" data-upload-box>
+                    <p class="qf-label">
+                      {f.upload.label} <span class="qf-opt">Optional</span>
+                    </p>
+                    <p class="qf-hint" id={`${f.id}-files-hint`}>
+                      {f.upload.hint} PDF, JPG, PNG, Word or Excel. Up to 3 files, 4 MB in all.
+                    </p>
+                    <label class="btn btn-secondary qf-upload-btn">
+                      <input type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" data-file-input aria-describedby={`${f.id}-files-hint ${f.id}-files-err`} />
+                      <span>Choose files</span>
+                    </label>
+                    <ul class="qf-files" data-file-list aria-live="polite" />
+                    <p id={`${f.id}-files-err`} class="qf-error" role="alert" hidden data-err />
+                  </div>
+                )}
+
                 {si === f.steps.length - 1 && (
                   <div class="qf-consent-block">
-                    <label class="qf-consent">
-                      <input type="checkbox" name="consent" value="true" data-sensitive />
-                      <span>
-                        <strong>{CONSENT.label}.</strong>
-                        <span class="qf-consent-text">{CONSENT.text}</span>
-                      </span>
-                    </label>
+                    {f.consent !== false && (
+                      <label class="qf-consent">
+                        <input type="checkbox" name="consent" value="true" data-sensitive />
+                        <span>
+                          <strong>{CONSENT.label}.</strong>
+                          <span class="qf-consent-text">{CONSENT.text}</span>
+                        </span>
+                      </label>
+                    )}
+                    {f.consentNote && <p class="qf-fine">{f.consentNote}</p>}
                     <p class="qf-fine">
                       Sending this does not commit you to anything. See our{' '}
                       <a href="/privacy-policy">Privacy Policy</a> for how we handle your information.
@@ -178,21 +243,23 @@ const forms = Object.values(QUOTE_FORMS);
             <button type="button" class="btn btn-secondary qf-back" data-qf-back hidden>Back</button>
             <button type="button" class="btn btn-primary qf-next" data-qf-next hidden>Next</button>
             <button type="submit" class="btn btn-primary qf-submit" data-qf-submit>
-              <span data-qf-submit-label>Send my quote request</span>
+              <span data-qf-submit-label>{f.submitLabel ?? 'Send my quote request'}</span>
             </button>
           </div>
         </form>
 
-        <div class="qf-success" data-qf-success hidden tabindex="-1">
+        <div class="qf-success" data-qf-success hidden tabindex="-1" data-custom={f.success ? '' : undefined}>
           <p class="kicker">Request received</p>
-          <h3 class="qf-success-title" data-success-title>Thank you. We have it.</h3>
+          <h3 class="qf-success-title" data-success-title>{f.success?.title ?? 'Thank you. We have it.'}</h3>
           <p class="qf-success-ref">
             Your reference is <strong data-ref>BIG</strong>. Quote it if you call.
           </p>
           <ul class="qf-success-list">
-            <li>A licensed agent reviews your details, usually the same business day.</li>
-            <li>We compare options across our carriers and come back with a recommendation, not just a price.</li>
-            <li>Nothing is bound and nothing is charged until you say yes.</li>
+            {(f.success?.list ?? [
+              'A licensed agent reviews your details, usually the same business day.',
+              'We compare options across our carriers and come back with a recommendation, not just a price.',
+              'Nothing is bound and nothing is charged until you say yes.',
+            ]).map((line) => <li>{line}</li>)}
           </ul>
           <p>
             Need something sooner? Call <a href={CONTACT.phoneHref} class="font-semibold underline">{CONTACT.phone}</a>.
@@ -204,7 +271,7 @@ const forms = Object.values(QUOTE_FORMS);
 </div>
 
 <script>
-  import { QUOTE_FORMS, allFields, validateField, formatPhone, LINE_MAP } from '../config/forms.js';
+  import { FORMS, allFields, validateField, formatPhone, LINE_MAP } from '../config/forms.js';
 
   const root = document.querySelector('[data-quote-form]');
   if (root) {
@@ -228,6 +295,7 @@ const forms = Object.values(QUOTE_FORMS);
     const mapped = LINE_MAP[line];
     let current = params.get('type') === 'business' ? 'business' : 'personal';
     if (mapped) current = mapped[0];
+    if (panels.length === 1) current = panels[0].getAttribute('data-panel');
 
     function showType(type) {
       current = type;
@@ -250,6 +318,7 @@ const forms = Object.values(QUOTE_FORMS);
         const checked = form.querySelector(`input[name="${field.name}"]:checked`);
         return checked ? checked.value : '';
       }
+      if (field.type === 'attest') return els && els.checked ? 'true' : '';
       return els ? els.value : '';
     }
     function wrapperOf(form, name) {
@@ -276,11 +345,139 @@ const forms = Object.values(QUOTE_FORMS);
     function check(form, fields) {
       const failing = [];
       for (const f of fields) {
+        const wrap = wrapperOf(form, f.name);
+        if (wrap && wrap.hidden) {
+          showError(form, f, '');
+          continue; // not shown, so not asked
+        }
         const message = validateField(f, valueOf(form, f));
         showError(form, f, message);
         if (message) failing.push(f);
       }
+      // "At least one of these", for example a phone or an email.
+      const type = form.getAttribute('data-type');
+      for (const g of FORMS[type].oneOf || []) {
+        const first = fields.find((f) => f.name === g.fields[0]);
+        if (!first || failing.includes(first)) continue;
+        const defs = allFields(type);
+        const none = g.fields.every((n) => {
+          const v = valueOf(form, defs.find((d) => d.name === n));
+          return Array.isArray(v) ? v.length === 0 : v === '';
+        });
+        if (none) {
+          showError(form, first, g.message);
+          failing.push(first);
+        }
+      }
       return failing;
+    }
+
+    // ── Conditional fields ──────────────────────────────────────────────────
+    // A wrapper carrying data-showif is shown only while the answer it names matches. They
+    // appear in page order, so a field that depends on a hidden field hides with it.
+    function applyConditions(form) {
+      const wraps = Array.from(form.querySelectorAll('[data-showif]'));
+      if (!wraps.length) return;
+      const defs = fieldsOf(form);
+      const hiddenNames = new Set();
+      for (const w of wraps) {
+        const c = JSON.parse(w.getAttribute('data-showif'));
+        let show = !hiddenNames.has(c.field);
+        if (show) {
+          const def = defs.find((d) => d.name === c.field);
+          const v = def ? valueOf(form, def) : '';
+          const have = Array.isArray(v) ? v : [v];
+          if (c.equals !== undefined) show = have.includes(c.equals);
+          else if (c.in) show = have.some((x) => c.in.includes(x));
+        }
+        w.hidden = !show;
+        const name = w.getAttribute('data-field');
+        if (!show && name) hiddenNames.add(name);
+      }
+    }
+
+    // ── Uploads ──────────────────────────────────────────────────────────────
+    const MAX_FILES = 3;
+    const MAX_TOTAL = 4 * 1024 * 1024;
+    const FILE_OK = /\.(pdf|jpe?g|png|docx?|xlsx?)$/i;
+
+    /** Shrink a big phone photo so it fits. Anything else is left as it is. */
+    async function shrink(file) {
+      if (!/^image\/(jpeg|png)$/.test(file.type) || file.size < 1_200_000) return file;
+      try {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bmp.width * scale);
+        canvas.height = Math.round(bmp.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+        if (!blob || blob.size >= file.size) return file;
+        return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+      } catch {
+        return file;
+      }
+    }
+
+    const fmtSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+    function wireUpload(form) {
+      const box = form.querySelector('[data-upload-box]');
+      if (!box) return;
+      form._files = [];
+      const input = box.querySelector('[data-file-input]');
+      const list = box.querySelector('[data-file-list]');
+      const err = box.querySelector('[data-err]');
+      const say = (m) => {
+        err.textContent = m;
+        err.hidden = !m;
+      };
+      const paint = () => {
+        list.innerHTML = '';
+        form._files.forEach((f, i) => {
+          const li = document.createElement('li');
+          li.className = 'qf-file';
+          const name = document.createElement('span');
+          name.textContent = `${f.name} (${fmtSize(f.size)})`;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'qf-file-remove';
+          rm.textContent = 'Remove';
+          rm.setAttribute('aria-label', `Remove ${f.name}`);
+          rm.addEventListener('click', () => {
+            form._files.splice(i, 1);
+            say('');
+            paint();
+          });
+          li.append(name, rm);
+          list.append(li);
+        });
+      };
+      input.addEventListener('change', async () => {
+        say('');
+        for (const picked of Array.from(input.files || [])) {
+          if (!FILE_OK.test(picked.name)) {
+            say(`${picked.name} is not a PDF, JPG, PNG, Word or Excel file.`);
+            continue;
+          }
+          const file = await shrink(picked);
+          const total = form._files.reduce((s, x) => s + x.size, 0) + file.size;
+          if (form._files.length >= MAX_FILES) {
+            say(`Please attach ${MAX_FILES} files or fewer.`);
+            break;
+          }
+          if (total > MAX_TOTAL) {
+            say(`${picked.name} would take the files over 4 MB. Please send a smaller file, or email it to us.`);
+            continue;
+          }
+          form._files.push(file);
+        }
+        input.value = '';
+        paint();
+      });
     }
 
     // ── Steps ────────────────────────────────────────────────────────────────
@@ -345,6 +542,8 @@ const forms = Object.values(QUOTE_FORMS);
         if (v == null || f.sensitive) continue;
         if (f.type === 'checkbox-group') {
           form.querySelectorAll(`input[name="${f.name}"]`).forEach((e) => (e.checked = v.includes(e.value)));
+        } else if (f.type === 'attest') {
+          if (form.elements[f.name]) form.elements[f.name].checked = v === 'true';
         } else if (f.type === 'radio') {
           form.querySelectorAll(`input[name="${f.name}"]`).forEach((e) => (e.checked = e.value === v));
         } else if (form.elements[f.name]) {
@@ -354,7 +553,7 @@ const forms = Object.values(QUOTE_FORMS);
     }
     function clearDrafts() {
       try {
-        for (const t of Object.keys(QUOTE_FORMS)) sessionStorage.removeItem(draftKey(t));
+        for (const t of Object.keys(FORMS)) sessionStorage.removeItem(draftKey(t));
       } catch {
         /* nothing to clear */
       }
@@ -372,6 +571,8 @@ const forms = Object.values(QUOTE_FORMS);
       });
 
       restoreDraft(form);
+      applyConditions(form);
+      wireUpload(form);
 
       // Tick the line the visitor came from.
       if (mapped && mapped[0] === type) {
@@ -390,6 +591,8 @@ const forms = Object.values(QUOTE_FORMS);
           el.value = d.length > 2 ? `${d.slice(0, 2)}-${d.slice(2)}` : d;
         }
         if (el.getAttribute && el.getAttribute('data-pattern') === 'state') el.value = el.value.toUpperCase();
+        if (el.getAttribute && el.getAttribute('data-pattern') === 'number') el.value = el.value.replace(/[^0-9.]/g, '');
+        applyConditions(form);
         // Clear an error as soon as the visitor starts fixing it.
         const wrap = el.closest ? el.closest('[data-field]') : null;
         if (wrap && wrap.classList.contains('qf-invalid')) {
@@ -398,6 +601,7 @@ const forms = Object.values(QUOTE_FORMS);
         }
         saveDraft(form);
       });
+      form.addEventListener('change', () => applyConditions(form));
       // Validate a text field when the visitor leaves it.
       form.addEventListener('focusout', (event) => {
         const el = event.target;
@@ -440,18 +644,30 @@ const forms = Object.values(QUOTE_FORMS);
         status.textContent = '';
 
         const payload = {};
-        for (const f of all) payload[f.name] = valueOf(form, f);
+        for (const f of all) {
+          const wrap = wrapperOf(form, f.name);
+          payload[f.name] = wrap && wrap.hidden ? (f.type === 'checkbox-group' ? [] : '') : valueOf(form, f);
+        }
         for (const n of ['formType', 'renderedAt', 'pageFrom', 'landingUrl', 'hp_website', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
           payload[n] = form.elements[n] ? form.elements[n].value : '';
         }
         payload.consent = Boolean(form.elements.consent && form.elements.consent.checked);
 
         try {
-          const res = await fetch('/api/lead', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
+          let request;
+          if (form.hasAttribute('data-upload')) {
+            // A form that takes files goes as multipart, so the files are not inflated by encoding.
+            const fd = new FormData();
+            for (const [k, v] of Object.entries(payload)) {
+              if (Array.isArray(v)) v.forEach((x) => fd.append(k, x));
+              else fd.append(k, typeof v === 'boolean' ? String(v) : v);
+            }
+            (form._files || []).forEach((file) => fd.append('files', file, file.name));
+            request = { method: 'POST', headers: { Accept: 'application/json' }, body: fd };
+          } else {
+            request = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
+          }
+          const res = await fetch('/api/lead', request);
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.ok) {
             submitted = true;
@@ -459,10 +675,13 @@ const forms = Object.values(QUOTE_FORMS);
             const panel = form.closest('[data-panel]');
             const success = panel.querySelector('[data-qf-success]');
             const first = String(payload.fullName || '').trim().split(/\s+/)[0];
-            success.querySelector('[data-success-title]').textContent = first ? `Thank you, ${first}. We have it.` : 'Thank you. We have it.';
+            if (!success.hasAttribute('data-custom')) {
+              success.querySelector('[data-success-title]').textContent = first ? `Thank you, ${first}. We have it.` : 'Thank you. We have it.';
+            }
             success.querySelector('[data-ref]').textContent = data.ref || 'BIG';
             form.hidden = true;
-            root.querySelector('[data-qf-switch]').hidden = true;
+            const sw = root.querySelector('[data-qf-switch]');
+            if (sw) sw.hidden = true;
             success.hidden = false;
             success.focus();
             success.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -471,6 +690,7 @@ const forms = Object.values(QUOTE_FORMS);
           if (res.status === 422 && data.errors) {
             const bad = all.filter((f) => data.errors[f.name]);
             for (const f of bad) showError(form, f, data.errors[f.name]);
+            if (data.errors.files) showError(form, { name: 'files', type: 'files' }, data.errors.files);
             if (bad.length) {
               setStep(form, bad[0].stepIndex, { focus: false });
               focusFirst(form, bad);
@@ -607,6 +827,37 @@ const forms = Object.values(QUOTE_FORMS);
   .qf-hint { margin: 0.35rem 0 0; font-size: 0.9375rem; color: var(--color-ink-muted); }
   .qf-error { margin: 0.35rem 0 0; font-size: 0.9375rem; font-weight: 600; color: #b42318; }
   .qf-error[hidden] { display: none; }
+  .qf-field[hidden], .qf-subhead[hidden] { display: none; }
+
+  /* Sub headings inside a long step (the restaurant sections, the contractor trades). */
+  .qf-subhead {
+    grid-column: 1 / -1; margin: 0.75rem 0 0; padding: 0.55rem 0.9rem; border-radius: 0.6rem;
+    background: var(--color-brand-50); border-left: 4px solid var(--color-brand-500);
+    font-family: var(--font-heading); font-size: 1.0625rem; font-weight: 700; color: var(--color-ink);
+  }
+
+  /* A Yes or No question on one line: the words left, the answer right. */
+  .qf-compact .qf-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; }
+  .qf-compact .qf-label { margin: 0; flex: 1 1 14rem; }
+  .qf-compact .qf-chips { flex: 0 0 auto; gap: 0.5rem; }
+  .qf-compact .qf-chip { min-height: 2.5rem; padding: 0.35rem 1rem; }
+
+  /* A dollar amount keeps its sign inside the box. */
+  .qf-numwrap { position: relative; }
+  .qf-money .qf-input { padding-left: 1.9rem; }
+  .qf-prefix { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); font-weight: 600; pointer-events: none; }
+
+  .qf-attest { display: flex; gap: 0.75rem; align-items: flex-start; cursor: pointer; padding: 0.9rem 1rem; border: 1.5px solid #8a8a8a; border-radius: 0.75rem; background: #fff; line-height: 1.5; }
+  .qf-attest input { flex: none; width: 1.4rem; height: 1.4rem; margin-top: 0.1rem; accent-color: var(--color-brand-700); }
+  .qf-invalid .qf-attest { border-color: #b42318; }
+
+  .qf-upload { margin-top: 1.75rem; padding: 1.1rem 1.1rem 1.2rem; border-radius: 0.9rem; background: var(--color-surface-alt); }
+  .qf-upload-btn { position: relative; margin-top: 0.4rem; cursor: pointer; }
+  .qf-upload-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+  .qf-upload-btn:has(input:focus-visible) { box-shadow: 0 0 0 3px rgb(189 155 1 / 0.45); }
+  .qf-files { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+  .qf-file { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.5rem 0.8rem; border-radius: 0.6rem; background: #fff; border: 1px solid #e3e3e3; font-size: 0.9375rem; }
+  .qf-file-remove { background: none; border: 0; padding: 0.4rem 0.2rem; min-height: 2.5rem; font: inherit; font-weight: 600; text-decoration: underline; color: var(--color-ink); cursor: pointer; }
 
   .qf-group { border: 0; margin: 0; padding: 0; min-width: 0; }
   .qf-chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }

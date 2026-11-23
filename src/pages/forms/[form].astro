@@ -1,0 +1,68 @@
+---
+/**
+ * /forms/<id>: one page per service form (referral, workers' comp, restaurant, contractor).
+ *
+ * Reached from a QR code or a link the team sends, so these pages are noindex and are
+ * left out of the sitemap. The two public landing pages (restaurant and contractor
+ * insurance) are what search engines see; their button comes here.
+ *
+ * The form itself is QuoteForm.astro fed one definition from src/config/forms-service.js.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import { SERVICE_FORMS } from '../../config/forms-service.js';
+import { CONTACT } from '../../config/site.js';
+import { webPageSchema, breadcrumbSchema } from '../../lib/schema.js';
+
+export function getStaticPaths() {
+  return Object.values(SERVICE_FORMS).map((form) => ({ params: { form: form.id }, props: { form } }));
+}
+
+const { form } = Astro.props;
+const path = `/forms/${form.id}`;
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: form.title, path },
+];
+
+const schema = [
+  webPageSchema({ path, title: form.title, description: form.intro }),
+  breadcrumbSchema(trail),
+];
+---
+
+<BaseLayout
+  title={`${form.title} | Ballentine Insurance Group`}
+  description={form.intro}
+  path={path}
+  schema={schema}
+  noindex={true}
+  hideCallBar
+>
+  <Breadcrumbs trail={trail} />
+
+  <section class="container-page py-12">
+    <header class="max-w-3xl">
+      <h1 class="text-3xl leading-tight sm:text-4xl">{form.title}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-[var(--color-ink-soft)]">{form.intro}</p>
+    </header>
+
+    <div class="mt-10 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div class="card p-6 sm:p-8">
+        <QuoteForm forms={[form]} />
+      </div>
+
+      <aside class="space-y-6 lg:sticky lg:top-24">
+        <section class="rounded-xl bg-[var(--color-surface-alt)] p-6">
+          <h2 class="text-lg">Would you rather just talk?</h2>
+          <p class="mt-2 text-[var(--color-ink-soft)]">
+            Call <a href={CONTACT.phoneHref} class="font-semibold underline">{CONTACT.phone}</a>
+            {' '}during {CONTACT.hours.display}, or{' '}
+            <a href="/contact" class="font-semibold underline">see both office locations</a>.
+          </p>
+        </section>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
