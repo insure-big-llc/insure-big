@@ -46,7 +46,7 @@ const NEW_PAGES = ['/coverage-partners'];
 const LIVE_PARTNER_URLS = [
   'https://protect.likewize.com/farmers/electronic-device-insurance?refid=ball00q&utm_medium=agent',
   'https://www.travelinsurance.com/?utm_source=pap&a_aid=65f07b225c0a4',
-  'https://www.petsbest.com/enroll/step1?qv1=8849P4&qv2=AGENTLINK&ci=FIGAGTLNK',
+  'https://www.petsbest.com/enroll/step1?qv1=14089F&qv2=AGENTLINK&ci=FIGAGTLNK',
   'https://chrisbellinsurance.com/',
   'https://fastwill.com/advisors/invite/aa4afaab2b',
   'https://14089f.propeller.insure/axelerator-public/',
@@ -164,11 +164,11 @@ for (const file of siteHtmlFiles) {
   if (!html.includes('200 NE 91 St')) fail(`${urlPath}: Northland address missing`);
   // Each office has its OWN number (memo point 4). Both appear on every page in the
   // footer, next to their own address.
-  if (!html.includes('(816) 272-8786')) fail(`${urlPath}: Northland phone missing`);
+  if (!html.includes('(816) 867-0761')) fail(`${urlPath}: Northland phone missing`);
   // An office page shows only its own number in the header and the main content.
   if (urlPath === '/northland' || urlPath === '/lees-summit') {
-    const own = urlPath === '/northland' ? 'tel:+18162728786' : 'tel:+18168681787';
-    const other = urlPath === '/northland' ? 'tel:+18168681787' : 'tel:+18162728786';
+    const own = urlPath === '/northland' ? 'tel:+18168670761' : 'tel:+18168681787';
+    const other = urlPath === '/northland' ? 'tel:+18168681787' : 'tel:+18168670761';
     for (const [label, re] of [['header', /<header[\s\S]*?<\/header>/], ['main content', /<main[\s\S]*?<\/main>/]]) {
       const part = html.match(re)?.[0] ?? '';
       if (!part.includes(own)) fail(`${urlPath}: its own phone link is missing from the ${label}`);
@@ -577,7 +577,7 @@ notes.push(`specialty pages: content floor checked for ${SPECIALIST_SLUGS.length
   const PARTNER_PAGES = {
     '/specialty/device-protection': 'https://protect.likewize.com/farmers/electronic-device-insurance?refid=ball00q&utm_medium=agent',
     '/specialty/travel': 'https://www.travelinsurance.com/?utm_source=pap&a_aid=65f07b225c0a4',
-    '/specialty/pet': 'https://www.petsbest.com/enroll/step1?qv1=8849P4&qv2=AGENTLINK&ci=FIGAGTLNK',
+    '/specialty/pet': 'https://www.petsbest.com/enroll/step1?qv1=14089F&qv2=AGENTLINK&ci=FIGAGTLNK',
     '/life-insurance/medicare': 'https://chrisbellinsurance.com/',
     '/life-insurance/estate-planning': 'https://fastwill.com/advisors/invite/aa4afaab2b',
     '/specialty/surety-bonds': 'https://14089f.propeller.insure/axelerator-public/',
@@ -809,7 +809,7 @@ if (!existsSync(blogIndexHtml)) {
     // the two numbers must never be the same.
     const OFFICES = {
       [`${SITE}/#location-lees-summit`]: { name: 'Farmers Insurance - Ballentine Insurance Group', phone: '(816) 868-1787' },
-      [`${SITE}/#location-northland`]: { name: 'Farmers Insurance - Bret Ballentine', phone: '(816) 272-8786' },
+      [`${SITE}/#location-northland`]: { name: 'Farmers Insurance - Bret Ballentine', phone: '(816) 867-0761' },
     };
     if (org.telephone !== '(816) 868-1787') {
       fail(`org telephone must be the main line (816) 868-1787, found "${org.telephone}"`);

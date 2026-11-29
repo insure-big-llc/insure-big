@@ -130,10 +130,10 @@ export const PARTNERS = {
     ctaLabel: "Get a Pet Insurance Quote",
     partner: 'Pets Best',
     programName: 'Pets Best pet health insurance',
-    url: 'https://www.petsbest.com/enroll/step1?qv1=8849P4&qv2=AGENTLINK&ci=FIGAGTLNK',
+    url: 'https://www.petsbest.com/enroll/step1?qv1=14089F&qv2=AGENTLINK&ci=FIGAGTLNK',
     attribution: 'none',
     evidence:
-      'The destination carries NO Ballentine or Farmers identity — it is a generic Pets Best enrollment page ("Trusted by more than 1,000,000 pets").',
+      'The destination carries NO Ballentine or Farmers identity: it is a generic Pets Best enrollment page. Link supplied by Bret on 2026-11-28; qv1=14089F is Bret\'s Farmers agent code (the same code is in his surety bonds link). Replaces the earlier 8849P4 code.',
     /** Not confirmed. Templates must not claim either way. */
     agentOfRecord: null,
     returnPath: null,

@@ -95,8 +95,9 @@ export const SITE = {
  * - Lee's Summit: the profile is controlled by Farmers compliance and Bret is
  *   only a manager. Its name and number are whatever that profile shows. Do not
  *   change them here until the profile itself changes.
- * - Northland (Kansas City): Bret's own profile. (816) 272-8786 is the Front Desk
- *   line, forwarded to Bret in the phone system.
+ * - Northland (Kansas City): Bret's own profile. From 29 Nov 2026 the number is
+ *   (816) 867-0761, the AI receptionist line, which answers and transfers to the
+ *   team. The old Front Desk number (816) 272-8786 is retired from the site.
  *
  * `CONTACT` below is the agency main line (the Lee's Summit number). It is used
  * for the Organization and for pages that are not about one office.
@@ -140,8 +141,8 @@ export const LOCATIONS = [
     farmersUrl: 'https://agents.farmers.com/mo/kansas-city/bret-ballentine/',
     /** The exact Google Business Profile name. ASCII hyphen. */
     listingName: 'Farmers Insurance - Bret Ballentine',
-    phone: '(816) 272-8786',
-    phoneHref: 'tel:+18162728786',
+    phone: '(816) 867-0761',
+    phoneHref: 'tel:+18168670761',
     /** Exact pin from the Google Business Profile (client supplied the map link). */
     geo: { latitude: 39.259383, longitude: -94.577399 },
     mapLink:
