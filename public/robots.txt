@@ -14,6 +14,17 @@ Allow: /
 
 # No /404 disallow — see note above.
 
+# The search engines that feed Google, Bing, Apple (Maps, Siri, Spotlight, Safari) and Brave.
+# Brave has no crawler name of its own: it follows Googlebot, so these rules cover it too.
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
 # AI crawlers are explicitly welcome. This is deliberate: website-scope.md §5 and
 # the AI-visibility work depend on answer engines being able to read the site.
 # Blocking them would work directly against that goal.

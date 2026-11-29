@@ -863,6 +863,87 @@ for (const file of siteHtmlFiles) {
   }
 }
 
+// ── 18. INDEXING READINESS: Google, Bing, Apple and Brave must be able to find every page ──
+// Brave follows Googlebot and ignores robots.txt for delisting, so the checks below (crawlable,
+// in the sitemap, linked, self canonical, no stray noindex) cover all four engines.
+{
+  const decode = (s) => s.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&rsquo;/g, '\u2019');
+  const sitemapFile = join(DIST, 'sitemap.xml');
+  const sitemapPaths = new Set(
+    existsSync(sitemapFile)
+      ? [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1].replace(/&amp;/g, '&')).pathname)
+      : [],
+  );
+  const inbound = new Map();
+  const pages = [];
+  for (const file of siteHtmlFiles) {
+    const html = readFileSync(file, 'utf8');
+    const p = urlPathFor(file);
+    if (p === '/404') continue;
+    const noindex = /name="robots" content="[^"]*noindex/.test(html);
+    pages.push({ p, html, noindex });
+    for (const m of html.matchAll(/<a\s[^>]*href="(\/[^"#?]*)/g)) {
+      const t = m[1].replace(/\/$/, '') || '/';
+      if (t === p) continue;
+      if (!inbound.has(t)) inbound.set(t, new Set());
+      inbound.get(t).add(p);
+    }
+  }
+  let indexable = 0;
+  for (const { p, html, noindex } of pages) {
+    if (noindex) {
+      if (sitemapPaths.has(p)) fail(`${p}: is noindex but listed in the sitemap`);
+      continue;
+    }
+    indexable++;
+    if (!sitemapPaths.has(p)) fail(`${p}: indexable but missing from sitemap.xml`);
+    const n = inbound.get(p)?.size ?? 0;
+    if (p !== '/' && n < 3) fail(`${p}: only ${n} internal link(s) point here (need 3 or more so crawlers find it)`);
+    const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    if (!canon || new URL(canon).pathname !== p) fail(`${p}: canonical must point to itself (got ${canon})`);
+  }
+  for (const sp of sitemapPaths) {
+    if (!pages.some((x) => x.p === sp)) fail(`sitemap lists ${sp} but no such page was built`);
+  }
+  // robots.txt: no engine that matters may be blocked from the whole site.
+  const robotsFile = join(DIST, 'robots.txt');
+  if (!existsSync(robotsFile)) {
+    fail('dist/robots.txt is missing');
+  } else {
+    const groups = [];
+    let cur = null;
+    for (const raw of readFileSync(robotsFile, 'utf8').split(/\r?\n/)) {
+      const line = raw.replace(/#.*/, '').trim();
+      const m = line.match(/^(user-agent|disallow|allow|sitemap):\s*(.*)$/i);
+      if (!m) continue;
+      const k = m[1].toLowerCase();
+      if (k === 'user-agent') { if (!cur || cur.rules.length) { cur = { agents: [], rules: [] }; groups.push(cur); } cur.agents.push(m[2].toLowerCase()); }
+      else if (cur) cur.rules.push([k, m[2]]);
+    }
+    for (const bot of ['googlebot', 'bingbot', 'applebot', '*']) {
+      const g = groups.find((x) => x.agents.includes(bot)) ?? groups.find((x) => x.agents.includes('*'));
+      if (g?.rules.some(([k, v]) => k === 'disallow' && v === '/')) fail(`robots.txt blocks ${bot} from the whole site`);
+    }
+    if (!/^sitemap:\s*https:\/\/insure-big\.com\/sitemap\.xml/im.test(readFileSync(robotsFile, 'utf8'))) fail('robots.txt must point to https://insure-big.com/sitemap.xml');
+  }
+  // IndexNow key file (Bing): present, and its content equals its name.
+  const keyFiles = existsSync(DIST) ? readdirSync(DIST).filter((f) => /^[a-f0-9]{32}\.txt$/.test(f)) : [];
+  if (keyFiles.length !== 1) fail('exactly one IndexNow key file (<32 hex>.txt) must ship in dist/');
+  else if (readFileSync(join(DIST, keyFiles[0]), 'utf8').trim() !== keyFiles[0].replace('.txt', '')) fail('IndexNow key file content must equal its file name');
+  // Blog posts: FAQPage markup must match the visible questions.
+  for (const { p, html, noindex } of pages) {
+    if (noindex || !/^\/blog\/[^/]+$/.test(p) || !html.includes('Questions we have been asked')) continue;
+    const nodes = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => {
+      try { const o = JSON.parse(m[1]); return o['@graph'] || [o]; } catch { return []; }
+    });
+    const faq = nodes.find((n) => n['@type'] === 'FAQPage');
+    if (!faq?.mainEntity?.length) { fail(`${p}: has a Questions block but no FAQPage markup`); continue; }
+    const visible = decode(html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+    for (const q of faq.mainEntity) if (!visible.includes(q.name)) fail(`${p}: FAQ question not visible on the page: "${q.name}"`);
+  }
+  notes.push(`indexing: ${indexable} indexable pages are in the sitemap, self canonical and linked 3+ times; robots.txt allows Google, Bing, Apple; IndexNow key ships`);
+}
+
 // ── Report ────────────────────────────────────────────────────────────────────
 const n = emitted.size;
 console.log(`\nSEO verification — ${n} page(s) in dist/\n`);

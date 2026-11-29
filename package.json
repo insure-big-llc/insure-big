@@ -13,6 +13,7 @@
     "preview:local": "node scripts/local-server.mjs",
     "local": "npm run build && node scripts/local-server.mjs",
     "qr": "node scripts/build-qr.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "check": "astro check",
     "verify": "node scripts/verify-content.mjs && node scripts/verify-forms.mjs && node scripts/verify-seo.mjs && node scripts/verify-assets.mjs",
     "verify:seo": "node scripts/verify-seo.mjs",
