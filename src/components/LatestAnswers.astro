@@ -1,0 +1,32 @@
+---
+/**
+ * A short list of blog answers, so the answer posts earn links from the pages people
+ * actually land on (home, hubs, and the other posts). Renders nothing for an empty list.
+ * `posts` is the already chosen list; this component only draws it.
+ */
+const { posts = [], heading = 'Latest answers', intro = null, class: cls = 'mt-14' } = Astro.props;
+---
+
+{
+  posts.length > 0 && (
+    <section class={cls} data-answers>
+      <h2 class="text-2xl">{heading}</h2>
+      {intro && <p class="prose-page mt-3 text-[var(--color-ink-soft)]">{intro}</p>}
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {posts.map((p) => (
+          <li class="card card-hover p-5">
+            <h3 class="text-lg">
+              <a href={`/blog/${p.slug}`} class="transition-colors hover:text-[var(--color-brand-700)]">
+                {p.title}
+              </a>
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--color-ink-soft)]">{p.description}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-5">
+        <a href="/blog" class="font-semibold underline">All answers</a>
+      </p>
+    </section>
+  )
+}

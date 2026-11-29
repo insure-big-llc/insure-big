@@ -36,7 +36,7 @@ const INDEXED_URLS = [
 ];
 
 /** Pages added by the rebuild. Additive only — never a substitute for the above. */
-const NEW_PAGES = ['/coverage-partners'];
+const NEW_PAGES = ['/coverage-partners', '/areas-we-serve'];
 
 /**
  * The partner destinations the live insure-big.com site links to, supplied by

@@ -86,6 +86,9 @@ export const GET: APIRoute = () => {
     `- [Coverage partners](${absoluteUrl('/coverage-partners')}): How we place specialty cover with partner programmes.`,
   );
   lines.push(
+    `- [Areas we serve](${absoluteUrl('/areas-we-serve')}): The Kansas City metro communities, counties and states we serve from both offices.`,
+  );
+  lines.push(
     `- [Blog](${absoluteUrl('/blog')}): Plain answers to the insurance questions Kansas City families ask, one short read per question.`,
   );
   lines.push(`- [${LOCATIONS[0].name}](${absoluteUrl('/lees-summit')}): ${LOCATIONS[0].full}`);

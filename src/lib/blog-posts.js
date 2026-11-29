@@ -43,6 +43,27 @@ function parseFrontmatter(raw) {
 const SLUG_RE = /^[a-z0-9-]+$/;
 
 /**
+ * The visible "Questions we have been asked" block of a post, as question and answer pairs.
+ * Each post writes it as a bold question on its own line followed by the answer paragraph.
+ * The pairs feed FAQPage markup, which is only legitimate because the same text is visible
+ * on the page (the gate checks that every question appears in the rendered post).
+ */
+export function extractFaqs(body) {
+  const at = body.search(/^##\s+Questions we have been asked\s*$/m);
+  if (at < 0) return [];
+  const rest = body.slice(at).split(/\r?\n/).slice(1).join('\n');
+  const blocks = rest.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/^[-*]\s+/, '').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+  const isQ = (b) => /^\*\*(.+\?)\*\*$/.test(b);
+  const faqs = [];
+  for (let i = 0; i < blocks.length - 1; i++) {
+    if (!isQ(blocks[i]) || isQ(blocks[i + 1]) || blocks[i + 1].startsWith('#')) continue;
+    faqs.push({ q: plain(blocks[i].match(/^\*\*(.+\?)\*\*$/)[1]), a: plain(blocks[i + 1]) });
+  }
+  return faqs;
+}
+
+/**
  * Every post, newest first, with validation errors collected instead of
  * thrown, so the gate can report them all at once.
  */
@@ -83,6 +104,7 @@ export function getBlogPosts() {
       cover: f.cover || null,
       draft: f.draft === 'true',
       bodyHtml: marked.parse(parsed.body),
+      faqs: extractFaqs(parsed.body),
     });
   }
   posts.sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());

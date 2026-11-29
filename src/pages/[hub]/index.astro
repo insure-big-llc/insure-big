@@ -14,6 +14,8 @@ import QuoteCta from '../../components/QuoteCta.astro';
 import CarrierStrip from '../../components/CarrierStrip.astro';
 import FaqBlock from '../../components/FaqBlock.astro';
 import RelatedCoverage from '../../components/RelatedCoverage.astro';
+import LatestAnswers from '../../components/LatestAnswers.astro';
+import { publishedPosts } from '../../lib/blog-posts.js';
 import Icon from '../../components/Icon.astro';
 import { HUBS, SERVICES, HUB_FAQ } from '../../config/services.js';
 import { SERVICE_CARRIERS } from '../../config/carriers.js';
@@ -28,6 +30,8 @@ const { hub } = Astro.props;
 const children = SERVICES.filter((s) => s.hub === hub.slug);
 const path = `/${hub.slug}`;
 const carriers = SERVICE_CARRIERS[hub.slug] ?? [];
+const hubServiceSlugs = new Set(children.map((c) => c.slug));
+const hubPosts = publishedPosts().filter((p) => p.service && hubServiceSlugs.has(p.service)).slice(0, 4);
 
 const trail = [
   { name: 'Home', path: '/' },
@@ -143,6 +147,8 @@ const schema = [
         </section>
       ) : null
     }
+
+    <LatestAnswers posts={hubPosts} heading={`${hub.title}: our answers`} />
 
     {/* Memo point 2: the FAQ is the last block of every product page. */}
     {faq.length > 0 && <FaqBlock faqs={faq} heading={`${hub.title} — common questions`} />}

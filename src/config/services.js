@@ -1303,7 +1303,7 @@ export const SERVICES = [
     h1: 'Travel Insurance',
     metaTitle: 'Travel Insurance | Kansas City Metro | BIG',
     metaDescription:
-      'Travel insurance for Kansas City metro travellers. Trip cancellation, emergency medical and evacuation cover.',
+      'Travel insurance for Kansas City metro travelers. Compare plans for trip cancellation, emergency medical and evacuation cover, and buy online.',
     blurb:
       'Trip cancellation, medical and evacuation cover — for when something goes wrong far from home.',
     form: 'personal',

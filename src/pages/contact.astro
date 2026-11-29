@@ -9,13 +9,49 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionBand from '../components/SectionBand.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import QuoteCta from '../components/QuoteCta.astro';
+import FaqBlock from '../components/FaqBlock.astro';
 import { SITE, LOCATIONS, CONTACT, mapEmbedUrl } from '../config/site.js';
-import { contactPageSchema, breadcrumbSchema } from '../lib/schema.js';
+import { contactPageSchema, breadcrumbSchema, faqSchema } from '../lib/schema.js';
 
 const path = '/contact';
 const trail = [
   { name: 'Home', path: '/' },
   { name: 'Contact', path },
+];
+
+const [lees, north] = LOCATIONS;
+const addr = (l) => `${l.street}, ${l.locality}, ${l.region} ${l.postalCode}`;
+const faq = [
+  {
+    q: 'What are your office hours?',
+    s: 'Monday to Friday, 9:00am to 5:00pm. We are closed on weekends.',
+    a: 'Both offices keep the same hours. Outside those hours you can send a quote request online, and a licensed agent follows up during business hours.',
+  },
+  {
+    q: 'Where are your offices?',
+    s: `Downtown Lee\u2019s Summit and the Kansas City Northland.`,
+    a: `${addr(lees)}, and ${addr(north)}.`,
+  },
+  {
+    q: 'Which office should I contact?',
+    s: 'Whichever is closer. It is one team across both offices.',
+    a: 'Our Lee\u2019s Summit office is downtown, with street parking, and you can walk in during business hours. The Northland office is on NE 91st Street. You can also start a quote online without visiting either.',
+  },
+  {
+    q: 'Can I get a quote without coming in?',
+    s: 'Yes. You can get a quote online or by phone.',
+    a: 'Start on our quote page, or call. A licensed agent reviews what you send and gets back to you with options. Nothing is bound and nothing is charged until you say yes.',
+  },
+  {
+    q: 'I need to file a claim. Who do I call?',
+    s: 'Call your insurance company\u2019s claim line first.',
+    a: 'The number is on your policy documents or your insurance ID card. If you cannot find it, or want help deciding what to do, call either office and we will point you the right way.',
+  },
+  {
+    q: 'How fast do you reply to email?',
+    s: 'We reply within one business day.',
+    a: `Write to ${CONTACT.email}. If it is urgent, call instead.`,
+  },
 ];
 
 const schema = [
@@ -25,8 +61,9 @@ const schema = [
     description:
       'Call, email or visit Ballentine Insurance Group. Two offices serving the Kansas City metro: Lee\u2019s Summit and the Northland.',
   }),
+  faqSchema({ faqs: faq, path }),
   breadcrumbSchema(trail),
-];
+].filter(Boolean);
 ---
 
 <BaseLayout
@@ -113,6 +150,8 @@ const schema = [
         ))
       }
     </div>
+
+    <FaqBlock faqs={faq} heading="Before you call or visit" />
 
     <div class="mt-14">
       <QuoteCta form="personal" path={path} label="insurance" />

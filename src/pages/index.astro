@@ -7,6 +7,8 @@ import Stars from '../components/Stars.astro';
 import Art from '../components/Art.astro';
 import { TEAM } from '../config/team.js';
 import FaqBlock from '../components/FaqBlock.astro';
+import LatestAnswers from '../components/LatestAnswers.astro';
+import { publishedPosts } from '../lib/blog-posts.js';
 import FarmersIndependent from '../components/FarmersIndependent.astro';
 import { SITE, CONTACT, LOCATIONS, PHOTOS } from '../config/site.js';
 import { HUBS, SERVICES, SPECIALTY_GROUP, HOME_OFFER_COPY, HOME_FAQ } from '../config/services.js';
@@ -23,6 +25,7 @@ const QUOTE_LINES = [
 ];
 
 const specialties = SERVICES.filter((s) => s.hub === 'specialty');
+const latestPosts = publishedPosts().slice(0, 4);
 
 /** One icon per hub, drawn from the shared Icon set. */
 const HUB_ICONS = {
@@ -50,7 +53,7 @@ const schema = [
 ---
 
 <BaseLayout
-  title="Independent Insurance Agency in Lee's Summit & Kansas City"
+  title="Independent Insurance in Lee's Summit & Kansas City"
   description={`Independent, Farmers-appointed insurance agency in Lee's Summit and Kansas City. Compare ${SITE.carriersClaim} carriers for home, auto, business and life. Call (816) 868-1787.`}
   path="/"
   schema={schema}
@@ -388,6 +391,18 @@ const schema = [
       Call {CONTACT.phone}
     </a>
   </QuoteBand>
+
+  <!-- Latest answers: links the answer posts from the home page -->
+  <section class="pt-16">
+    <div class="container-page">
+      <LatestAnswers
+        posts={latestPosts}
+        heading="Plain answers to common insurance questions"
+        intro="Short, honest answers from our Lee's Summit and Northland team."
+        class=""
+      />
+    </div>
+  </section>
 
   <!-- FAQ — the live home FAQ, answers drafted and flagged for review -->
   <section class="py-20">

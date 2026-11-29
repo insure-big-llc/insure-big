@@ -7,11 +7,12 @@
  * call to action to the related service page.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import LatestAnswers from '../../components/LatestAnswers.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { getBlogPosts } from '../../lib/blog-posts.js';
+import { getBlogPosts, publishedPosts } from '../../lib/blog-posts.js';
 import { SITE } from '../../config/site.js';
 import { SERVICES, servicePath } from '../../config/services.js';
-import { webPageSchema, breadcrumbSchema } from '../../lib/schema.js';
+import { webPageSchema, breadcrumbSchema, faqSchema } from '../../lib/schema.js';
 
 export function getStaticPaths() {
   const { posts } = getBlogPosts();
@@ -29,6 +30,17 @@ const trail = [
 
 const related = post.service ? SERVICES.find((s) => s.slug === post.service) : null;
 
+/** Four other published posts (the next ones in the list, wrapping round), so every answer links to others. */
+const all = publishedPosts();
+const at = all.findIndex((p) => p.slug === post.slug);
+const others = all.filter((p) => p.slug !== post.slug);
+const start = at < 0 ? 0 : at % Math.max(others.length, 1);
+const more = [...others.slice(start), ...others.slice(0, start)].slice(0, 4);
+
+/** Long titles lose the "Kansas City" marker so the title stays within 60 characters. */
+const fullTitle = `${post.title} | Kansas City | BIG`;
+const pageTitle = fullTitle.length <= 60 ? fullTitle : `${post.title} | BIG`;
+
 const schema = [
   webPageSchema({
     path,
@@ -36,6 +48,7 @@ const schema = [
     description: post.description,
   }),
   breadcrumbSchema(trail),
+  faqSchema({ faqs: post.faqs, path }),
   {
     '@type': 'BlogPosting',
     headline: post.title,
@@ -46,11 +59,11 @@ const schema = [
     mainEntityOfPage: { '@id': `${SITE.url}${path}` },
     inLanguage: 'en-US',
   },
-];
+].filter(Boolean);
 ---
 
 <BaseLayout
-  title={`${post.title} | Kansas City | BIG`}
+  title={pageTitle}
   description={post.description}
   path={path}
   schema={schema}
@@ -85,6 +98,10 @@ const schema = [
         </section>
       )
     }
+
+    <div class="max-w-3xl">
+      <LatestAnswers posts={more} heading="More answers" class="mt-12" />
+    </div>
 
     <div class="mt-10 flex flex-wrap gap-2">
       <a href="/blog" class="btn btn-secondary">All posts</a>

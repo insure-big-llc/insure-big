@@ -1,0 +1,138 @@
+---
+/**
+ * /areas-we-serve: one plain page that says where we work, built only from facts already
+ * on the office pages and in the structured data (the counties, the communities each office
+ * lists, the two states). It is a hub, not a set of town pages: a town page with no real
+ * local facts behind it would be thin, so none are made here.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FaqBlock from '../components/FaqBlock.astro';
+import QuoteCta from '../components/QuoteCta.astro';
+import { SITE, LOCATIONS } from '../config/site.js';
+import { HUBS } from '../config/services.js';
+import { webPageSchema, faqSchema, breadcrumbSchema } from '../lib/schema.js';
+
+const path = '/areas-we-serve';
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Areas we serve', path },
+];
+
+const lees = LOCATIONS.find((l) => l.id === 'lees-summit');
+const north = LOCATIONS.find((l) => l.id === 'northland');
+
+const leesTowns = ['Lee\u2019s Summit', 'Blue Springs', 'Independence', 'Raymore', 'Grandview', 'Greenwood'];
+const northTowns = ['Gladstone', 'Liberty', 'North Kansas City', 'Parkville', 'Riverside', 'Smithville'];
+const moTowns = [...leesTowns, ...northTowns];
+const counties = [
+  ['Missouri', ['Jackson County', 'Cass County', 'Clay County', 'Platte County']],
+  ['Kansas', ['Johnson County', 'Wyandotte County']],
+];
+const ksCities = ['Kansas City, Kansas', 'Overland Park', 'Olathe'];
+
+const faq = [
+  {
+    q: 'Do you serve Kansas as well as Missouri?',
+    s: 'Yes. Our market is the Kansas City metro, which spans the state line.',
+    a: 'Both offices are in Missouri, and we work with clients in Johnson and Wyandotte counties in Kansas, including Overland Park, Olathe and Kansas City, Kansas.',
+  },
+  {
+    q: 'Which office is closer to me?',
+    s: 'Lee\u2019s Summit serves the south and east side of the metro. The Northland office serves north of the river.',
+    a: `Our Downtown Lee\u2019s Summit office is at ${lees.street}. The Northland office is at ${north.street}. It is one team, so either office can help with any line of cover.`,
+  },
+  {
+    q: 'Do I have to visit an office to get a quote?',
+    s: 'No. You can get a quote online or by phone.',
+    a: 'Start a quote on our website or call. A licensed agent reviews what you send and follows up. You are welcome to visit during business hours too.',
+  },
+  {
+    q: 'What if I live outside these areas?',
+    s: 'Call us and ask. It depends on the type of cover and where the property or business is.',
+    a: 'Carriers set where they write each line, so we confirm what is possible before we recommend anything.',
+  },
+];
+
+const schema = [
+  webPageSchema({
+    path,
+    title: `Areas we serve | ${SITE.name}`,
+    description: 'The Kansas City metro communities, counties and states our Lee\u2019s Summit and Northland offices serve.',
+  }),
+  faqSchema({ faqs: faq, path }),
+  breadcrumbSchema(trail),
+].filter(Boolean);
+---
+
+<BaseLayout
+  title="Areas We Serve | Kansas City Metro, MO and KS | BIG"
+  description="Ballentine Insurance Group serves the Kansas City metro in Missouri and Kansas from offices in Lee's Summit and the Northland. See the communities we cover."
+  path={path}
+  schema={schema}
+>
+  <Breadcrumbs trail={trail} />
+
+  <article class="container-page py-12">
+    <header class="max-w-3xl">
+      <p class="kicker">Two offices, one metro</p>
+      <h1 class="mt-3 text-3xl leading-tight tracking-tight sm:text-4xl">Areas we serve in the Kansas City metro</h1>
+      <p class="mt-5 text-lg leading-relaxed text-[var(--color-ink-soft)]">
+        {SITE.marketStatement} Our Downtown Lee&rsquo;s Summit office and our Northland office
+        between them cover the metro on both sides of the state line.
+      </p>
+    </header>
+
+    <section class="mt-12 grid gap-6 md:grid-cols-2">
+      <div class="card p-6">
+        <h2 class="text-xl">From our Lee&rsquo;s Summit office</h2>
+        <address class="mt-3 not-italic leading-relaxed text-[var(--color-ink-soft)]">
+          {lees.street}, {lees.locality}, {lees.region} {lees.postalCode}
+        </address>
+        <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[var(--color-ink-soft)]">
+          {leesTowns.map((t) => <li>{t}</li>)}
+        </ul>
+        <p class="mt-4"><a href="/lees-summit" class="font-semibold underline">About the Lee&rsquo;s Summit office</a></p>
+      </div>
+      <div class="card p-6">
+        <h2 class="text-xl">From our Northland office</h2>
+        <address class="mt-3 not-italic leading-relaxed text-[var(--color-ink-soft)]">
+          {north.street}, {north.locality}, {north.region} {north.postalCode}
+        </address>
+        <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[var(--color-ink-soft)]">
+          {northTowns.map((t) => <li>{t}</li>)}
+        </ul>
+        <p class="mt-4"><a href="/northland" class="font-semibold underline">About the Northland office</a></p>
+      </div>
+    </section>
+
+    <section class="prose-page mt-12 max-w-3xl">
+      <h2>Counties and states</h2>
+      <p>
+        Across the metro we work with clients in these counties. Kansas City sits on the state
+        line, so many clients live in one state and work or keep property in the other. We check
+        each policy against the rules of every state that applies.
+      </p>
+      <ul>
+        {counties.map(([state, list]) => <li><strong>{state}:</strong> {list.join(', ')}</li>)}
+        <li><strong>Also in Kansas:</strong> {ksCities.join(', ')}</li>
+      </ul>
+    </section>
+
+    <section class="mt-12 max-w-3xl">
+      <h2 class="text-2xl">What we cover here</h2>
+      <p class="prose-page mt-3 text-[var(--color-ink-soft)]">
+        The same independent agency, whichever community you are in.
+      </p>
+      <ul class="mt-4 flex flex-wrap gap-3">
+        {HUBS.map((h) => <li><a href={`/${h.slug}`} class="btn btn-secondary">{h.title}</a></li>)}
+      </ul>
+    </section>
+
+    <FaqBlock faqs={faq} heading="Common questions about where we work" />
+
+    <div class="mt-14">
+      <QuoteCta form="personal" path={path} label="insurance" />
+    </div>
+  </article>
+</BaseLayout>

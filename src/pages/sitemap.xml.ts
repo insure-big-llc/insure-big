@@ -14,6 +14,7 @@
  * website-scope.md §5.1.
  */
 import type { APIRoute } from 'astro';
+import { execSync } from 'node:child_process';
 import { publishedPosts } from '../lib/blog-posts.js';
 import { SITE, absoluteUrl, LOCATIONS } from '../config/site.js';
 import { HUBS, SERVICES, servicePath } from '../config/services.js';
@@ -48,6 +49,7 @@ function allPaths(): string[] {
   paths.push('/contact');
   paths.push('/about');
   paths.push('/coverage-partners');
+  paths.push('/areas-we-serve');
   for (const loc of LOCATIONS) paths.push(`/${loc.slug}`);
   paths.push('/privacy-policy');
   paths.push('/terms-%26-conditions');
@@ -59,15 +61,24 @@ const escapeXml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const GET: APIRoute = () => {
-  // Build-time date. A single lastmod for the whole build is honest — every page
-  // was in fact generated at this moment — and avoids the stale-date problem the
-  // live sitemap has (everything stamped 2026-09-29 regardless of real edits).
-  const lastmod = new Date().toISOString().split('T')[0];
+  // lastmod is the date of the last real change, not the date of the build: search engines
+  // learn to ignore a lastmod that moves on every deploy. Blog posts use their own publish
+  // date; every other page uses the date of the last commit that touched the site's source.
+  // If git is not available the build date is used instead.
+  const buildDate = new Date().toISOString().split('T')[0];
+  let siteDate = buildDate;
+  try {
+    const out = execSync('git log -1 --format=%cs -- src public', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(out)) siteDate = out;
+  } catch {
+    // no git history in this environment
+  }
+  const postDates = new Map(publishedPosts().map((p) => [`/blog/${p.slug}`, p.pubDate.toISOString().split('T')[0]]));
 
   const entries = allPaths()
     .map(
       (p) =>
-        `  <url>\n    <loc>${escapeXml(absoluteUrl(p))}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`,
+        `  <url>\n    <loc>${escapeXml(absoluteUrl(p))}</loc>\n    <lastmod>${postDates.get(p) ?? siteDate}</lastmod>\n  </url>`,
     )
     .join('\n');
 
