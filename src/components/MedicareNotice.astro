@@ -1,0 +1,55 @@
+---
+/**
+ * The notice every Medicare page carries.
+ *
+ * Federal Medicare marketing rules (42 CFR Part 422 Subpart V) expect third party marketers
+ * to tell people that they do not offer every plan in the area and to point to Medicare.gov,
+ * 1-800-MEDICARE and the State Health Insurance Assistance Program. We do not sell or enroll
+ * anyone on this site (the partners do), so the wording says exactly that. The prescribed
+ * wording has blanks that only a plan seller can fill, so Farmers compliance or the partner
+ * must approve this text before launch. See docs/medicare-partner-verification.md.
+ */
+const { slug } = Astro.props;
+const consultation = slug === 'medicare-consultation';
+---
+
+<section
+  id="medicare-notice"
+  data-medicare-notice
+  class="mt-12 rounded-xl border border-neutral-200 bg-[var(--color-surface-alt)] p-6"
+>
+  <h2 class="text-xl">Important Medicare information</h2>
+  <ul class="prose-page mt-4 space-y-3 text-[var(--color-ink-soft)]">
+    <li>
+      We do not sell Medicare plans or take Medicare enrollments on this website, and we do not
+      ask for health or Medicare details here. Appointments are booked, and plans are
+      compared, with our independent partner advisors.
+    </li>
+    <li>
+      Our partners may not offer every plan available in your area. For information on all of
+      your options, contact <a class="underline" href="https://www.medicare.gov/" rel="noopener noreferrer" target="_blank">Medicare.gov</a>,
+      <a class="underline" href="tel:+18006334227">1-800-MEDICARE (1-800-633-4227)</a>, or your
+      State Health Insurance Assistance Program (SHIP). You can find yours at
+      <a class="underline" href="https://www.shiphelp.org/about-medicare/regional-ship-location" rel="noopener noreferrer" target="_blank">shiphelp.org</a>.
+    </li>
+    <li>
+      Ballentine Insurance Group is not connected with or endorsed by the U.S. government or the
+      federal Medicare program.
+    </li>
+    <li>
+      {
+        consultation ? (
+          <>
+            Want to meet in person near Lee&rsquo;s Summit instead? See our{' '}
+            <a class="underline" href="/life-insurance/medicare">Medicare page</a> for a local partner.
+          </>
+        ) : (
+          <>
+            Prefer a phone or video appointment? See our{' '}
+            <a class="underline" href="/life-insurance/medicare-consultation">free Medicare consultation</a>.
+          </>
+        )
+      }
+    </li>
+  </ul>
+</section>

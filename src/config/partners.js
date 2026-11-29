@@ -165,24 +165,53 @@ export const PARTNERS = {
     product: 'Medicare',
     /** The one quote button on this partner's page. */
     ctaLabel: "Explore Medicare Options",
-    partner: 'Chris Bell Insurance',
-    programName: 'Medicare solutions',
+    partner: 'Summit Pointe Insurance Advisors',
+    programName: 'Medicare guidance with Chris Bell, in person in Lee\'s Summit',
     /**
-     * The live site links Medicare to chrisbellinsurance.com, and the client
-     * confirmed the link (2026-10-15). It ships now, with the informational
-     * label and the disclosure, per spec 0003.
+     * The live site linked Medicare to chrisbellinsurance.com (client confirmed 2026-10-15).
+     * Checked 2026-11-29: that address now redirects to summitpointeins.com, Summit Pointe
+     * Insurance Advisors, 305 SW Market St, Lee's Summit, led by Chris Bell (Medicare, health
+     * and life). We link to the new address so there is no redirect hop and the old name
+     * stays out of the page. Bret still needs to confirm the arrangement in writing.
      */
-    url: 'https://chrisbellinsurance.com/',
+    url: 'https://summitpointeins.com/',
     attribution: 'partner-site',
     evidence:
-      'The live insure-big.com Medicare card links to chrisbellinsurance.com; the client supplied and confirmed the link.',
+      'chrisbellinsurance.com redirects to summitpointeins.com; its Our Journey page is about Chris Bell and lists 305 SW Market St, Lee\'s Summit, (816) 282-2629. Checked 2026-11-29.',
     agentOfRecord: null,
     returnPath: null,
     disclosure:
-      'Medicare plans are offered through Chris Bell Insurance, a licensed Medicare specialist. Call us and we will guide you through your options.',
+      'Medicare plans are offered through Summit Pointe Insurance Advisors (also known as Chris Bell Insurance), an independent agency in Lee\'s Summit. Call us and we will guide you through your options.',
     highlight: 'Medicare information, enrollment, and alternative plan options.',
     shipsLink: true,
     pendingConfirmation: false,
+  },
+
+  'medicare-consultation': {
+    product: 'Medicare Consultation',
+    /** Card heading override (PartnerCta defaults to "Get your <product> quote"). */
+    cardHeading: 'Book your free Medicare consultation',
+    ctaLabel: 'Schedule a Medicare Consultation',
+    partner: 'Midwest Medicare',
+    programName: 'Midwest Medicare advisor consultations',
+    /**
+     * Midwest Medicare's own scheduling page, linked from their "Our Process" page
+     * (midwestmedicare.com/our-process, checked 2026-11-29). The Jotform consultation forms
+     * carry "Midwest Medicare & Benefits" branding; midwestmedicare.com never uses that exact
+     * name and does not mention Bret or Farmers. Bret says both are his partners, so the page
+     * says "our partner" only. Written confirmation from Midwest Medicare is a launch item.
+     * No Medicare data is collected on insure-big.com: the appointment is booked on their site.
+     */
+    url: 'https://calendly.com/midwestmedicare-scheduling',
+    attribution: 'partner-site',
+    evidence:
+      'midwestmedicare.com/our-process links "Schedule an Appointment" to this Calendly page. Independent, state licensed, CMS certified advisors; St. Peters and South County (St. Louis) offices; (636) 244-8222. Checked 2026-11-29.',
+    agentOfRecord: null,
+    returnPath: null,
+    disclosure:
+      'Medicare consultations are provided by Midwest Medicare, a group of independent, licensed Medicare advisors. You book on their website. Completing their appointment does not make Ballentine Insurance Group your agent of record.',
+    highlight: 'Free, no obligation appointments by phone, Zoom, email or in person.',
+    shipsLink: true,
   },
 };
 

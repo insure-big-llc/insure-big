@@ -15,6 +15,7 @@ import FaqBlock from '../../components/FaqBlock.astro';
 import CarrierStrip from '../../components/CarrierStrip.astro';
 import RelatedCoverage from '../../components/RelatedCoverage.astro';
 import RelatedPosts from '../../components/RelatedPosts.astro';
+import MedicareNotice from '../../components/MedicareNotice.astro';
 import { partnerFor } from '../../config/partners.js';
 import { SPECIALTY_EXPLAINERS } from '../../config/specialty-explainers.js';
 import { HUBS, SERVICES, servicePath } from '../../config/services.js';
@@ -49,7 +50,9 @@ const showPartnerLink = Boolean(partner?.shipsLink && partner?.url);
 
 /** Original explanatory copy where a partner places the line (W3). */
 const explainer = SPECIALTY_EXPLAINERS[service.slug] ?? [];
-const carriers = SERVICE_CARRIERS[service.hub] ?? [];
+const isMedicare = service.slug.startsWith('medicare');
+/** Medicare pages are placed through partner advisors, so the life carrier strip does not apply. */
+const carriers = isMedicare ? [] : (SERVICE_CARRIERS[service.hub] ?? []);
 
 /** Industry pages (restaurant, contractor) start their own questionnaire, not the short quote form. */
 const startHref = service.questionnaire
@@ -63,7 +66,12 @@ const trail = [
 ];
 
 const schema = [
-  serviceSchema({ name: service.name, description: service.metaDescription, path }),
+  serviceSchema({
+    name: service.name,
+    description: service.metaDescription,
+    path,
+    providerOrg: service.slug === 'medicare-consultation' ? { name: partner.partner, url: 'https://midwestmedicare.com/' } : null,
+  }),
   faqSchema({ faqs: service.faq, path }),
   breadcrumbSchema(trail),
 ].filter(Boolean);
@@ -89,7 +97,7 @@ const schema = [
           <p class="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--color-ink-soft)]">
             {service.blurb}
           </p>
-          <p class="mt-4 text-sm font-semibold">{service.searchIntent.replace(/^./, (c) => c.toUpperCase())} — serving the Kansas City metro and communities throughout Missouri and Kansas.</p>
+          <p class="mt-4 text-sm font-semibold">{service.areaLine ?? `${service.searchIntent.replace(/^./, (c) => c.toUpperCase())} — serving the Kansas City metro and communities throughout Missouri and Kansas.`}</p>
           <div class="mt-6 flex flex-wrap gap-3">
             {
               showPartnerLink ? (
@@ -119,6 +127,8 @@ const schema = [
             </div>
           )
         }
+
+        {isMedicare && <MedicareNotice slug={service.slug} />}
 
         {
           carriers.length ? (

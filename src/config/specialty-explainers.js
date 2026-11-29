@@ -55,6 +55,12 @@ export const SPECIALTY_EXPLAINERS = {
     'It means we can quote Farmers directly when it is the right answer, and show you when it is not — without steering. If you already hold a Farmers policy, bring the declarations page and we will review it before anything changes; you keep the continuity of cover either way.',
   ],
 
+  'medicare-consultation': [
+    'You pick a time on Midwest Medicare\'s own scheduling page. They offer in person, Zoom, phone or email appointments, so choose whatever suits you. The advisor asks about your doctors, your prescriptions and what matters to you, then walks through the options in plain words.',
+    'It helps to have your Medicare card if you have one, your birth date, a list of your doctors, your prescriptions with doses, and details of any coverage you have now. Roughly is fine, and you can fill gaps in during the conversation.',
+    'For a scheduled sales appointment, Medicare rules require the advisor to agree with you in advance on what will be discussed. That record belongs to the advisor\'s agency. We do not ask for health or Medicare details on this website, and the scheduling page is Midwest Medicare\'s, not ours.',
+  ],
+
   medicare: [
     'The choices you make in your initial Medicare enrolment window affect what is available to you later — particularly whether you can be medically underwritten for a Supplement plan. That is why the single most valuable thing we do is start the conversation several months before your 65th birthday.',
     'Advantage plans trade lower premiums for network limits and variable out-of-pocket costs; Supplements cost more monthly and cover more predictably. The right choice depends on your doctors, your prescriptions and how you feel about unpredictable bills — so we review what is actually available in the metro rather than reciting a national summary.',
