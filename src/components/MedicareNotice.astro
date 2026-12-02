@@ -10,7 +10,6 @@
  * must approve this text before launch. See docs/medicare-partner-verification.md.
  */
 const { slug } = Astro.props;
-const consultation = slug === 'medicare-consultation';
 ---
 
 <section
@@ -35,21 +34,6 @@ const consultation = slug === 'medicare-consultation';
     <li>
       Ballentine Insurance Group is not connected with or endorsed by the U.S. government or the
       federal Medicare program.
-    </li>
-    <li>
-      {
-        consultation ? (
-          <>
-            Want to meet in person near Lee&rsquo;s Summit instead? See our{' '}
-            <a class="underline" href="/life-insurance/medicare">Medicare page</a> for a local partner.
-          </>
-        ) : (
-          <>
-            Prefer a phone or video appointment? See our{' '}
-            <a class="underline" href="/life-insurance/medicare-consultation">free Medicare consultation</a>.
-          </>
-        )
-      }
     </li>
   </ul>
 </section>

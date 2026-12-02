@@ -70,7 +70,6 @@ const schema = [
     name: service.name,
     description: service.metaDescription,
     path,
-    providerOrg: service.slug === 'medicare-consultation' ? { name: partner.partner, url: 'https://midwestmedicare.com/' } : null,
   }),
   faqSchema({ faqs: service.faq, path }),
   breadcrumbSchema(trail),

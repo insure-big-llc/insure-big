@@ -66,8 +66,8 @@ export const AREA_SERVED = [
  * `areaServed` is attached at node level so every service page carries the same
  * market, which is what the old site failed to state consistently.
  */
-export function serviceSchema({ name, description, path, providerOrg = null }) {
-  const node = {
+export function serviceSchema({ name, description, path }) {
+  return {
     '@type': 'Service',
     '@id': `${absoluteUrl(path)}#service`,
     name,
@@ -77,14 +77,6 @@ export function serviceSchema({ name, description, path, providerOrg = null }) {
     areaServed: AREA_SERVED,
     url: absoluteUrl(path),
   };
-  // A service delivered by a partner: the partner is the provider, the agency only arranges it
-  // (schema.org "broker"), and no area is claimed on the partner's behalf.
-  if (providerOrg) {
-    node.provider = { '@type': 'Organization', name: providerOrg.name, url: providerOrg.url };
-    node.broker = { '@id': ORG_ID };
-    delete node.areaServed;
-  }
-  return node;
 }
 
 /**

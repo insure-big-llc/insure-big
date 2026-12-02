@@ -187,32 +187,6 @@ export const PARTNERS = {
     pendingConfirmation: false,
   },
 
-  'medicare-consultation': {
-    product: 'Medicare Consultation',
-    /** Card heading override (PartnerCta defaults to "Get your <product> quote"). */
-    cardHeading: 'Book your free Medicare consultation',
-    ctaLabel: 'Schedule a Medicare Consultation',
-    partner: 'Midwest Medicare',
-    programName: 'Midwest Medicare advisor consultations',
-    /**
-     * Midwest Medicare's own scheduling page, linked from their "Our Process" page
-     * (midwestmedicare.com/our-process, checked 2026-11-29). The Jotform consultation forms
-     * carry "Midwest Medicare & Benefits" branding; midwestmedicare.com never uses that exact
-     * name and does not mention Bret or Farmers. Bret says both are his partners, so the page
-     * says "our partner" only. Written confirmation from Midwest Medicare is a launch item.
-     * No Medicare data is collected on insure-big.com: the appointment is booked on their site.
-     */
-    url: 'https://calendly.com/midwestmedicare-scheduling',
-    attribution: 'partner-site',
-    evidence:
-      'midwestmedicare.com/our-process links "Schedule an Appointment" to this Calendly page. Independent, state licensed, CMS certified advisors; St. Peters and South County (St. Louis) offices; (636) 244-8222. Checked 2026-11-29.',
-    agentOfRecord: null,
-    returnPath: null,
-    disclosure:
-      'Medicare consultations are provided by Midwest Medicare, a group of independent, licensed Medicare advisors. You book on their website. Completing their appointment does not make Ballentine Insurance Group your agent of record.',
-    highlight: 'Free, no obligation appointments by phone, Zoom, email or in person.',
-    shipsLink: true,
-  },
 };
 
 /** Partners whose link is safe to render today. */

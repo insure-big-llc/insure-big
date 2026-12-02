@@ -48,7 +48,6 @@ const LIVE_PARTNER_URLS = [
   'https://www.travelinsurance.com/?utm_source=pap&a_aid=65f07b225c0a4',
   'https://www.petsbest.com/enroll/step1?qv1=14089F&qv2=AGENTLINK&ci=FIGAGTLNK',
   'https://summitpointeins.com/',
-  'https://calendly.com/midwestmedicare-scheduling',
   'https://fastwill.com/advisors/invite/aa4afaab2b',
   'https://14089f.propeller.insure/axelerator-public/',
   'https://solainsurance.com/quote-application/get-quote?email=bballentine%40farmersagent.com',
@@ -580,7 +579,6 @@ notes.push(`specialty pages: content floor checked for ${SPECIALIST_SLUGS.length
     '/specialty/travel': 'https://www.travelinsurance.com/?utm_source=pap&a_aid=65f07b225c0a4',
     '/specialty/pet': 'https://www.petsbest.com/enroll/step1?qv1=14089F&qv2=AGENTLINK&ci=FIGAGTLNK',
     '/life-insurance/medicare': 'https://summitpointeins.com/',
-    '/life-insurance/medicare-consultation': 'https://calendly.com/midwestmedicare-scheduling',
     '/life-insurance/estate-planning': 'https://fastwill.com/advisors/invite/aa4afaab2b',
     '/specialty/surety-bonds': 'https://14089f.propeller.insure/axelerator-public/',
     '/specialty/sola-wind-hail': 'https://solainsurance.com/quote-application/get-quote?email=bballentine%40farmersagent.com',
@@ -614,7 +612,7 @@ notes.push(`specialty pages: content floor checked for ${SPECIALIST_SLUGS.length
   const menuEnd = homeHtml.indexOf('href="/about"', menuStart);
   const menu = menuStart >= 0 && menuEnd > menuStart ? homeHtml.slice(menuStart, menuEnd) : '';
   if (!menu.includes('href="/specialty/device-protection"')) fail('Specialty menu is missing /specialty/device-protection');
-  for (const stray of ['/life-insurance/medicare', '/life-insurance/medicare-consultation', '/life-insurance/estate-planning']) {
+  for (const stray of ['/life-insurance/medicare', '/life-insurance/estate-planning']) {
     if (menu.includes(`href="${stray}"`)) fail(`Specialty menu must not list ${stray}; it belongs to Life & Health`);
   }
   for (const file of siteHtmlFiles) {
@@ -627,7 +625,7 @@ notes.push(`specialty pages: content floor checked for ${SPECIALIST_SLUGS.length
   }
   notes.push(`partner pages: ${Object.keys(PARTNER_PAGES).length} pages carry one referral button and no form`);
   // Medicare pages carry the CMS style notice and never the old partner name.
-  for (const p of ['/life-insurance/medicare', '/life-insurance/medicare-consultation']) {
+  for (const p of ['/life-insurance/medicare']) {
     const f = join(DIST, p.slice(1) + '.html');
     if (!existsSync(f)) continue;
     const html = readFileSync(f, 'utf8');
