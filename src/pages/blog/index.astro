@@ -79,12 +79,15 @@ const schema = [
               <li class="card card-hover group flex flex-col p-6">
                 {p.cover && (
                   <img
-                    src={p.cover}
-                    alt=""
-                    width="1200"
-                    height="630"
+                    src={p.coverSmall ?? p.cover}
+                    srcset={p.coverSmall ? `${p.coverSmall} 640w, ${p.cover} 1200w` : undefined}
+                    sizes="(min-width: 768px) 45vw, 92vw"
+                    alt={p.coverAlt}
+                    width={p.coverSmall ? 640 : 1200}
+                    height={p.coverSmall ? 336 : 630}
                     loading="lazy"
-                    class="mb-4 h-44 w-full rounded-xl object-cover"
+                    decoding="async"
+                    class="mb-4 aspect-[1200/630] w-full rounded-xl object-cover"
                   />
                 )}
                 <h2 class="text-xl">
@@ -93,7 +96,7 @@ const schema = [
                   </a>
                 </h2>
                 <p class="mt-1 text-xs text-[var(--color-ink-muted)]">
-                  {p.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  By {p.author} · {p.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </p>
                 <p class="mt-3 text-sm leading-relaxed text-[var(--color-ink-soft)]">
                   {p.description}

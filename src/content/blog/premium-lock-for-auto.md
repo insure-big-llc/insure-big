@@ -4,7 +4,9 @@ slug: premium-lock-for-auto
 description: Premium Lock for Auto extends 3 years of pricing predictability from homes to cars, available in all 50 states on 6 or 12 month policies.
 pubDate: 2026-10-21
 service: premium-lock
+author: Bret Ballentine
 cover: /blog/premium-lock-for-auto.webp
+coverAlt: Illustration of a car with a gold padlock above it
 draft: false
 ---
 

@@ -4,6 +4,9 @@ slug: general-liability-insurance-cost
 description: What decides the price of general liability insurance for a Kansas City business, what limits are common, and what to have ready for an accurate quote.
 pubDate: 2026-11-16
 service: general-liability
+author: Bret Ballentine
+cover: /blog/general-liability-insurance-cost.webp
+coverAlt: Illustration of a neighborhood shop with a gold shield in front of it
 draft: false
 ---
 

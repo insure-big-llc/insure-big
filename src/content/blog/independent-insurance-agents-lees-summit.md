@@ -4,6 +4,9 @@ slug: independent-insurance-agents-lees-summit
 description: What an independent insurance agent does, how it differs from a captive agent, and how a Farmers-appointed independent agency in Lee's Summit works.
 pubDate: 2026-11-16
 service: farmers-insurance
+author: Bret Ballentine
+cover: /blog/independent-insurance-agents-lees-summit.webp
+coverAlt: Illustration of a small town main street with one lit shop that has a gold door
 draft: false
 ---
 

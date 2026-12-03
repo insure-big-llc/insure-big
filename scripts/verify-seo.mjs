@@ -769,6 +769,31 @@ if (!existsSync(blogIndexHtml)) {
     if (draft && !html.includes('name="robots" content="noindex')) {
       fail(`blog: draft post "${slug}" is not noindexed`);
     }
+    // E-E-A-T: every post names a real author, shows the byline and the author box, carries the author
+    // in BlogPosting markup, and has a described cover that is also its social image.
+    if (!draft) {
+      const author = (raw.match(/^author:\s*(.+)$/m) ?? [])[1]?.trim();
+      if (!author) fail(`blog: "${slug}" has no author`);
+      if (!/data-byline/.test(html)) fail(`blog: "${slug}" shows no byline`);
+      if (/^Bret/i.test(author ?? '') && !/data-author-box/.test(html)) fail(`blog: "${slug}" has no author box`);
+      const ldm = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      const post = ldm ? (JSON.parse(ldm[1])['@graph'] ?? []).find((n) => n['@type'] === 'BlogPosting') : null;
+      if (!post) fail(`blog: "${slug}" has no BlogPosting markup`);
+      else {
+        if (!post.author || (!post.author['@id'] && !post.author.name)) fail(`blog: "${slug}" BlogPosting has no author`);
+        if (/^Bret/i.test(author ?? '') && post.author?.['@id'] !== `${SITE}/#bret-ballentine`) fail(`blog: "${slug}" author is not linked to Bret's Person node`);
+        if (!post.image?.url) fail(`blog: "${slug}" BlogPosting has no image`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(post.dateModified ?? '')) fail(`blog: "${slug}" has no dateModified`);
+      }
+      const cover = (raw.match(/^cover:\s*(.+)$/m) ?? [])[1]?.trim();
+      if (!cover) fail(`blog: "${slug}" has no cover image`);
+      else {
+        const og = (html.match(/<meta property="og:image" content="([^"]+)"/) ?? [])[1] ?? '';
+        if (!og.endsWith(cover)) fail(`blog: "${slug}" social image (${og}) is not its cover (${cover})`);
+        const alt = (html.match(new RegExp(`<img[^>]*src="${cover.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"[^>]*alt="([^"]*)"`)) ?? [])[1];
+        if (!alt) fail(`blog: "${slug}" cover has no alt text on the page`);
+      }
+    }
   }
   if (seen.size) notes.push(`blog posts: ${[...seen.keys()].join(', ')}`);
 }

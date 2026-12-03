@@ -58,7 +58,8 @@ collections:
       - { label: 'Slug', name: slug, widget: string, hint: 'lowercase, hyphens only, unique. This becomes the web address.' }
       - { label: 'Summary', name: description, widget: text, hint: 'Shown in listings and search results. 160 characters or fewer.' }
       - { label: 'Publish date', name: pubDate, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD' }
-      - { label: 'Author', name: author, widget: string, default: 'Ballentine Insurance Group', required: false }
+      - { label: 'Author', name: author, widget: string, default: 'Bret Ballentine', required: false, hint: 'Shown as the byline and in the search data. Use a name exactly as it appears on the Team list (Bret Ballentine, Pete Carroll, and so on) to get the photo and author box.' }
+      - { label: 'Last updated', name: updated, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD', required: false, hint: 'Optional. Fill in when you materially revise the post. Leave empty otherwise.' }
       - label: 'Related service'
         name: service
         widget: select
@@ -94,7 +95,8 @@ collections:
           - { label: 'Sola Wind & Hail Coverage', value: sola-wind-hail }
           - { label: 'Premium Lock', value: premium-lock }
           - { label: 'Farmers Insurance', value: farmers-insurance }
-      - { label: 'Cover image', name: cover, widget: image, required: false, hint: 'Optional. Uploads to public/blog.' }
+      - { label: 'Cover image', name: cover, widget: image, required: false, hint: 'Recommended. Use a 1200 by 630 pixel image (JPG, PNG or WEBP under 200 KB). It is the picture on the post, in the blog list and when the link is shared.' }
+      - { label: 'Cover image description', name: coverAlt, widget: string, required: false, hint: 'Required if you add a cover image. One short sentence saying what the picture shows, for people who cannot see it.' }
       - { label: 'Draft', name: draft, widget: boolean, default: false, hint: 'Drafts stay out of listings and search until flipped off.' }
       - { label: 'Body', name: body, widget: markdown }
 

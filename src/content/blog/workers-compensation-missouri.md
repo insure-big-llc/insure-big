@@ -4,6 +4,9 @@ slug: workers-compensation-missouri
 description: Most Missouri employers with five or more employees must carry workers' compensation, and construction employers must carry it sooner. What to check.
 pubDate: 2026-11-16
 service: workers-compensation
+author: Bret Ballentine
+cover: /blog/workers-compensation-missouri.webp
+coverAlt: Illustration of a hard hat, safety vest, work gloves and toolbox in front of a gold shield
 draft: false
 ---
 

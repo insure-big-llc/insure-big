@@ -4,6 +4,9 @@ slug: umbrella-insurance-missouri
 description: Missouri does not require umbrella insurance. Here is who should consider it, what it covers, and what to ask when you shop your home and auto policies.
 pubDate: 2026-11-16
 service: umbrella
+author: Bret Ballentine
+cover: /blog/umbrella-insurance-missouri.webp
+coverAlt: Illustration of a gold umbrella sheltering a house and a car from rain
 draft: false
 ---
 

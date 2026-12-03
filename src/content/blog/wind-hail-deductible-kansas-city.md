@@ -4,6 +4,9 @@ slug: wind-hail-deductible-kansas-city
 description: Why many Kansas City homeowners policies use a percentage deductible for wind and hail, what it means in dollars, and how to compare policies.
 pubDate: 2026-11-16
 service: home
+author: Bret Ballentine
+cover: /blog/wind-hail-deductible-kansas-city.webp
+coverAlt: Illustration of hail falling on a house roof with a gold shield above it
 draft: false
 ---
 

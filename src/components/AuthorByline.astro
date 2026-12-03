@@ -1,0 +1,51 @@
+---
+/**
+ * The byline under a post title: who wrote it, their role, and the dates.
+ * Visible authorship is one of the plainest trust signals a reader and a search
+ * engine can read. A team member gets a small photo and a link to /about; any
+ * other author name falls back to a plain "By" line.
+ */
+import { TEAM } from '../config/team.js';
+import { SITE } from '../config/site.js';
+
+const { author, pubDate, updated = null } = Astro.props;
+const member = TEAM.find((m) => m.name === author) ?? null;
+const fmt = (d) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<div class="mt-4 flex items-center gap-3" data-byline>
+  {
+    member && (
+      <img
+        src={member.photo}
+        alt=""
+        width="640"
+        height="640"
+        class="h-11 w-11 rounded-full object-cover"
+        loading="eager"
+        decoding="async"
+      />
+    )
+  }
+  <p class="text-sm leading-snug text-[var(--color-ink-muted)]">
+    By{' '}
+    {
+      member ? (
+        <a href="/about" rel="author" class="font-semibold text-[var(--color-ink)] hover:underline">{member.name}</a>
+      ) : (
+        <span class="font-semibold text-[var(--color-ink)]">{author}</span>
+      )
+    }
+    {member ? `, ${member.title}, ${SITE.name}` : author === SITE.name ? '' : `, ${SITE.name}`}
+    <br />
+    Published <time datetime={pubDate.toISOString().split('T')[0]}>{fmt(pubDate)}</time>
+    {
+      updated && (
+        <>
+          {' '}
+          · Updated <time datetime={updated.toISOString().split('T')[0]}>{fmt(updated)}</time>
+        </>
+      )
+    }
+  </p>
+</div>

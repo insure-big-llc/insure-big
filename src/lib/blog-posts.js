@@ -42,6 +42,13 @@ function parseFrontmatter(raw) {
 
 const SLUG_RE = /^[a-z0-9-]+$/;
 
+/** The 640 wide card version of a cover (name-640.webp), when one sits next to it in public/. */
+function coverSmallOf(cover) {
+  if (!cover || !cover.endsWith('.webp')) return null;
+  const small = cover.replace(/\.webp$/, '-640.webp');
+  return existsSync(join(process.cwd(), 'public', small)) ? small : null;
+}
+
 /**
  * The visible "Questions we have been asked" block of a post, as question and answer pairs.
  * Each post writes it as a bold question on its own line followed by the answer paragraph.
@@ -91,6 +98,9 @@ export function getBlogPosts() {
     }
     if (!f.description) errors.push(`blog ${name}: description is required`);
     if (f.description && f.description.length > 160) errors.push(`blog ${name}: description longer than 160 chars`);
+    if (f.cover && !f.coverAlt) errors.push(`blog ${name}: a cover image needs coverAlt (what the picture shows)`);
+    if (f.cover && !existsSync(join(process.cwd(), 'public', f.cover))) errors.push(`blog ${name}: cover file ${f.cover} is missing from public/`);
+    if (f.updated && Number.isNaN(new Date(f.updated).getTime())) errors.push(`blog ${name}: updated must be a date like 2026-12-01`);
     if (!f.pubDate) errors.push(`blog ${name}: pubDate is required`);
     if (seen.has(f.slug)) errors.push(`blog: duplicate slug "${f.slug}" (${seen.get(f.slug)} and ${name})`);
     seen.set(f.slug, name);
@@ -99,9 +109,12 @@ export function getBlogPosts() {
       title: f.title ?? '',
       description: f.description ?? '',
       pubDate: new Date(f.pubDate ?? 0),
-      author: f.author ?? 'Ballentine Insurance Group',
+      author: f.author || 'Bret Ballentine',
       service: f.service || null,
       cover: f.cover || null,
+      coverAlt: f.coverAlt || '',
+      coverSmall: coverSmallOf(f.cover),
+      updated: f.updated ? new Date(f.updated) : null,
       draft: f.draft === 'true',
       bodyHtml: marked.parse(parsed.body),
       faqs: extractFaqs(parsed.body),

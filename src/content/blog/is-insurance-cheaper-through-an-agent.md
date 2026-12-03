@@ -4,6 +4,9 @@ slug: is-insurance-cheaper-through-an-agent
 description: Does buying through an insurance agent cost more than buying direct? What an agent adds, where prices can differ, and what to ask before you choose.
 pubDate: 2026-11-16
 service: auto
+author: Bret Ballentine
+cover: /blog/is-insurance-cheaper-through-an-agent.webp
+coverAlt: Illustration of two blank quote sheets under a magnifying glass with a gold check mark
 draft: false
 ---
 

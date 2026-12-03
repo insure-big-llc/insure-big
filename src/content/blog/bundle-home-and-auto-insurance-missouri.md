@@ -4,6 +4,9 @@ slug: bundle-home-and-auto-insurance-missouri
 description: Does bundling home and auto insurance save money? When it helps, when it does not, and how to compare a bundle against two separate policies.
 pubDate: 2026-11-16
 service: auto
+author: Bret Ballentine
+cover: /blog/bundle-home-and-auto-insurance-missouri.webp
+coverAlt: Illustration of a house and a car joined by a gold ribbon
 draft: false
 ---
 

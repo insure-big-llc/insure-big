@@ -4,6 +4,9 @@ slug: home-insurance-cost-kansas-city
 description: What home insurance costs in the Kansas City area, why published averages disagree, and what moves your price, including the wind and hail deductible.
 pubDate: 2026-11-16
 service: home
+author: Bret Ballentine
+cover: /blog/home-insurance-cost-kansas-city.webp
+coverAlt: Illustration of a suburban house with a blank price tag and a stack of coins
 draft: true
 ---
 
