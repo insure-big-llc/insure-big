@@ -186,16 +186,17 @@ const schema = [
           <p class="mt-2 text-[var(--color-ink-soft)]">
             Two offices, one team — Lee's Summit and the Kansas City Northland.
           </p>
-          <address class="mt-3 not-italic leading-relaxed text-[var(--color-ink-soft)]">
-            {LOCATIONS[0].street}<br />{LOCATIONS[0].locality}, {LOCATIONS[0].region} {LOCATIONS[0].postalCode}
-          </address>
-          <address class="mt-3 not-italic leading-relaxed text-[var(--color-ink-soft)]">
-            {LOCATIONS[1].street}<br />{LOCATIONS[1].locality}, {LOCATIONS[1].region} {LOCATIONS[1].postalCode}
-          </address>
-          <p class="mt-3">
-            <a href="tel:+18168681787" class="font-semibold underline">(816) 868-1787</a><br />
-            <span class="text-[var(--color-ink-muted)]">Monday – Friday, 9:00am – 5:00pm</span>
-          </p>
+          {
+            LOCATIONS.map((loc) => (
+              <address class="mt-3 not-italic leading-relaxed text-[var(--color-ink-soft)]">
+                <strong>{loc.name}</strong><br />
+                {loc.street}<br />
+                {loc.postalCity}, {loc.region} {loc.postalCode}<br />
+                <a href={loc.phoneHref} class="font-semibold underline">{loc.phone}</a><br />
+                <span class="text-[var(--color-ink-muted)]">{loc.hours.display}</span>
+              </address>
+            ))
+          }
         </div>
 
       </aside>

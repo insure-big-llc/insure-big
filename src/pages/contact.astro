@@ -20,12 +20,12 @@ const trail = [
 ];
 
 const [lees, north] = LOCATIONS;
-const addr = (l) => `${l.street}, ${l.locality}, ${l.region} ${l.postalCode}`;
+const addr = (l) => `${l.street}, ${l.postalCity}, ${l.region} ${l.postalCode}`;
 const faq = [
   {
     q: 'What are your office hours?',
-    s: 'Monday to Friday, 9:00am to 5:00pm. We are closed on weekends.',
-    a: 'Both offices keep the same hours. Outside those hours you can send a quote request online, and a licensed agent follows up during business hours.',
+    s: `Lee\u2019s Summit: ${lees.hours.display}. Northland: ${north.hours.display}. Closed on weekends.`,
+    a: `The two offices keep different hours. Lee\u2019s Summit also sees clients after hours by appointment. Outside office hours you can send a quote request online, and a licensed agent follows up during business hours.`,
   },
   {
     q: 'Where are your offices?',
@@ -35,7 +35,7 @@ const faq = [
   {
     q: 'Which office should I contact?',
     s: 'Whichever is closer. It is one team across both offices.',
-    a: 'Our Lee\u2019s Summit office is downtown, with street parking, and you can walk in during business hours. The Northland office is on NE 91st Street. You can also start a quote online without visiting either.',
+    a: 'Our Lee\u2019s Summit office is in Historic Downtown Lee\u2019s Summit, and you can walk in during business hours. The Northland office is on NE 91st Street. You can also start a quote online without visiting either.',
   },
   {
     q: 'Can I get a quote without coming in?',
@@ -68,7 +68,7 @@ const schema = [
 
 <BaseLayout
   title="Contact Us | Kansas City & Lee's Summit | BIG"
-  description="Call (816) 868-1787 or visit Ballentine Insurance Group in Lee's Summit or the Kansas City Northland. Open Monday to Friday, 9am to 5pm."
+  description="Call (816) 868-1787 or visit Ballentine Insurance Group in Lee's Summit or the Kansas City Northland. Open Monday to Friday."
   path={path}
   schema={schema}
 >
@@ -91,7 +91,7 @@ const schema = [
         <p class="mt-3 text-lg">
           <a href={CONTACT.phoneHref} class="font-semibold underline">{CONTACT.phone}</a>
         </p>
-        <p class="mt-1 text-sm text-[var(--color-ink-soft)]">{CONTACT.hours.display}</p>
+        <p class="mt-1 text-sm text-[var(--color-ink-soft)]">{lees.hours.display}</p>
       </div>
       <div class="rounded-xl bg-[var(--color-surface-alt)] p-6">
         <h2 class="text-base font-bold uppercase tracking-wide text-[var(--color-brand-700)]">Email</h2>
@@ -102,8 +102,9 @@ const schema = [
       </div>
       <div class="rounded-xl bg-[var(--color-surface-alt)] p-6">
         <h2 class="text-base font-bold uppercase tracking-wide text-[var(--color-brand-700)]">Hours</h2>
-        <p class="mt-3 text-lg font-semibold">Mon – Fri</p>
-        <p class="mt-1 text-sm text-[var(--color-ink-soft)]">9:00am – 5:00pm</p>
+        <p class="mt-3 text-sm text-[var(--color-ink-soft)]"><strong>Lee&rsquo;s Summit:</strong> {lees.hours.display.replace('Monday to Friday, ', '')}</p>
+        <p class="mt-1 text-sm text-[var(--color-ink-soft)]"><strong>Northland:</strong> {north.hours.display.replace('Monday to Friday, ', '')}</p>
+        <p class="mt-1 text-sm text-[var(--color-ink-soft)]">Monday to Friday</p>
         <p class="mt-1 text-sm text-[var(--color-ink-soft)]">Closed weekends</p>
       </div>
     </div>
@@ -118,12 +119,12 @@ const schema = [
             <p class="mt-1 text-sm text-[var(--color-ink-muted)]">{loc.listingName}</p>
             <address class="mt-3 not-italic leading-relaxed text-[var(--color-ink-soft)]">
               {loc.street}<br />
-              {loc.locality}, {loc.region} {loc.postalCode}
+              {loc.postalCity}, {loc.region} {loc.postalCode}
             </address>
             <p class="mt-3">
               <a href={loc.phoneHref} class="font-semibold underline">{loc.phone}</a>
             </p>
-            <p class="mt-1 text-sm text-[var(--color-ink-soft)]">{CONTACT.hours.display}</p>
+            <p class="mt-1 text-sm text-[var(--color-ink-soft)]">{loc.hours.display}{loc.hours.note ? ` · ${loc.hours.note}` : ''}</p>
             <div class="mt-4 flex flex-wrap gap-2">
               <a
                 href={loc.mapLink}

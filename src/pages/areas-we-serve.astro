@@ -87,7 +87,7 @@ const schema = [
       <div class="card p-6">
         <h2 class="text-xl">From our Lee&rsquo;s Summit office</h2>
         <address class="mt-3 not-italic leading-relaxed text-[var(--color-ink-soft)]">
-          {lees.street}, {lees.locality}, {lees.region} {lees.postalCode}
+          {lees.street}, {lees.postalCity}, {lees.region} {lees.postalCode}
         </address>
         <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[var(--color-ink-soft)]">
           {leesTowns.map((t) => <li>{t}</li>)}
@@ -97,7 +97,7 @@ const schema = [
       <div class="card p-6">
         <h2 class="text-xl">From our Northland office</h2>
         <address class="mt-3 not-italic leading-relaxed text-[var(--color-ink-soft)]">
-          {north.street}, {north.locality}, {north.region} {north.postalCode}
+          {north.street}, {north.postalCity}, {north.region} {north.postalCode}
         </address>
         <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-[var(--color-ink-soft)]">
           {northTowns.map((t) => <li>{t}</li>)}

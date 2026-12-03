@@ -6,7 +6,7 @@
  * author is not a team member (for example a post signed by the agency).
  */
 import { TEAM } from '../config/team.js';
-import { SITE, CONTACT, LOCATIONS } from '../config/site.js';
+import { SITE, CONTACT, LOCATIONS, BRET_FACTS } from '../config/site.js';
 
 const { author, class: cls = 'mt-12' } = Astro.props;
 const member = TEAM.find((m) => m.name === author) ?? null;
@@ -40,6 +40,7 @@ const linkedin = isBret ? (SITE.profiles?.bret ?? []).find((u) => /linkedin/.tes
           <p class="kicker">About the author</p>
           <h2 class="mt-1 text-lg">{member.name}</h2>
           <p class="text-sm text-[var(--color-ink-muted)]">{member.title}, {SITE.name}</p>
+          {isBret && <p class="text-sm text-[var(--color-ink-muted)]">Licensed in {BRET_FACTS.licensedText}</p>}
           <p class="mt-3 text-sm leading-relaxed text-[var(--color-ink-soft)]">{intro}</p>
           <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
             <a href="/about" class="underline">More about {member.name.split(' ')[0]} and the team</a>

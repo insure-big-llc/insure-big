@@ -1435,7 +1435,7 @@ export const SERVICES = [
     source: 'site:life-insurance + Farmers agent listing',
     covers: [
       'Farmers home, auto, renters, condo, life and business insurance',
-      "Two local offices: 16 SE 3rd St in Lee's Summit and 200 NE 91 St in the Kansas City Northland",
+      "Two local offices: 303 SW Market St in Lee's Summit and 200 NE 91st St in the Kansas City Northland",
       'Compared against 50+ other carriers before you decide',
       'Local service from a Farmers-appointed agent, not a call centre',
     ],
@@ -1443,7 +1443,7 @@ export const SERVICES = [
     faq: [
       {
         q: "Is there a Farmers insurance agent in Lee's Summit?",
-        s: "Yes. Bret Ballentine is an appointed Farmers agent at 16 SE 3rd St in Downtown Lee's Summit, with a second office at 200 NE 91 St in the Kansas City Northland.",
+        s: "Yes. Bret Ballentine is an appointed Farmers agent at 303 SW Market St in Downtown Lee's Summit, with a second office at 200 NE 91st St in the Kansas City Northland.",
         a: "You can call (816) 868-1787, walk in during business hours, or start a quote online. Farmers also publishes an official page for each office, linked at the top of this page.",
       },
       {

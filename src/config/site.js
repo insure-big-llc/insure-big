@@ -88,13 +88,16 @@ export const SITE = {
 
 /**
  * Two offices, each with its OWN Google Business Profile, listing name and
- * phone number (the hours are shared). Every surface publishes an office under
+ * phone number and its own hours. Every surface publishes an office under
  * its own exact name and number: the Google profile, each directory, the office
  * page, the footer and the JSON-LD. They must not be merged or made identical.
  *
  * - Lee's Summit: the profile is controlled by Farmers compliance and Bret is
- *   only a manager. Its name and number are whatever that profile shows. Do not
- *   change them here until the profile itself changes.
+ *   only a manager. Its name, address, number and hours are whatever that profile and
+ *   Farmers' own agent page show (checked 4 Dec 2026: name "Farmers Insurance - Bret
+ *   Ballentine", 303 SW Market St, (816) 868-1787, Monday to Friday 8:30am to 5:30pm).
+ *   Do not change them here until the profile itself changes. Both offices now carry
+ *   the same listing name; they are told apart by address, phone and page.
  * - Northland (Kansas City): Bret's own profile. From 29 Nov 2026 the number is
  *   (816) 867-0761, the AI receptionist line, which answers and transfers to the
  *   team. The old Front Desk number (816) 272-8786 is retired from the site.
@@ -112,21 +115,23 @@ export const LOCATIONS = [
     locality: "Lee's Summit",
     region: 'MO',
     postalCode: '64063',
-    street: '16 SE 3rd St',
+    street: '303 SW Market St',
+    /** The spelling Google, Farmers and the post office use for the city (no apostrophe). Used in every address block and in the markup. Prose keeps "Lee's Summit" (`locality`). */
+    postalCity: 'Lees Summit',
     /** Verbatim string used in schema and the footer — must not drift. */
-    full: "16 SE 3rd St, Lee's Summit, MO 64063",
+    full: '303 SW Market St, Lees Summit, MO 64063',
     isPrimary: true,
     /** Bret's official Farmers agent page for this office (farmers.com). */
     farmersUrl: 'https://agents.farmers.com/mo/lees-summit/bret-ballentine/',
     /** The exact Google Business Profile name. ASCII hyphen. */
-    listingName: 'Farmers Insurance - Ballentine Insurance Group',
+    listingName: 'Farmers Insurance - Bret Ballentine',
     phone: '(816) 868-1787',
     phoneHref: 'tel:+18168681787',
-    /** Exact pin from the Google Business Profile (client supplied the map link). */
-    geo: { latitude: 38.912387, longitude: -94.3770295 },
+    /** Pin for 303 SW Market St (geocoded from the address, OpenStreetMap, 4 Dec 2026). */
+    geo: { latitude: 38.9113064, longitude: -94.3787653 },
     /** The client's Google Maps place URL for this office. */
-    mapLink:
-      'https://www.google.com/maps/place/Farmers+Insurance+-+Ballentine+Insurance+Group/@38.9123942,-94.3795651,17z/data=!4m15!1m8!3m7!1s0x87c11f8cca9fc2bf:0xd195e5f4af048407!2s16+SE+3rd+St,+Lee\'s+Summit,+MO+64063,+USA!3b1!8m2!3d38.9123901!4d-94.3769902!16s%2Fg%2F11bw412bd4!3m5!1s0x87c11fac5f80e67b:0xa56db49e539ebea3!8m2!3d38.912387!4d-94.3770295!16s%2Fg%2F11f6_prp2n',
+    /** Google's own place link for this profile (its cid). */
+    mapLink: 'https://maps.google.com/maps?cid=11920382380820315811',
   },
   {
     id: 'northland',
@@ -135,8 +140,9 @@ export const LOCATIONS = [
     locality: 'Kansas City',
     region: 'MO',
     postalCode: '64155',
-    street: '200 NE 91 St',
-    full: '200 NE 91 St, Kansas City, MO 64155',
+    street: '200 NE 91st St',
+    full: '200 NE 91st St, Kansas City, MO 64155',
+    postalCity: 'Kansas City',
     isPrimary: false,
     farmersUrl: 'https://agents.farmers.com/mo/kansas-city/bret-ballentine/',
     /** The exact Google Business Profile name. ASCII hyphen. */
@@ -149,6 +155,21 @@ export const LOCATIONS = [
       'https://www.google.com/maps/place/Farmers+Insurance+-+Bret+Ballentine/@39.2593871,-94.5799739,17z/data=!4m15!1m8!3m7!1s0x87c0583bd2db3ecf:0x4338d6e8c29e1566!2s200+NE+91+St,+Kansas+City,+MO+64155,+USA!3b1!8m2!3d39.259383!4d-94.577399!16s%2Fg%2F11cshtr74f!3m5!1s0x87c0f71054d5f9c9:0xef1d75cb02fbe777!8m2!3d39.259383!4d-94.577399!16s%2Fg%2F11bw5m8yn2',
   },
 ];
+
+/** Each office's own opening hours, from src/content/data/hours.json (editable in the CMS). */
+function officeHours(id) {
+  const h = hours.offices[id];
+  return {
+    days: h.days,
+    opens: h.opens,
+    closes: h.closes,
+    display: h.display,
+    note: h.note || '',
+    /** schema.org openingHoursSpecification */
+    spec: { '@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes },
+  };
+}
+for (const loc of LOCATIONS) loc.hours = officeHours(loc.id);
 
 /**
  * Keyless Google Maps embed for an office, from its exact pin and name. The
@@ -212,20 +233,25 @@ export const CONTACT = {
   phone: '(816) 868-1787',
   phoneHref: 'tel:+18168681787',
   email: 'bret@insure-big.com',
-  /** EDITABLE IN THE CMS: src/content/data/hours.json. */
+  /** The offices keep different hours, so this is only the short summary for pages that are not about one office. Each office's own hours: `LOCATIONS[i].hours`. */
   hours: {
-    days: hours.days,
-    opens: hours.opens,
-    closes: hours.closes,
-    display: hours.display,
-    /** schema.org openingHoursSpecification */
-    spec: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: hours.days,
-      opens: hours.opens,
-      closes: hours.closes,
-    },
+    display: `Monday to Friday: ${LOCATIONS.map((l) => `${l.name.replace(' Office', '')} ${l.hours.display.replace(/^Monday to Friday, /, '')}`).join(', ')}`,
   },
+};
+
+/**
+ * Facts about Bret from his official Farmers agent page (agents.farmers.com, read by the client on
+ * 4 Dec 2026). Shown on the About page and the blog author box, and in his Person markup.
+ * The license number is the "Agent License #" printed on that Farmers page: confirm it in the
+ * national producer lookup before relying on it elsewhere.
+ */
+export const BRET_FACTS = {
+  licensedStates: ['Arizona', 'Illinois', 'Kansas', 'Missouri', 'Nebraska'],
+  licensedText: 'Arizona, Illinois, Kansas, Missouri and Nebraska',
+  licenseNumber: '8437398',
+  appointed: 'Appointed with Farmers for over 5 years',
+  education: 'Northwest Missouri State University',
+  award: { name: 'Farmers Toppers Club', text: 'Farmers Toppers Club, top 10% of the company, 2021 and 2022' },
 };
 
 /** The one quote route every action points at (spec 0002, shared constant). */

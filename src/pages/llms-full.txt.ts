@@ -68,7 +68,7 @@ export const GET: APIRoute = () => {
     out.push(
       `Listed as: ${loc.listingName}`,
       `Phone: ${loc.phone}`,
-      `Hours: ${CONTACT.hours.display}`,
+      `Hours: ${loc.hours.display}${loc.hours.note ? `. ${loc.hours.note}` : ''}`,
       `Page: ${absoluteUrl(`/${loc.slug}`)}`,
       '',
     );

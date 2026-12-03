@@ -111,16 +111,29 @@ collections:
         label: Office hours
         file: src/content/data/hours.json
         format: json
-        description: 'Shared by both offices. Shown on the contact page, footer, location pages and to Google.'
+        description: 'Each office keeps its own hours. They show on the contact page, the footer, the office pages and to Google. Lee\'s Summit follows its Farmers agent page; Northland follows its Google profile.'
         fields:
-          - { label: 'Hours as shown to visitors', name: display, widget: string, hint: 'For example: Monday – Friday, 9:00am – 5:00pm. Must match the days and times below.' }
-          - label: 'Open days'
-            name: days
-            widget: select
-            multiple: true
-            options: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
-          - { label: 'Opens (24 hour)', name: opens, widget: string, pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Use 24 hour time like 09:00'], hint: '09:00 means 9am' }
-          - { label: 'Closes (24 hour)', name: closes, widget: string, pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Use 24 hour time like 17:00'], hint: '17:00 means 5pm' }
+          - label: Offices
+            name: offices
+            widget: object
+            fields:
+              - label: "Lee's Summit office"
+                name: lees-summit
+                widget: object
+                fields: &hoursFields
+                  - { label: 'Hours as shown to visitors', name: display, widget: string, hint: 'For example: Monday to Friday, 8:30am to 5:30pm. Must match the days and times below.' }
+                  - label: 'Open days'
+                    name: days
+                    widget: select
+                    multiple: true
+                    options: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+                  - { label: 'Opens (24 hour)', name: opens, widget: string, pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Use 24 hour time like 09:00'], hint: '09:00 means 9am' }
+                  - { label: 'Closes (24 hour)', name: closes, widget: string, pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Use 24 hour time like 17:00'], hint: '17:00 means 5pm' }
+                  - { label: 'Note (optional)', name: note, widget: string, required: false, hint: 'For example: After hours by appointment only.' }
+              - label: 'Northland office'
+                name: northland
+                widget: object
+                fields: *hoursFields
 
       - name: team
         label: Team members

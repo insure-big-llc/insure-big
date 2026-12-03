@@ -56,7 +56,7 @@ const goodPersonal = {
 const goodBusiness = {
   businessName: 'Chen Landscaping LLC', entityType: 'LLC', natureOfBusiness: 'Landscaping', ownerNames: 'Sarah Chen',
   fullName: 'Sarah Chen', email: 'sarah@chenlandscaping.com', phone: '8165550100',
-  street: '200 NE 91 St', city: 'Kansas City', state: 'MO', zip: '64155', lines: ['General Liability'],
+  street: '200 NE 91st St', city: 'Kansas City', state: 'MO', zip: '64155', lines: ['General Liability'],
 };
 {
   const p = validateSubmission('personal', goodPersonal);

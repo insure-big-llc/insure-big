@@ -1,12 +1,30 @@
 {
-  "display": "Monday – Friday, 9:00am – 5:00pm",
-  "opens": "09:00",
-  "closes": "17:00",
-  "days": [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday"
-  ]
+  "offices": {
+    "lees-summit": {
+      "display": "Monday to Friday, 8:30am to 5:30pm",
+      "opens": "08:30",
+      "closes": "17:30",
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "note": "After hours by appointment only."
+    },
+    "northland": {
+      "display": "Monday to Friday, 8:00am to 5:00pm",
+      "opens": "08:00",
+      "closes": "17:00",
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "note": ""
+    }
+  }
 }

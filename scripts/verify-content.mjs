@@ -43,15 +43,18 @@ const OFFICES = ['northland', 'lees-summit'];
 // ── Hours ────────────────────────────────────────────────────────────────────
 const hours = load('hours');
 if (hours) {
-  if (!nonEmpty(hours.display)) fail('hours: the visitor facing text is empty');
-  if (!Array.isArray(hours.days) || hours.days.length === 0) fail('hours: pick at least one open day');
-  else if (hours.days.some((d) => !DAYS.includes(d))) fail('hours: a day name is not valid');
-  if (!HHMM.test(hours.opens ?? '')) fail('hours: "opens" must be 24 hour time like 09:00');
-  if (!HHMM.test(hours.closes ?? '')) fail('hours: "closes" must be 24 hour time like 17:00');
-  if (HHMM.test(hours.opens ?? '') && HHMM.test(hours.closes ?? '') && hours.opens >= hours.closes) {
-    fail('hours: closing time must be after opening time');
+  for (const office of OFFICES) {
+    const h = hours.offices?.[office];
+    const tag = `hours/${office}`;
+    if (!h) { fail(`${tag}: this office has no hours`); continue; }
+    if (!nonEmpty(h.display)) fail(`${tag}: the visitor facing text is empty`);
+    if (!Array.isArray(h.days) || h.days.length === 0) fail(`${tag}: pick at least one open day`);
+    else if (h.days.some((d) => !DAYS.includes(d))) fail(`${tag}: a day name is not valid`);
+    if (!HHMM.test(h.opens ?? '')) fail(`${tag}: "opens" must be 24 hour time like 09:00`);
+    if (!HHMM.test(h.closes ?? '')) fail(`${tag}: "closes" must be 24 hour time like 17:00`);
+    if (HHMM.test(h.opens ?? '') && HHMM.test(h.closes ?? '') && h.opens >= h.closes) fail(`${tag}: closing time must be after opening time`);
+    notes.push(`${tag}: ${h.display}`);
   }
-  notes.push(`hours: ${hours.display}`);
 }
 
 // ── Team ─────────────────────────────────────────────────────────────────────

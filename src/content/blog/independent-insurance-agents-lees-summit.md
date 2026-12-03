@@ -10,7 +10,7 @@ coverAlt: Illustration of a small town main street with one lit shop that has a 
 draft: false
 ---
 
-Yes, there are independent insurance agents in Lee's Summit. Ballentine Insurance Group is one, at 16 SE 3rd St in Downtown Lee's Summit, with a second office in the Kansas City Northland. Here is what "independent" means, and what to ask any agent before you hand over your details.
+Yes, there are independent insurance agents in Lee's Summit. Ballentine Insurance Group is one, at 303 SW Market St in Downtown Lee's Summit, with a second office in the Kansas City Northland. Here is what "independent" means, and what to ask any agent before you hand over your details.
 
 ## What independent means
 

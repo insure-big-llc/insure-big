@@ -10,7 +10,7 @@
  *
  * Every node gets a stable `@id` so the graph can reference rather than duplicate.
  */
-import { SITE, LOCATIONS, CONTACT, absoluteUrl } from '../config/site.js';
+import { SITE, LOCATIONS, CONTACT, absoluteUrl, BRET_FACTS } from '../config/site.js';
 import { TEAM } from '../config/team.js';
 import { offerCatalogSchema, AREA_SERVED } from '../lib/schema.js';
 
@@ -93,12 +93,14 @@ const organization = {
     // Memo point 4: each office is its own Google Business Profile, with its own
     // exact name and phone, identical to the profile and to the directories.
     name: loc.listingName,
+    // Both offices share the listing name, so each node also carries a distinguishing alias.
+    alternateName: `${SITE.name}, ${loc.locality} office`,
     telephone: loc.phone,
     parentOrganization: { '@id': ORG_ID },
     address: {
       '@type': 'PostalAddress',
       streetAddress: loc.street,
-      addressLocality: loc.locality,
+      addressLocality: loc.postalCity,
       addressRegion: loc.region,
       postalCode: loc.postalCode,
       addressCountry: 'US',
@@ -111,7 +113,7 @@ const organization = {
     hasMap: loc.mapLink,
     // This office's official Farmers agent page on farmers.com: the same entity.
     sameAs: [loc.farmersUrl, ...(SITE.profiles.office[loc.id] ?? [])],
-    openingHoursSpecification: [CONTACT.hours.spec],
+    openingHoursSpecification: [loc.hours.spec],
     url: `${SITE.url}/${loc.slug}`,
   })),
 };
@@ -129,6 +131,15 @@ const bret = {
   worksFor: { '@id': ORG_ID },
   url: `${SITE.url}/about`,
   sameAs: [...SITE.profiles.bret, ...LOCATIONS.map((l) => l.farmersUrl)],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: BRET_FACTS.education },
+  award: BRET_FACTS.award.text,
+  hasCredential: {
+    '@type': 'EducationalOccupationalCredential',
+    credentialCategory: 'license',
+    name: 'Insurance agent license',
+    identifier: BRET_FACTS.licenseNumber,
+    recognizedIn: BRET_FACTS.licensedStates.map((name) => ({ '@type': 'State', name })),
+  },
 };
 
 const website = {

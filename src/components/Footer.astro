@@ -77,17 +77,15 @@ const specialty = SERVICES.filter((s) => s.hub === 'specialty');
                 </a>
                 <address class="mt-1 not-italic leading-relaxed text-white/85">
                   {loc.street}<br />
-                  {loc.locality}, {loc.region} {loc.postalCode}
+                  {loc.postalCity}, {loc.region} {loc.postalCode}
                 </address>
                 <a href={loc.phoneHref} class="mt-1 inline-block font-semibold text-white hover:underline hover:text-[var(--color-brand-200)]">
                   {loc.phone}
                 </a>
+                <p class="mt-1 text-white/85">{loc.hours.display}</p>
               </li>
             ))
           }
-          <li>
-            <p class="text-white/85">{CONTACT.hours.display}</p>
-          </li>
         </ul>
       </div>
 

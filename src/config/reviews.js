@@ -26,6 +26,9 @@ import live from '../content/data/reviews-live.json';
 import northland from '../content/data/reviews-northland.json';
 import leesSummit from '../content/data/reviews-lees-summit.json';
 import { isStaffReviewer } from './review-rules.js';
+import { LOCATIONS } from './site.js';
+
+const listingOf = (id) => LOCATIONS.find((l) => l.id === id).listingName;
 
 const liveOk =
   Array.isArray(live?.offices?.northland?.reviews) &&
@@ -63,7 +66,7 @@ export const REVIEWS = displayable(northlandSource.reviews.map((x) => shape(x, '
  * level rating on the home page and in the organization markup).
  */
 export const GOOGLE_REVIEWS = {
-  profileName: northlandSource.profileName,
+  profileName: listingOf('northland'),
   rating: northlandSource.rating,
   count: northlandSource.count,
   bestRating: 5,
@@ -100,7 +103,7 @@ export function reviewsForLocation(locationSlug) {
  */
 export const LOCATION_PROFILES = {
   'lees-summit': {
-    profileName: leesSource.profileName,
+    profileName: listingOf('lees-summit'),
     rating: leesSource.rating,
     count: leesSource.count,
     observedOn: leesSource.observedOn,

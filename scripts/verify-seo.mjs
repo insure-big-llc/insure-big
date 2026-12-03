@@ -161,8 +161,11 @@ for (const file of siteHtmlFiles) {
   // 5. NAP present
   if (!html.includes('(816) 868-1787')) fail(`${urlPath}: phone number missing`);
   // NAP strings match the Google Business Profiles exactly (scope 21).
-  if (!html.includes('16 SE 3rd St')) fail(`${urlPath}: Lee's Summit address missing`);
-  if (!html.includes('200 NE 91 St')) fail(`${urlPath}: Northland address missing`);
+  if (!html.includes('303 SW Market St')) fail(`${urlPath}: Lee's Summit address missing`);
+  if (html.includes('16 SE 3rd')) fail(`${urlPath}: still shows the old Lee's Summit address`);
+  if (!html.includes('200 NE 91st St')) fail(`${urlPath}: Northland address missing`);
+  // Each office publishes its own hours (Farmers agent page for Lee's Summit, Google profile for Northland).
+  if (!html.includes('8:30am to 5:30pm') || !html.includes('8:00am to 5:00pm')) fail(`${urlPath}: each office's own hours are missing`);
   // Each office has its OWN number (memo point 4). Both appear on every page in the
   // footer, next to their own address.
   if (!html.includes('(816) 867-0761')) fail(`${urlPath}: Northland phone missing`);
@@ -846,12 +849,11 @@ if (!existsSync(blogIndexHtml)) {
       if (!areas.includes(area)) fail(`org areaServed missing "${area}"`);
     }
 
-    // Memo point 4: each office is its own Google Business Profile with its own
-    // exact name and its own phone number. Bret does not control the Lee's Summit
-    // profile (Farmers compliance does), so the two names differ on purpose and
-    // the two numbers must never be the same.
+    // Each office is its own Google Business Profile. Bret does not control the Lee's Summit
+    // profile (Farmers compliance does) and it is named like Northland, so the two offices share
+    // the listing name and are told apart by address and phone: those must never be the same.
     const OFFICES = {
-      [`${SITE}/#location-lees-summit`]: { name: 'Farmers Insurance - Ballentine Insurance Group', phone: '(816) 868-1787' },
+      [`${SITE}/#location-lees-summit`]: { name: 'Farmers Insurance - Bret Ballentine', phone: '(816) 868-1787' },
       [`${SITE}/#location-northland`]: { name: 'Farmers Insurance - Bret Ballentine', phone: '(816) 867-0761' },
     };
     if (org.telephone !== '(816) 868-1787') {
@@ -866,6 +868,11 @@ if (!existsSync(blogIndexHtml)) {
       if (office.name !== want.name) fail(`office ${id} name "${office.name}" must be exactly "${want.name}"`);
       if (office.telephone !== want.phone) fail(`office ${id} telephone "${office.telephone}" must be exactly "${want.phone}"`);
     }
+    const [o1, o2] = (org.location ?? []);
+    if (o1 && o2 && (o1.address?.streetAddress === o2.address?.streetAddress || o1.telephone === o2.telephone)) fail('the two offices must not share an address or a phone number');
+    // Bret's credentials are in his Person markup and visible on the About page.
+    const bretNode = flat.find((n) => n?.['@id'] === `${SITE}/#bret-ballentine`);
+    if (!bretNode?.hasCredential?.identifier) fail('Bret Person node has no license credential');
   }
 }
 
