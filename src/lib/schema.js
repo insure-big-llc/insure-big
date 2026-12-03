@@ -118,7 +118,7 @@ export function reviewsSchema() {
   return {
     '@type': 'InsuranceAgency',
     '@id': ORG_ID,
-    review: CUSTOMER_REVIEWS.map(reviewNode),
+    review: CUSTOMER_REVIEWS.slice(0, 20).map((r) => reviewNode(r)),
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: GOOGLE_REVIEWS.rating,

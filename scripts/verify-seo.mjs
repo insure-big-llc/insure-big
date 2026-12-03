@@ -20,6 +20,7 @@
  */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { STAFF_REVIEWERS } from '../src/config/review-rules.js';
 
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SITE = 'https://insure-big.com';
@@ -360,7 +361,7 @@ if (!existsSync(homePage)) {
         // ⚠️ A staff member's rating-only submission must NEVER be marked up as a
         // customer review. Rendered as a testimonial it would be misleading, and
         // Google's policy prohibits marking up non-genuine reviews.
-        const staffNames = ['Ashley Neugebauer'];
+        const staffNames = STAFF_REVIEWERS;
         for (const r of reviews) {
           const name = r.author?.name ?? '';
           if (staffNames.includes(name)) {
@@ -388,8 +389,10 @@ if (!existsSync(homePage)) {
 // right LocalBusiness node.
 // The expected review counts come from the CMS data files, so the markup is checked against
 // the data the editors maintain rather than a number frozen in this script.
-const reviewCountOf = (file) => JSON.parse(readFileSync(new URL(`../src/content/data/${file}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'utf8')).count;
-for (const [slug, expectedCount] of [['lees-summit', reviewCountOf('reviews-lees-summit.json')], ['northland', reviewCountOf('reviews-northland.json')]]) {
+const dataPath = (file) => new URL(`../src/content/data/${file}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const liveReviews = existsSync(dataPath('reviews-live.json')) ? JSON.parse(readFileSync(dataPath('reviews-live.json'), 'utf8')) : null;
+const reviewCountOf = (office, file) => liveReviews?.offices?.[office]?.count ?? JSON.parse(readFileSync(dataPath(file), 'utf8')).count;
+for (const [slug, expectedCount] of [['lees-summit', reviewCountOf('lees-summit', 'reviews-lees-summit.json')], ['northland', reviewCountOf('northland', 'reviews-northland.json')]]) {
   const page = join(DIST, `${slug}.html`);
   if (!existsSync(page)) {
     fail(`dist/${slug}.html missing`);
@@ -424,6 +427,10 @@ for (const [slug, expectedCount] of [['lees-summit', reviewCountOf('reviews-lees
     if (r.itemReviewed?.['@id'] !== officeId) {
       fail(`/${slug}: a Review node does not itemReviewed the office node`);
     }
+    if (STAFF_REVIEWERS.some((s) => s.toLowerCase() === String(r.author?.name ?? '').toLowerCase())) {
+      fail(`/${slug}: STAFF review "${r.author?.name}" is present in Review markup`);
+    }
+    if ('datePublished' in r && !/^\d{4}-\d{2}-\d{2}$/.test(r.datePublished)) fail(`/${slug}: malformed datePublished "${r.datePublished}"`);
   }
   notes.push(`/${slug}: ${reviews.length} Review nodes, aggregate ${node.aggregateRating?.ratingValue}/${node.aggregateRating?.reviewCount}`);
 }

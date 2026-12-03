@@ -11,6 +11,7 @@
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { isStaffReviewer } from '../src/config/review-rules.js';
 
 const ROOT = new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const DATA = join(ROOT, 'src', 'content', 'data');
@@ -142,6 +143,49 @@ function checkProfile(name, p) {
 
 checkProfile('reviews-lees-summit', load('reviews-lees-summit'));
 checkProfile('reviews-northland', load('reviews-northland'));
+
+// Live Google reviews (refreshed by scripts/fetch-reviews.mjs before each build).
+// Real dates are allowed here because they come from Google's own record.
+function checkLive() {
+  if (!existsSync(join(DATA, 'reviews-live.json'))) {
+    notes.push('reviews-live: not present, the pages use the hand kept review lists');
+    return;
+  }
+  const live = load('reviews-live');
+  if (!live) return;
+  const LONG = { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' };
+  for (const office of OFFICES) {
+    const p = live.offices?.[office];
+    const name = `reviews-live/${office}`;
+    if (!p) { fail(`${name}: office is missing`); continue; }
+    if (!nonEmpty(p.profileName)) fail(`${name}: Google profile name is empty`);
+    if (typeof p.rating !== 'number' || p.rating < 1 || p.rating > 5) fail(`${name}: star rating must be between 1 and 5`);
+    const list = p.reviews ?? [];
+    if (!Number.isInteger(p.count) || p.count < list.length) fail(`${name}: the Google count ${p.count} is below the ${list.length} reviews listed`);
+    if (list.length === 0) fail(`${name}: no reviews listed`);
+    const ids = new Set();
+    for (const r of list) {
+      const who = r?.author || r?.id || 'a review';
+      if (!nonEmpty(r?.id) || ids.has(r.id)) fail(`${name}: ${who} has a missing or repeated id`);
+      ids.add(r?.id);
+      if (!nonEmpty(r?.author)) fail(`${name}: a review has no reviewer name`);
+      if (!nonEmpty(r?.text)) fail(`${name}: ${who} has no review text`);
+      if (!Number.isInteger(r?.rating) || r.rating < 1 || r.rating > 5) fail(`${name}: ${who} stars must be 1 to 5`);
+      if (isStaffReviewer(r?.author)) fail(`${name}: STAFF review by "${r.author}" is in the live list and must be excluded`);
+      if (!ISO.test(r?.date ?? '')) fail(`${name}: ${who} date must look like 2026-04-07`);
+      else {
+        if (new Date(r.date) > new Date()) fail(`${name}: ${who} has a date in the future`);
+        const want = new Date(r.date + 'T00:00:00Z').toLocaleDateString('en-US', LONG);
+        if (r.dateText !== want) fail(`${name}: ${who} date text "${r.dateText}" does not match ${r.date}`);
+      }
+    }
+    notes.push(`${name}: ${list.length} shown, Google ${p.rating} from ${p.count}`);
+  }
+  const age = Math.round((Date.now() - new Date(live.syncedAt).getTime()) / 864e5);
+  if (!Number.isFinite(age)) fail('reviews-live: syncedAt is missing');
+  else notes.push(`reviews-live: last synced ${age} day(s) ago${age > 14 ? ' (STALE: check the n8n Reviews Sync workflow)' : ''}`);
+}
+checkLive();
 
 // ── Report ───────────────────────────────────────────────────────────────────
 console.log('\nContent data verification\n');

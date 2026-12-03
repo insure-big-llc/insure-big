@@ -1,68 +1,76 @@
 /**
- * Verified Google reviews. SINGLE SOURCE OF TRUTH for testimonials.
+ * Google reviews for both offices. SINGLE SOURCE OF TRUTH for testimonials.
  *
- * Source: the Google Business Profile `Farmers Insurance – Bret Ballentine`
- * (5.0 stars, 54 reviews), transcribed from screenshots the client supplied on
- * 2026-10-14. Every review here is reproduced in the reviewer's own words.
+ * WHERE THE REVIEWS COME FROM
+ * `src/content/data/reviews-live.json` is refreshed from the Google Business
+ * Profiles before every build (`scripts/fetch-reviews.mjs`, fed by the n8n
+ * "BIG - Reviews Sync" workflow). It holds the real star ratings, the real
+ * review dates, the owner replies, and the Google totals for each office.
+ * That file is committed, so a build always has the last good copy even when
+ * n8n is unreachable.
  *
- * ⚠️ DATES ARE RELATIVE ON PURPOSE
- * Google displays these as "a year ago", "8 months ago" etc. — it does not show
- * calendar dates for them. `dateText` therefore carries exactly what Google shows,
- * and `date` stays null unless a real date is known. The schema builder OMITS
- * `datePublished` when `date` is null. Inventing review dates would be fabricating
- * data, which is precisely what earns structured-data penalties.
+ * If the live file is ever missing or empty, the pages fall back to the older
+ * hand kept lists (`reviews-northland.json`, `reviews-lees-summit.json`, edited
+ * in the CMS). Those carry relative dates only.
  *
- * ⚠️ `isCustomerReview`
- * One card on the live site reads "This customer did not write a review." and is
- * credited to Ashley Neugebauer — who the client confirmed is AGENCY STAFF. It is
- * a rating-only submission, not a testimonial, so it is excluded here entirely:
- * not rendered as a testimonial, and never emitted as Review markup. Google's
- * policy prohibits marking up reviews that are not genuine customer reviews.
- *
- * `staffMentioned` drives a small attribution line that links to /about, which
- * turns praise into an internal-linking asset rather than a dead quote.
- * `serviceContext` lets a review surface on the relevant service page — a named
- * commercial testimonial is far more persuasive there than generic praise.
+ * RULES (the build gate enforces them)
+ * - Reviews are reproduced in the reviewer's own words, in full.
+ * - Staff reviews are never shown or marked up (`review-rules.js`). Google's
+ *   policy prohibits marking up reviews that are not from genuine customers.
+ * - Reviews without written text are not shown.
+ * - `datePublished` is emitted only when the date is a real calendar date, which
+ *   the live feed provides. The hand kept fallback has none, so it emits none.
  */
 
+import live from '../content/data/reviews-live.json';
 import northland from '../content/data/reviews-northland.json';
 import leesSummit from '../content/data/reviews-lees-summit.json';
+import { isStaffReviewer } from './review-rules.js';
 
-/**
- * EDITABLE IN THE CMS: the reviews now live in src/content/data/reviews-*.json.
- * The rules above still apply and the build gate enforces them: full text only,
- * relative dates unless a real calendar date is shown on Google, never invented.
- */
-export const REVIEWS = northland.reviews.map((x) => ({
+const liveOk =
+  Array.isArray(live?.offices?.northland?.reviews) &&
+  live.offices.northland.reviews.length > 0 &&
+  Array.isArray(live?.offices?.['lees-summit']?.reviews) &&
+  live.offices['lees-summit'].reviews.length > 0;
+
+/** Newest first, written text only, never staff. */
+const displayable = (list) =>
+  list
+    .filter((r) => r.text && !isStaffReviewer(r.author))
+    .slice()
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+const shape = (x, office) => ({
   author: x.author,
-  rating: x.rating,
+  rating: x.rating ?? 5,
   dateText: x.dateText,
   date: x.date || null,
   text: x.text,
   staffMentioned: x.staffMentioned ?? [],
-  locations: x.locations ?? [],
+  locations: x.locations ?? [office],
   serviceContext: x.serviceContext || null,
   featured: Boolean(x.featured),
-  ...(x.ownerResponse ? { ownerResponse: x.ownerResponse } : {}),
-  ...(x.ratingContext ? { ratingContext: x.ratingContext } : {}),
-}));
+  ...(x.response || x.ownerResponse ? { response: x.response || x.ownerResponse } : {}),
+});
+
+const northlandSource = liveOk ? live.offices.northland : northland;
+const leesSource = liveOk ? live.offices['lees-summit'] : leesSummit;
+
+export const REVIEWS = displayable(northlandSource.reviews.map((x) => shape(x, 'northland')));
 
 /**
- * The Google Business Profile figures.
- *
- * These will drift over time. A build-time fetcher (scripts/fetch-reviews.mjs,
- * not yet built) could refresh them via the Google Places API if the client ever
- * adds API access; until then they are updated by hand from the profile.
+ * The Google Business Profile figures for the Northland profile (the agency
+ * level rating on the home page and in the organization markup).
  */
 export const GOOGLE_REVIEWS = {
-  profileName: northland.profileName,
-  rating: northland.rating,
-  count: northland.count,
+  profileName: northlandSource.profileName,
+  rating: northlandSource.rating,
+  count: northlandSource.count,
   bestRating: 5,
   source:
     'https://www.google.com/maps/place/Farmers+Insurance+-+Bret+Ballentine/@39.259383,-94.577399,17z',
   /** The date these figures were read from the profile. */
-  observedOn: northland.observedOn,
+  observedOn: northlandSource.observedOn,
 };
 
 /** Only genuine customer reviews may be rendered or marked up. */
@@ -83,36 +91,33 @@ export function reviewsForLocation(locationSlug) {
 
 /**
  * Per-office Google Business Profiles, so each location page shows its own
- * rating and its own reviews, and the Review markup can point at the right
+ * rating and its own reviews, and the Review markup points at the right
  * LocalBusiness node.
  *
- * Northland: the Bret Ballentine profile that REVIEWS above came from; its
- * aggregate mirrors GOOGLE_REVIEWS so the two never drift apart.
- *
- * Lee's Summit: the Ballentine Insurance Group profile at 16 SE 3rd Street,
- * 5.0 from 83 reviews, transcribed from the screenshots the client supplied
- * on 2026-10-25. Same rules as REVIEWS: relative dates only, full text only,
- * never fabricated. Two reviews from that profile (Jason Atkinson, Randy
- * White) are NOT included yet because the captures cut their text off mid
- * sentence; they join once the client supplies the full words.
+ * Northland: the "Farmers Insurance - Bret Ballentine" profile.
+ * Lee's Summit: the "Farmers Insurance - Ballentine Insurance Group" profile
+ * (controlled by Farmers compliance: never rename it).
  */
 export const LOCATION_PROFILES = {
   'lees-summit': {
-    profileName: leesSummit.profileName,
-    rating: leesSummit.rating,
-    count: leesSummit.count,
-    observedOn: leesSummit.observedOn,
-    reviews: leesSummit.reviews.map((x) => ({
-      author: x.author,
-      dateText: x.dateText,
-      text: x.text,
-      ...(x.response ? { response: x.response } : {}),
-    })),
+    profileName: leesSource.profileName,
+    rating: leesSource.rating,
+    count: leesSource.count,
+    observedOn: leesSource.observedOn,
+    reviews: displayable(leesSource.reviews.map((x) => shape(x, 'lees-summit'))),
   },
   northland: {
     profileName: GOOGLE_REVIEWS.profileName,
     rating: GOOGLE_REVIEWS.rating,
     count: GOOGLE_REVIEWS.count,
     observedOn: GOOGLE_REVIEWS.observedOn,
+    reviews: REVIEWS,
   },
 };
+
+/** How the pages describe the two ratings: "5.0" when they match, else both. */
+export function ratingsPhrase() {
+  const a = LOCATION_PROFILES.northland.rating.toFixed(1);
+  const b = LOCATION_PROFILES['lees-summit'].rating.toFixed(1);
+  return a === b ? `${a} on Google at both offices` : `${a} and ${b} on Google at its two offices`;
+}

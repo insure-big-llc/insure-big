@@ -19,7 +19,7 @@ import Stars from '../components/Stars.astro';
 import FarmersIndependent from '../components/FarmersIndependent.astro';
 import { SITE, LOCATIONS, CONTACT, PHOTOS, absoluteUrl, mapEmbedUrl } from '../config/site.js';
 import { HUBS, SERVICES } from '../config/services.js';
-import { LOCATION_PROFILES, CUSTOMER_REVIEWS } from '../config/reviews.js';
+import { LOCATION_PROFILES } from '../config/reviews.js';
 import { breadcrumbSchema, webPageSchema, locationReviewsSchema } from '../lib/schema.js';
 
 export function getStaticPaths() {
@@ -73,9 +73,8 @@ const copy = LOCAL[loc.id];
  * agency-wide CUSTOMER_REVIEWS set, which came from that profile.
  */
 const profile = LOCATION_PROFILES[loc.id];
-const officeReviews = (loc.id === 'lees-summit' ? profile.reviews : CUSTOMER_REVIEWS)
-  .slice()
-  .sort((a, b) => b.text.length - a.text.length);
+// Newest first, up to 30 shown. The full list stays on Google (the link below).
+const officeReviews = profile.reviews.slice(0, 30);
 
 const schema = [
   webPageSchema({
@@ -87,7 +86,7 @@ const schema = [
 ];
 
 if (profile) {
-  schema.push(locationReviewsSchema(loc.id, officeReviews, profile));
+  schema.push(locationReviewsSchema(loc.id, officeReviews.slice(0, 25), profile));
 }
 
 const isPrimary = loc.isPrimary;
@@ -223,7 +222,8 @@ const isPrimary = loc.isPrimary;
               {
                 officeReviews.map((r) => (
                   <li class="card relative p-5">
-                    <Stars class="h-3.5 w-3.5" />
+                    <Stars class="h-3.5 w-3.5" count={r.rating} />
+                    <span class="sr-only">{r.rating} out of 5 stars</span>
                     <p class="mt-2 text-sm leading-relaxed text-[var(--color-ink-soft)]">
                       &ldquo;{r.text}&rdquo;
                     </p>

@@ -1,0 +1,932 @@
+{
+  "source": "google-business-profile via n8n review sync",
+  "syncedAt": "2026-12-02T11:54:04.107Z",
+  "offices": {
+    "northland": {
+      "profileName": "Farmers Insurance - Bret Ballentine",
+      "rating": 5,
+      "count": 54,
+      "observedOn": "2026-12-02",
+      "reviews": [
+        {
+          "id": "AbFvOql3510OabBVI7TqWuwW2_44EzskzlwzZOY6fWmnSre8FWArwNeOnGzFCUy7oINJAX5zXXKxXQ",
+          "author": "Veljko Stojic",
+          "rating": 5,
+          "text": "Pete was AMAZING!!",
+          "date": "2026-05-14",
+          "dateText": "May 14, 2026",
+          "staffMentioned": [
+            "Pete Carroll"
+          ]
+        },
+        {
+          "id": "AbFvOqnojHYOgZ72u9yshNTPVThBhLHDQ6TjCB_hDo02ZReVm5Y_44y9KYZBI6Oo0W-5Us6y_cFZDw",
+          "author": "Natalie VanLerberg",
+          "rating": 5,
+          "text": "Pete-the office manager was extremely helpful and quick in an important situation for me. I will continue to use his office for all our insurance needs.",
+          "date": "2026-04-07",
+          "dateText": "April 7, 2026",
+          "staffMentioned": [
+            "Pete Carroll"
+          ]
+        },
+        {
+          "id": "AbFvOqkHgU0IKyE3W6sVYjHWFsu-YaPDNOsRh5b-Dksu2fcM-GhzgsdUjr2Cm-WgVoZLCpExwunHTA",
+          "author": "Chanda Clough",
+          "rating": 5,
+          "text": "Pete & Ashley at the Northland office were amazing to work with from start to finish.   They were super quick, no hassle, great follow-up, and they were able to get us the best rates possible.   I would highly recommend their services - you will not be disappointed!",
+          "date": "2026-03-27",
+          "dateText": "March 27, 2026",
+          "featured": true,
+          "staffMentioned": [
+            "Pete Carroll",
+            "Ashley Neugebauer"
+          ]
+        },
+        {
+          "id": "AbFvOqkHEle4KuH4hOVhof6TsGijch-vE6MkVUK4usEuYC7jYYIl-QFN3_vmnMStJy7tKN9G-kEYiA",
+          "author": "CRAIG EDDINS",
+          "rating": 5,
+          "text": "Excellent experience with the Ballentine Agency!!  Peter contacted me prior to renewal and was able to provide even greater savings.  I was Very impressed and appreciative!!  For ME, they continue to have the best rates/coverage.  They deserve Your consideration!!  Thx Bret/Peter !!",
+          "date": "2026-01-30",
+          "dateText": "January 30, 2026"
+        },
+        {
+          "id": "AbFvOqkG2KbIjy3Hd-zQZjaf5GFgnNeX0A__cmVM8xfRHAo_BMCVrlBaE2kxYhXoyaMpPdAwB113PA",
+          "author": "Teresa Rottinghaus",
+          "rating": 5,
+          "text": "Pete Carrol is a fantastic agent! Super willing to find you the best insurance company for your needs both home and business! If you have an accident or get pulled over or even need a traffic lawyer he’s got you covered",
+          "date": "2026-01-22",
+          "dateText": "January 22, 2026"
+        },
+        {
+          "id": "AbFvOqlsXvcVXkAoldaFKdNjL8pU5mcD0Ea6GRX99M0OfxhSXsdnG4l6DhiDNi_-ldmNZlh12Z-L",
+          "author": "Kellie Stratman",
+          "rating": 5,
+          "text": "Excellent service and very kind and helpful! Very reasonable rates for our car insurance as well!",
+          "date": "2026-01-20",
+          "dateText": "January 20, 2026"
+        },
+        {
+          "id": "AbFvOqkukX4wGPQLY6BR9okG6mgpoeej_bEiRhCm9BAnicK5FaQt_sdP9nJEVEWK84CWa89kyDybMw",
+          "author": "Richard Heap",
+          "rating": 5,
+          "text": "Ashley and this team are fabulous to work with in every way.  Competent.  Friendly.  Effedtive.  Patient.  Quality products and above best-in-class service, period.  I have had insurance products for 30 years.  They are unmatched.",
+          "date": "2026-01-16",
+          "dateText": "January 16, 2026",
+          "featured": true,
+          "staffMentioned": [
+            "Ashley Neugebauer"
+          ]
+        },
+        {
+          "id": "AbFvOqkI5phKSCm-26UwFg-ECvJkvSttJ6EwExQ4aXe0oUVVFYgq1gQMShvNsT0MEMua291rWNlvhg",
+          "author": "Maya Greer",
+          "rating": 5,
+          "text": "I have been with Farmer’s Insurance for over 10 years and Pete has been an absolute pleasure to work with. Pete exemplifies truly what customer service should be. No mater the time or issue, Pete ALWAYS responds quickly with accurate information. I truly appreciate his professionalism.",
+          "date": "2025-12-11",
+          "dateText": "December 11, 2025",
+          "featured": true,
+          "staffMentioned": [
+            "Pete Carroll"
+          ]
+        },
+        {
+          "id": "AbFvOqkJJOO2tQ06FCkXklHJ0O5RtLodWzXzO83sZY08XRq_Eam49LaUGLOaMC0X0iK0vAENufJcpQ",
+          "author": "Jay Ruehter",
+          "rating": 5,
+          "text": "Nothing but good things to say about Pete Carroll and the Bret Ballentine office!\n\nKnowledgable, helpful, kind, and extremely responsive to any request, need, or question that we may have.\n\nThank you, Pete!\n\nJay",
+          "date": "2025-12-05",
+          "dateText": "December 5, 2025"
+        },
+        {
+          "id": "AbFvOqkvVEUyW9JErB3N_mIE4Ker2KmJOAxNT4gQBbSOXSi9zrNuGmTuxW2HnoJII_xY2U135mDiOQ",
+          "author": "Robert Williams",
+          "rating": 5,
+          "text": "Pete is Great!!",
+          "date": "2025-12-04",
+          "dateText": "December 4, 2025"
+        },
+        {
+          "id": "AbFvOqlpjlDvj8qtw8-t5mkXqQhBKkwkyh_mGxLlOLkzoqcLuelHFuZ7gwomU59i2bSls3LnGKBT",
+          "author": "Lynn Holmes",
+          "rating": 5,
+          "text": "Our family hasboth car & hous insurance with Farmers. Pete Carroll is our agent. Pete is always rsponsive with any questions we have had as well as providing us with guidelines when needed.",
+          "date": "2025-11-27",
+          "dateText": "November 27, 2025",
+          "response": "Lynn, thank you so much for taking the time to share this! We’re grateful to have your family with Farmers and we’re glad to hear Pete has taken great care of you. We appreciate your trust in us and are always here whenever you need anything.\nBret Ballentine & the BIG Team"
+        },
+        {
+          "id": "AbFvOqlcVuKjKqmnH--1kqX9kZR5KCjHevhQZGLYmyfgHTczTm2MbShDg3uXA5gqMlnconZz7XyHPQ",
+          "author": "Amanda Hellem",
+          "rating": 5,
+          "text": "By far the BEST experience. Kylie answered all my questions and was a great help!",
+          "date": "2025-11-25",
+          "dateText": "November 25, 2025",
+          "response": "Amanda, thank you for the five-star review! We love hearing that Kylie took great care of you and made everything easy. She’s awesome, and we’re glad you had such a smooth experience on both your auto and mortgage insurance.\n\nWe appreciate you choosing Ballentine Insurance Group and we’re always here if you need anything else!\n\n Bret Ballentine & the BIG Team"
+        },
+        {
+          "id": "AbFvOqmBbPXPQwIUEtMrwkEks_LDrHQcDM8NXxoVbkSAFaYIeCz82gqMm_qc7jFH8J3GIzVjKcyIdA",
+          "author": "Nicholas Lee",
+          "rating": 5,
+          "text": "Ashley was incredibly helpful and knowledgeable. She listened to all of my concerns to find me options that best suit my needs. She did all of the work for me and got the information to me promptly.  I highly recommend Bret Ballentine’s team for all your insurance needs.",
+          "date": "2025-11-21",
+          "dateText": "November 21, 2025",
+          "staffMentioned": [
+            "Ashley Neugebauer",
+            "Bret Ballentine"
+          ]
+        },
+        {
+          "id": "AbFvOqmRasIBdPIRvc-ICQFPYmo4ERTytL4r39IMkyQ616ovq5qpMQEyq9E9BtToCK9cuWQIN5wA",
+          "author": "Kortnee",
+          "rating": 5,
+          "text": "Kylie was so professional, super helpful and quick to respond. Made the whole process easy and stress free!",
+          "date": "2025-11-21",
+          "dateText": "November 21, 2025"
+        },
+        {
+          "id": "AbFvOqmRvXDoLjPJGMcbXDf3J4ibmnb69UU1kIEiV8QPCdL6EJJ38M-THle1bXq0WZ3M0Pkfh2242g",
+          "author": "Tiffany Kimball",
+          "rating": 5,
+          "text": "Can’t say enough about our insurance agents. We’ve been with them for years. Very reasonable on insurance rates and excellent customer service. It’s wonderful when you have prompt service and you’re not just a number. Would highly recommend reaching out to them for any of your insurance needs!",
+          "date": "2025-11-18",
+          "dateText": "November 18, 2025",
+          "response": "Tiffany, thank you for the incredible review!\nWe truly appreciate your loyalty over the years. Providing fair rates, quick service, and real relationships is exactly what we aim for. Thanks for trusting us with your coverage and for recommending us!\n\n— Bret Ballentine & the BIG Team\nBallentine Insurance Group"
+        },
+        {
+          "id": "AbFvOqnvJ1On9DAx8Mb8BVfaxyRqFutyh0eHzb3Yk8C9cydA6htk6FkvVE_hqaoX-fCP9P9ug26noQ",
+          "author": "Nita Pridgen",
+          "rating": 5,
+          "text": "Pete was the best.  Thorough and explained everything",
+          "date": "2025-11-17",
+          "dateText": "November 17, 2025",
+          "response": "Thank you so much, Nita!\nI’m glad we could help you save money and get the coverage you needed. We appreciate you choosing us and taking the time to share your experience!\n\n— Bret Ballentine & the BIG Team\nBallentine Insurance Group"
+        },
+        {
+          "id": "AbFvOqngMJnbZl4UbWv2JvQOTW4X0urG2-fDgEq_b7h2Wo4RNHY53AlULGP7JFT8gm1eK0YF28RtWw",
+          "author": "Chris Kimball",
+          "rating": 5,
+          "text": "Always goes above expectations, any questions i have gets back to me real quick,  stands beside me when i have issues with adjustes",
+          "date": "2025-11-17",
+          "dateText": "November 17, 2025",
+          "response": "Chris, thank you for the awesome review!\nWe work hard to be responsive, advocate for our clients, and make insurance feel easy — so it means a lot to hear that. We appreciate you trusting us with your personal and business coverage.\n\n— Bret Ballentine & the BIG Team\nBallentine Insurance Group"
+        },
+        {
+          "id": "AbFvOqmrJ9ygVT6CemKdV8J-kIRc540ncW8YDZs-bHHkWdsZs2fPLaZjPNQOOuxj5x1oY0Pq1D6W",
+          "author": "Sarah Heinrich",
+          "rating": 5,
+          "text": "Detailed and available",
+          "date": "2025-11-11",
+          "dateText": "November 11, 2025",
+          "response": "Thank you, Sarah! We really appreciate that. Being detailed and available for our clients is what we strive for every day — glad to know it’s noticed!\n\n— Bret Ballentine & The BIG Team"
+        },
+        {
+          "id": "AbFvOql1cJnHeT_35ek9UhNKYX7HumgaNSeBOthpnqce1vpSNyOc5AJG0aSlOvu_O4_mdhP6fYa7QQ",
+          "author": "Ryan Gibson",
+          "rating": 5,
+          "text": "Pete is great to work with and incredibly helpful and timely in his work! Makes it easy.",
+          "date": "2025-11-05",
+          "dateText": "November 5, 2025",
+          "response": "Thank you, Ryan! We’re glad to hear Pete’s taking great care of you — he really goes above and beyond to make things easy for our clients. We appreciate your trust and kind words!\n\n— Bret Ballentine & The BIG Team"
+        },
+        {
+          "id": "AbFvOqkbp9bbkOpmXdxB3l2VQjxOjrbCFV7Db9gYl0vzqn-ikvAEW9GvSFIxT4fwB9FSBi8tca87Eg",
+          "author": "Michelle Nicholson",
+          "rating": 5,
+          "text": "Brett is the easiest adjuster to work with. Their customer service is beyond excellent! All employees have treated me with the upmost respect",
+          "date": "2025-11-03",
+          "dateText": "November 3, 2025",
+          "response": "Thank you so much, Michelle! We truly appreciate your kind words and are thrilled to hear you’ve had such positive experiences with our team. Providing respectful, top-notch service is always our goal — glad to know it shows!\n\n— Bret Ballentine & The BIG Team"
+        },
+        {
+          "id": "AbFvOqkg2CsGBq4Z3pzMdJhCww0LFtZtH3u4Jx9RVgbdecA9LVXljNSPZobvoUW8xjVYr7CMgAQX_g",
+          "author": "Jane Sommers",
+          "rating": 5,
+          "text": "Pete Carroll has always taken great care of our families auto/home insurance needs. He has always gone above and beyond to get us the best rates possible. He’s honest, knowledgeable and always such a pleasure to deal with.",
+          "date": "2025-10-30",
+          "dateText": "October 30, 2025",
+          "response": "Thank you, Jane! We really appreciate your loyalty and kind words. Pete truly cares about his customers and takes pride in finding the best coverage and value possible. We’re grateful to have him on our team — and to have your family with us!\n\n— Bret Ballentine & The BIG Team",
+          "featured": true,
+          "serviceContext": "personal-insurance",
+          "staffMentioned": [
+            "Pete Carroll"
+          ]
+        },
+        {
+          "id": "AbFvOql1bnOEqb49yuK8-5UxhpHY_K7gbZgPDEAKOZXZ_40orxtP8vwfUd_dOFNQ_y6Nlpn2NufZAA",
+          "author": "Blue Pot Catering",
+          "rating": 5,
+          "text": "Pete always takes great care of us! Great Insurance agency, highly recommend!",
+          "date": "2025-10-22",
+          "dateText": "October 22, 2025",
+          "response": "Thank you so much for the great review! We really appreciate your trust and partnership, and I’ll be sure to pass your kind words along to Pete. It’s always a pleasure working with the Blue Pot Catering team — we’re grateful to help keep your business protected and thriving!\n\n— Bret Ballentine & the BIG Team\nBallentine Insurance Group"
+        },
+        {
+          "id": "AbFvOqmS_KieJ3u3zFEY3XcMZWdRwLssVwSPdjPYUzyI9VYFn_WmHIES91o0g_56OUJwT40zRkjTuA",
+          "author": "Andrew",
+          "rating": 5,
+          "text": "We’ve been with this agency for many years. Their responsiveness, knowledge, value, and ability to truly help have been anchors to keep us as customers.",
+          "date": "2025-10-22",
+          "dateText": "October 22, 2025",
+          "response": "Thank you, Andrew — we really appreciate the kind words and the time you took to share your experience. It means a lot to hear that our team’s responsiveness and knowledge made a positive impression. We wish you all the best and are always here if you ever need anything!\n\n— Bret Ballentine & the BIG Team\nBallentine Insurance Group"
+        },
+        {
+          "id": "AbFvOqlaJ-tA0fRsYGxB4rIGPTvgIbEnJSO5IsZcS9CV1Fx398bSrTWM5F643q6FzcgJ3Jm6fFspWw",
+          "author": "Dr. Sam Chuba",
+          "rating": 5,
+          "text": "I've been with this insurance company for a while now, and I can confidently say they are head and shoulders above the rest! They've got me covered with all 4 of my vehicles, and their customer service is simply top-notch. Pete and Dillon are my heroes - they go above and beyond to make sure I'm taken care of, and they always make me feel like I'm their only customer. That's the kind of service I crave from an insurance agent! If you're looking for a company that truly cares about its customers, look no further. I'm a happy camper!",
+          "date": "2025-10-15",
+          "dateText": "October 15, 2025",
+          "response": "Thank you so much, Sammy! We truly appreciate your kind words and the trust you place in our team. Pete and Dillon will be thrilled to hear your feedback — they take a lot of pride in providing the level of service you described. We’re grateful to have you with us and happy to keep all four of your vehicles protected!\n\n— Bret Ballentine & the BIG Team\nBallentine Insurance Group"
+        },
+        {
+          "id": "AbFvOqkwwZ2NL8RAU3UnKHBvheh8-KoPnsHMhBHO0UCH4lXBHZpcpnYhXjIxKSWePN2qhw6OiXIZTQ",
+          "author": "Marsha Ross",
+          "rating": 5,
+          "text": "Brett is AMAZING! He took an incredible amount of time, listening, and evaluating my business, and the issues I was having with my current Ins provider.  I look forward to many years\nof doing great business together. So very pleased to have him as part of MY BUSINESS TEAM!  *MGRoss - Window Treatments and More, Inc.",
+          "date": "2025-10-02",
+          "dateText": "October 2, 2025",
+          "response": "Thank you so much for the kind words, Marsha! We’re thrilled to be part of your business team and to help protect the company you’ve worked so hard to build. At BIG, we take pride in listening first and tailoring coverage to fit each client’s unique needs. We look forward to many successful years of partnership with Window Treatments and More!",
+          "featured": true,
+          "serviceContext": "workers-compensation",
+          "staffMentioned": [
+            "Bret Ballentine"
+          ]
+        },
+        {
+          "id": "AbFvOqnV2oPNmUI16XwRa44vxDZ0NUzdpjvyEi_4Ok6e2Lny2pCAlU-d_5r_dYwG9DM4Z0aMxtVz",
+          "author": "Geoffrey Woodhead",
+          "rating": 5,
+          "text": "Great customer service.",
+          "date": "2025-10-02",
+          "dateText": "October 2, 2025",
+          "response": "Thank you, Geoffrey! We truly appreciate your kind words—and even more, the loyalty and trust you’ve placed in our team over the years. It’s an honor to serve you!"
+        },
+        {
+          "id": "AbFvOqm3oWT6YiaQjVEnuA3t1mhD9cQoLff-Qm2a8hVWG222rbLYzE3Urd9Ou4TJIvluYR8t41hP",
+          "author": "Trent Austin",
+          "rating": 5,
+          "text": "Absolutely impeccably perfect service! This has been by far the best experience I've ever had with insurance agents. They truly care about you and go the extra mile to make everything right! The absolute best of the best! A++++++++",
+          "date": "2025-10-02",
+          "dateText": "October 2, 2025",
+          "response": "Wow—thank you so much, Trent! We’re thrilled to hear your experience with our team has been such a positive one. Providing caring, attentive service and going the extra mile for our clients is exactly what we strive for every day. We’re grateful for your trust in us for your business and insurance needs!",
+          "featured": true
+        },
+        {
+          "id": "AbFvOqna2GSeqyEfBmwNh6D7rTUnwCN29L0r4VSX4xXIyBi4NpJHY95Kx2eWAIvOa3wCG-shZlg7",
+          "author": "Tom Davis",
+          "rating": 5,
+          "text": "Great customer service experience!! I worked with Pete and he did a fantastic job! I recommend working with this agency!",
+          "date": "2025-08-19",
+          "dateText": "August 19, 2025",
+          "response": "Tom, Thank you for the 5-star review! We’re glad Pete took great care of you, and we appreciate your recommendation. Thanks for trusting Ballentine Insurance Group!"
+        },
+        {
+          "id": "AbFvOqmhc2VJNoRIsG52Fk7peesiflDbnK-QllOgJY3QyPt9yftzWQCDZiWBy1L54CbS0fDZ98DjTw",
+          "author": "Brandon Redwing",
+          "rating": 5,
+          "text": "Bret has been great to help me get a comparison quoted and get signed on with Farmer's.  After review, Farmer's was a no brainer.  I'm saving almost $100k per year with lower deductibles and coverage I didn't have included with my previous provider.  The process as a whole was painless.  I'd been with my previous company for 20+ years and that was the only reason I'd held back from making a change despite my rates increasing on a near monthly basis.  My hat goes off to Bret and to Farmer's for making this such a great experience.",
+          "date": "2025-02-20",
+          "dateText": "February 20, 2025",
+          "response": "Thanks Brandon!"
+        },
+        {
+          "id": "AbFvOqn0k6S6TC--6CtdPflqZYWPdaPmb8ZM33pvA0mckDT62FaQfi3ZFx2RpPrevbB4nSNY3nTjLg",
+          "author": "Julie Gillett",
+          "rating": 5,
+          "text": "Pete Carroll is AMAZING and always goes above and beyond for any and every request we have. I have never had as great customer service from an insurance agent as I have through Pete. 100% satisfied and I highly recommend to anyone in need of a great insurance agent.",
+          "date": "2024-12-23",
+          "dateText": "December 23, 2024"
+        },
+        {
+          "id": "AbFvOqlV6Yqo9mthElMC9FxHcxwXGHhpK8Ou2iuKK5RP_68ysSY9UklMKsSJUF8ZBvDWyA_q03VW",
+          "author": "Angelo Christiano Jr",
+          "rating": 5,
+          "text": "Very satisfied in working with Bret! Great customer service and always available to help!",
+          "date": "2024-12-21",
+          "dateText": "December 21, 2024"
+        },
+        {
+          "id": "AbFvOqmYXbUu2751PRAsxZ1NHbJjY6eQB-WjLKhxzIOkpqCNZ1zxAaggA9-FlPikc7uaRpVbpyZTDw",
+          "author": "Phil Schmeltz",
+          "rating": 5,
+          "text": "Bret and his staff are friendly, knowledgeable and always helpful!",
+          "date": "2024-12-21",
+          "dateText": "December 21, 2024",
+          "response": "Thanks Phil"
+        },
+        {
+          "id": "AbFvOqm-LrA5erP1AueA5CEDjTpRVR2OkRWPmmtK3URx3A0Us2yMn3bbUH2UaSyfbtD_OKbWFXN0NQ",
+          "author": "j m (JTM201)",
+          "rating": 5,
+          "text": "If you’re looking for a new agent, look no further. Bret is always available when I have any questions and works hard to get me the best rates.",
+          "date": "2024-12-20",
+          "dateText": "December 20, 2024",
+          "response": "Thanks Jeff!"
+        },
+        {
+          "id": "AbFvOqk-afL2H7cYwKlWDnp0ZvGeNSUI6jNFt4lXvi2557bYzd3_pw5sgTQTGUV3hJ1yGn6YmeCVQQ",
+          "author": "Phil Mcintyre",
+          "rating": 5,
+          "text": "Talk about BIG insurance energy.  Bret lets his industry knowledge hang while making sure claims go through.  He is consistently looking for the best rates and coverage to meet my needs. 5/5 would.",
+          "date": "2024-12-20",
+          "dateText": "December 20, 2024",
+          "response": "Thanks Phil!"
+        },
+        {
+          "id": "AbFvOqlcNNlvkOT2gLdOuWeE2znh4bgifE2i96m56RvjqZhZRUjrzwqsnsHBAPIN8Zs0PSv2t7fh",
+          "author": "Evan Weishar",
+          "rating": 5,
+          "text": "Bret Ballentine is a great insurance agent. Always answers questions thoroughly and works hard for his customers. Would highly recommend him.",
+          "date": "2024-12-20",
+          "dateText": "December 20, 2024",
+          "response": "Thanks Evan!"
+        },
+        {
+          "id": "AbFvOqnAYjp2Quw_DvQOufrtHMz58vkAyk4AQqcffUtKS0XH-Ct25M3EjlK8tGsL58ezk5V5uzlu",
+          "author": "Adrian Lang",
+          "rating": 5,
+          "text": "Bret is the one of the best in the business, highly recommended him and his awesome team!",
+          "date": "2024-12-20",
+          "dateText": "December 20, 2024",
+          "response": "Thank you Adrian!"
+        },
+        {
+          "id": "AbFvOqmpYz23euimQZ1TdoAOKaoSgeKfDUIi_MSsdo6LjZKo6kPv0hf5msmjeEyOUqVn3D8ZsGEqbQ",
+          "author": "Travis Rude",
+          "rating": 5,
+          "text": "Bret and his team went above and beyond to secure me the best rates with such a highly rated insurer.",
+          "date": "2024-12-20",
+          "dateText": "December 20, 2024",
+          "response": "Thank you Travis"
+        },
+        {
+          "id": "AbFvOqm0jlyc23cB5Ae5bm50naqX0CPi_ZHj76fME4SM0Yz6kLoPEvhAFTT4V6hW2DODDkwQglykuw",
+          "author": "Kyle Sanford",
+          "rating": 5,
+          "text": "Bret is always available to answer questions. He has been a tremendous help navigating first time home ownership for me and my family.",
+          "date": "2024-12-20",
+          "dateText": "December 20, 2024",
+          "response": "Thank you Kyle!"
+        },
+        {
+          "id": "AbFvOqlnWkjy6zsNSanALSZD17XGly2U0kp9OxAamRmEdBDUZGiDE0PBjKH495An2w1snceAAdtX0w",
+          "author": "Hanna Smiroldo",
+          "rating": 5,
+          "text": "Bret is great! Super easy to work with and always responds right away! Helps us with both personal and commercial policies!",
+          "date": "2024-12-18",
+          "dateText": "December 18, 2024",
+          "response": "Thank you Hanna!"
+        },
+        {
+          "id": "AbFvOqnRAb5ZFDi-1j4fenEHlSHJwAJDnNJcLcSWIAXrNF6K21thkVDpTMee8W-FRWa8m6bvbukkRQ",
+          "author": "Gina Gregg",
+          "rating": 5,
+          "text": "No matter the issue Pete is always there to help me out!",
+          "date": "2024-02-01",
+          "dateText": "February 1, 2024",
+          "response": "Thank you Gina!"
+        },
+        {
+          "id": "AbFvOqlVJgitKwzTafqquQBBIKNlCxB0mW4rW3PDrjw7JsQj01zHGv5qfyy3qkpdKQkSH7TqRo3mkw",
+          "author": "Nichole Short",
+          "rating": 5,
+          "text": "I would rate higher if it let me! Devin is a fantastic agent and you can tell she truly cares about each of her clients! The customer service is unparalleled and they go above and beyond to make sure your needs are met!",
+          "date": "2019-12-12",
+          "dateText": "December 12, 2019"
+        },
+        {
+          "id": "AbFvOqnpsebfcVVWPu_KyeL9dLJx_AqquBRdFOzIumYLuSgXCOBf-32ef_jzXn9W_JjqoBYB2OJxRg",
+          "author": "Scott Pearson",
+          "rating": 5,
+          "text": "Devin took excellent care of my daughter and her family when they needed help with their auto insurance. Very caring, compassionate and professional!",
+          "date": "2019-11-01",
+          "dateText": "November 1, 2019"
+        }
+      ]
+    },
+    "lees-summit": {
+      "profileName": "Farmers Insurance - Ballentine Insurance Group",
+      "rating": 5,
+      "count": 86,
+      "observedOn": "2026-12-02",
+      "reviews": [
+        {
+          "id": "AbFvOqmdOHpAaEie_9-7Q8mR3_WiDEbR9vdbZfxjpzwKLLECBo-ePW8qf_PlBP9t3eS88T3Ir4ITfQ",
+          "author": "Charles McIntosh II",
+          "rating": 5,
+          "text": "Agent did excellent job and did exactly as i asked while other  companies wouldn't email me my quote. I didn't even respond to the other companies.",
+          "date": "2026-11-24",
+          "dateText": "November 24, 2026"
+        },
+        {
+          "id": "AbFvOqlMbBzbGElTKRBryYnbcXTEkYvRfaJhgk6JooMiiVkCF54lwVuN7YB2zLaRBmap7I3FmWtpDg",
+          "author": "Steve H.",
+          "rating": 5,
+          "text": "Ashley is by far the BEST Agent that I have ever had in my life so far. She goes ABOVE and BEYOND when it comes to getting you the best rates. She shops/handles every single customer with care and always sees if there is anything that she can do for you after she finds you the best policy. I would one thousand percent recommend her to anyone that needs a good agent. 🙂",
+          "date": "2026-11-16",
+          "dateText": "November 16, 2026"
+        },
+        {
+          "id": "AbFvOqm8APqdKvFJvYf3_qgxt3kl0m3EPDTGipPuHWfZITovfmPbQj7GgZVawaTjMayWq8bwRX4Y9A",
+          "author": "K T Cruise",
+          "rating": 5,
+          "text": "Great Customer Service.  Explained every item on the policies.",
+          "date": "2026-08-06",
+          "dateText": "August 6, 2026"
+        },
+        {
+          "id": "AbFvOqnS89as9w2usUMh6jPiTbSJvCbJzHMNSj0-nWGiznT6f56PqC4FY8Ou45wNLfQg0BZS2nqExg",
+          "author": "Brandon Bridges",
+          "rating": 5,
+          "text": "Ashley has been great! She got me lower rates on home and auto saving hundreds per month. She has been easy to work with and very responsive, answering all my questions along the way. I'll definitely be back in a year or two to review policies with her again and keep the savings rolling.",
+          "date": "2026-07-21",
+          "dateText": "July 21, 2026"
+        },
+        {
+          "id": "AbFvOqmGZ0por38gQglZHyEFX8J-adMlEDl5r9Btf08mLIlokAMG8z8aOlux49i6gTs9LSirvRCRzw",
+          "author": "Michelle Lewis",
+          "rating": 5,
+          "text": "Ashley was very helpful in putting together a quote for us and reviewing it thoroughly. She responded to any questions in a timely manner and was more than willing to help. We ended up switching because Farmers was able to save us some money per year.",
+          "date": "2026-07-20",
+          "dateText": "July 20, 2026"
+        },
+        {
+          "id": "AbFvOqmpEVcB-QWEY59CfHxN_nfizkhz0-gTHsHQM7-id0oTHpKJr8SACEDtiUDbpFHarBrzdH0_",
+          "author": "Max M",
+          "rating": 5,
+          "text": "Pete has helped my family for years and we love him! Second generation with him.",
+          "date": "2026-06-03",
+          "dateText": "June 3, 2026"
+        },
+        {
+          "id": "AbFvOqlarYt50A7t_7wZkceU1eSqdbbGYZRlIRqJ509bqmRa6p1LRhQ9P6ZAWBDVd5ECF8Q04so8OA",
+          "author": "Debbie Bechtel",
+          "rating": 5,
+          "text": "Great service, everyone was so helpful and efficient.",
+          "date": "2026-04-10",
+          "dateText": "April 10, 2026"
+        },
+        {
+          "id": "AbFvOqmkD4Nyp0CM9d6faOyeM_xcvIj08dVlrtvh_wmtJtZY96TPS4iAbup9mj5d3p6n8E2qIcvr",
+          "author": "Stephanie Frey",
+          "rating": 5,
+          "text": "Dillon with Farmers made our switch incredibly seamless from start to finish. His customer service was outstanding—he was responsive, easy to communicate with, and took the time to answer all of our questions thoroughly. The whole process felt simple and stress-free, which we really appreciated. Highly recommend if you’re looking for great service and a smooth experience!",
+          "date": "2026-03-30",
+          "dateText": "March 30, 2026"
+        },
+        {
+          "id": "AbFvOqnAPnKVAy0IvIB-OQmaZ3SXrJCA6kp2_b6LQvmlYpJYLAYFyaBYkcsvB6-MDcwkYaNYjjqCZA",
+          "author": "Chris Kelley",
+          "rating": 5,
+          "text": "Bret and his team are incredible. Excellent resource for all things insurance!!",
+          "date": "2026-02-13",
+          "dateText": "February 13, 2026"
+        },
+        {
+          "id": "AbFvOqkJIyHEZIKtX7GyoiVHe3nyAr6NQ3MQflrPHk2JDHYet_0qk3v2Qzk0Ht8TMDlMj_wbk2z7pQ",
+          "author": "Jim Scott",
+          "rating": 5,
+          "text": "Pete is always the most helpful.  He is always quick to return your call and handle the  questions asked of him.",
+          "date": "2026-02-03",
+          "dateText": "February 3, 2026"
+        },
+        {
+          "id": "AbFvOqk8m0o2jf66PQsn2hvTWQd3LgCnq5uUEyykejCnU4aqMeimzTHoiz2WZ6dzaP38BL4K7KidJw",
+          "author": "Crystal Farley",
+          "rating": 5,
+          "text": "I can't say enough good things about Bret, Pete and the entire office staff at Ballentine Insurance.  We have been long time customers for both our personal and commercial needs. They are always ready and willing to answer questions and VERY prompt with responses and requests. If you are looking for a great, reputable insurance company I highly recommend you give Ballentine Insurance the opportunity!",
+          "date": "2026-01-30",
+          "dateText": "January 30, 2026"
+        },
+        {
+          "id": "AbFvOqn-TQZo9HorC4ZBdY6-YqV2Td4dqhh6UhSQm93mqACi1a8Bjnqa8Rle05tNze2Q2YWOMe7wCg",
+          "author": "Krista Hurd",
+          "rating": 5,
+          "text": "One of our vehicles was recently totaled, and during the initial stages of working with the insurance company, we encountered several challenges related to communication and delays. At that point, we brought Bret in to assist with the process, and the difference was immediate. Bret quickly stepped in, assessed the situation, and got the ball rolling without hesitation.\n\nHis professionalism, combined with a clear and direct communication style, helped cut through the roadblocks and reach the appropriate parties needed to move the process forward. Bret was proactive, persistent, and incredibly thorough, staying on top of every detail until the matter was fully resolved. Throughout the entire process, he kept us informed, was highly responsive to questions, and made what could have been a stressful situation feel manageable and well-handled.\n\nBret was truly a pleasure to work with, and his dedication and follow-through gave us great confidence during a challenging time. We will absolutely continue working with Bret moving forward and would highly recommend him to anyone in need of knowledgeable, reliable, and effective support.",
+          "date": "2026-01-26",
+          "dateText": "January 26, 2026"
+        },
+        {
+          "id": "AbFvOqlyPTpyANkg-B2qRoNllb_VhKrRA7nYw5LGUC4KELfVruMVwPln2jYpKfXr7LTlX1dcV7WfRg",
+          "author": "Sean Gillispie",
+          "rating": 5,
+          "text": "These folks are the best in their business. No reason to look elsewhere!",
+          "date": "2026-01-14",
+          "dateText": "January 14, 2026"
+        },
+        {
+          "id": "AbFvOqmyPzKcQeLc0FlzNG7UOMN8a8JvzSuFzB6UBzjvYLY-zjwaF8DcL_j8IlucVm8vbRgxKX0u",
+          "author": "Robert Williams",
+          "rating": 5,
+          "text": "Pete is great!!",
+          "date": "2025-12-04",
+          "dateText": "December 4, 2025"
+        },
+        {
+          "id": "AbFvOqlmN_paDSKHpDdpqXGaQ2IBv373B_snL0QrT725gwsuFhOl9w141I1KkXmNq2BrRNiipu27RA",
+          "author": "Nita Pridgen",
+          "rating": 5,
+          "text": "Saved us a bunch of money with his expertise",
+          "date": "2025-11-17",
+          "dateText": "November 17, 2025",
+          "response": "Thank you so much, Nita!\nI’m glad we could help you save money and get the coverage you needed. We appreciate you choosing us and taking the time to share your experience!\n\n— Bret Ballentine & the BIG Team\nBallentine Insurance Group"
+        },
+        {
+          "id": "AbFvOqmhtGdGrVxyW2khWxDRD0YAF4WS22ji7hkDlFMM4xlJjKUzr3E7nuQ3-D95b9x_maagzrwkLg",
+          "author": "Sarah Heinrich",
+          "rating": 5,
+          "text": "Detailed and reliable",
+          "date": "2025-11-11",
+          "dateText": "November 11, 2025",
+          "response": "Thank you, Sarah! We really appreciate the kind words. Our team takes pride in being both detailed and dependable — glad to know it shows!\n\n— Bret Ballentine & The BIG Team"
+        },
+        {
+          "id": "AbFvOqm5yfZgY749tk_YCXLA7mqfMnz5dL1gUFgMFtZPF9LNJXPFet8gRXBxr86yhasDFNov5uSS2Q",
+          "author": "Helene",
+          "rating": 5,
+          "text": "Balentine's office of Farmers insurance has employees who take care of you like they're your neighbor - if you're lucky enough to live in a neighborhood where your neighbors still want to get to know each other.  😉 They return your phone call and ask how they can help, listen and then take action. I'd like to specifically point out, Pete, who goes out of his way to follow through with whatever help you may need, as I did today. I was a customer at this specific office for years before I moved away to Texas. But I still have a policy with them. And even though I'm not local, when I call, they're quick to answer the phone, listen and assist. I highly recommend them.",
+          "date": "2025-11-11",
+          "dateText": "November 11, 2025",
+          "response": "Thank you so much, Helene! We really appreciate your thoughtful words and continued loyalty — even from Texas! It means a lot that you still trust our office after all these years. Pete and the team take pride in treating every customer like a true neighbor, whether you’re right here in Kansas City or miles away. We’re grateful for your recommendation and for being part of the BIG family!"
+        },
+        {
+          "id": "AbFvOqnuo3ry5pKxDK4RRhri5PqfcQVX-ARjFQD7ymTRfCT6GXLB0MUE9fBSgbnXfdF_VhBexj4A",
+          "author": "Ryan Gibson",
+          "rating": 5,
+          "text": "Easy to work with, good communication and overall great experiences!",
+          "date": "2025-11-05",
+          "dateText": "November 5, 2025",
+          "response": "Thanks, Ryan! We really appreciate that. Our goal is to make insurance easy and communication clear — glad to hear you’ve had great experiences with our team!\n\n— Bret Ballentine & The BIG Team"
+        },
+        {
+          "id": "AbFvOqlDPdff0v0rrAdBB6-gOaydQXkAidKOfn2HUbtohF4jLaCXkUzUZjwshgeAWxrXAPggHpf3rw",
+          "author": "Jane Sommers",
+          "rating": 5,
+          "text": "Pete Carrol is by far the best agent we have ever used. He’s been taking care of our family’s auto/home insurance needs for as long as he’s been with Farmer’s. He responds immediately to every email, and voice mail. He always has an answer to all our questions and if he doesn’t, he’s honest and says he’ll get us an answer, and ALWAYS keeps us updated in the process.  And on top of that always friendly and willing to go the extra mile for us. We appreciate Pete!",
+          "date": "2025-10-30",
+          "dateText": "October 30, 2025",
+          "response": "Thank you so much, Jane! We couldn’t agree more — Pete truly goes above and beyond for our customers, and we’re lucky to have him on the BIG Team. We appreciate your family’s loyalty and the trust you’ve placed in us over the years. Thanks for sharing your experience!\n\n— Bret Ballentine & The BIG Team"
+        },
+        {
+          "id": "AbFvOqkjbito0bib-vFhNGb6w_E41CEQcr7fWg3wngwT6bCCkSKrD1TZ6JJfgLgLubFo4jaChoKjAQ",
+          "author": "Trudie boss",
+          "rating": 5,
+          "text": "Bret took care of my home owners insurance so fast and gave me the best rate. I highly recommend him for any insurance needs.",
+          "date": "2025-10-28",
+          "dateText": "October 28, 2025",
+          "response": "Thank you, Trudie! I really appreciate the kind words and your trust in letting us help with your homeowners coverage. We’re always glad to find the best rate and make the process quick and easy!\n\n— Bret Ballentine & The BIG Team"
+        },
+        {
+          "id": "AbFvOql00F7e5jzTfqIZnNJ_utJtlv0i1Tzq16u2rMSrCq3cFza_UVWYk_CpJBp18xoTlZlPQYds",
+          "author": "Blue Pot Catering",
+          "rating": 5,
+          "text": "Pete always takes great care of us. Very speedy & thorough. Highly recommend!",
+          "date": "2025-10-22",
+          "dateText": "October 22, 2025",
+          "response": "Thank you so much! Pete takes pride in providing quick, thorough service, and it means a lot to see that recognized. We truly appreciate your business and recommendation!\n\n— Bret Ballentine & The BIG Team"
+        },
+        {
+          "id": "AbFvOqlGzJurec20mR7HyhDWO6GrNnPKp3uFwqoxH7CqFMajHcgMn-0ULpTDduzYiKiPKi8Rx88_VA",
+          "author": "Dennis Burdick",
+          "rating": 5,
+          "text": "Great service, great price!",
+          "date": "2025-10-01",
+          "dateText": "October 1, 2025",
+          "response": "Thank You Dennis!"
+        },
+        {
+          "id": "AbFvOqlTKjbt0CI7YsteQMHgeRFBqR1-Dwg8WBIxFvc0f6r6PnjLE5Z9li-blwu1ya6y_vwJjORlhQ",
+          "author": "Peggy Miller",
+          "rating": 5,
+          "text": "informative helpful smooth process",
+          "date": "2025-08-02",
+          "dateText": "August 2, 2025",
+          "response": "Thank you, Peggy! We’re so glad you found the process smooth and helpful. We appreciate your 5-star review and the opportunity to serve you!"
+        },
+        {
+          "id": "AbFvOqkkJfq4BQkskwqNnr_xWTtebYfzHNFzw0he4LkJQ-BUpdD_XU3ma3uZxxnOQp7UvJ-5y3jJEw",
+          "author": "Randy White",
+          "rating": 5,
+          "text": "I switched my business to Bret after my former agent retired and Farmers moved me to an agent in Lenexa. That agent was terrible. In a year with him, he never returned a call, and his office made 2 critical mistakes in processing my account.\n\nBret, on the other hand, is great! I've been with him for 6-8 months, met twice face to face and talked on the phone several times. He is servicing my accounts with the same attention that my former agent of 25 years was.\n\nMake the move! You absolutely won't regret it!!",
+          "date": "2025-06-20",
+          "dateText": "June 20, 2025",
+          "response": "Thank you for the great review! Glad to hear you're happy with my service after your previous experience. I’m committed to providing the same attentive care moving forward and hopefully for the next 25+ years.  I truly appreciate your trust!"
+        },
+        {
+          "id": "AbFvOqkmC6M0bcAb4BueQixhaBJ15TWcGgf__j_W-epCE9NkxNQpdji71ipJF1JkiyLfpu19Sg7FXA",
+          "author": "Duncan Hill",
+          "rating": 5,
+          "text": "Spectacular service! Went above and beyond to ensure I had the best rate. Rates were cheaper for the first week with one insurer, but cheaper in perpetuity after the first week with Farmers. They took care of it all for me, I didn’t have to worry about a thing.\n\n10/10 would recommend!",
+          "date": "2025-04-10",
+          "dateText": "April 10, 2025",
+          "response": "Thanks Duncan!  We like to think outside the box here and appreciate customers like you willing to go there with us."
+        },
+        {
+          "id": "AbFvOqnkdal8gB_Os1YiI5MfbhyHOPd04RrYAMxBynZ3ZMOKrkQeL9FZ6mNhq5z9CBHJ2BARyWK2ZA",
+          "author": "Cynthia Jackman",
+          "rating": 5,
+          "text": "The first time contacting this agency I just basically had questions and an interest in making him my agent. Bret and Pete both went above and beyond for me and they genuinely were concerned about finding me exactly what I needed. Adding the policy was a smooth and easy transition I highly recommend them for your auto insurance!",
+          "date": "2025-03-18",
+          "dateText": "March 18, 2025",
+          "response": "Thank you for sharing your experience with our agency Cynthia!  We're thrilled to hear that Pete and I were able to assist you and make the process smooth & easy.  Our goal is always to provide the best service and find the right coverage for our clients. If you ever need anything in the future, don’t hesitate to reach out. We truly appreciate your trust in us!"
+        },
+        {
+          "id": "AbFvOqlRmk_SPTUnx1fGcXqCZhMVDx5OSQmL4mZ6_0cEjNG0WTNsa4B6YUiEP8equLWIwi_Xk2HMwQ",
+          "author": "Lindy Hawkins",
+          "rating": 5,
+          "text": "Lowest price and great personality. I highly recommend to anyone needing insurance!",
+          "date": "2025-03-17",
+          "dateText": "March 17, 2025",
+          "response": "Thank you for your kind words and recommendation! We're so glad we could provide you with great coverage at the best price. If you ever need anything, we're always here to help!"
+        },
+        {
+          "id": "AbFvOqn9tOHFfyzrqiSIv7W-ySwbD_w9wy8K_yE6e_IQgsh3ZgzOXM4Qw8Jmqs26fbhGz9jNxoyH2Q",
+          "author": "Kim F",
+          "rating": 5,
+          "text": "Bret and his staff have provided us with excellent services. They are very knowledgeable and helpful with all of our insurance needs. His customers are the main priority and they are very easy to get ahold of.  I wouldn't go to any other agency.",
+          "date": "2024-12-16",
+          "dateText": "December 16, 2024",
+          "response": "Thank you so much for your thoughtful review! We're thrilled to hear that you've had a great experience with our team. Providing excellent service and making sure our customers are our top priority is what we strive for every day. We truly appreciate your trust in us and look forward to continuing to serve your insurance needs!"
+        },
+        {
+          "id": "AbFvOqlaf5s4kWM_q8zc_IN2-VIFEtbKBqFiiTf0VHr_gQ2kkMzJvh1snyyPDPZ3rOg_KZEswtrP4A",
+          "author": "Jason Atkinson",
+          "rating": 5,
+          "text": "Being in the P&C insurance world myself for years, I know very well what it takes to be a good insurance agent and the many challenges that come with it. Brett and Pete are UNMATCHED in the quality of service and level of care they provide to their clients. They truly care about the work they do and about each and every one of their clients. I know a lot of insurance agents and I can say these guys are undoubtedly the best and you will not find a better insurance agent out there. All you have to do is give them a shot and you will find this out for yourself very quickly!",
+          "date": "2024-04-03",
+          "dateText": "April 3, 2024",
+          "response": "Thank You Jason!  Very much appreciate the high praise~\n\nQuestion for a Storm Chaser:\nWhat's easier to find- \nA Tornado \nor \nA good insurance agent?  \n:)"
+        },
+        {
+          "id": "AbFvOqkP-VQK4B0SK0_TZ2wazDOYHRAJ510CZszTqA5uUlbT3HM1_pTkKj7btV_sOUURErLmhUva",
+          "author": "Michelle Huie",
+          "rating": 5,
+          "text": "Pete Carroll is the best agent!  He constantly is looking for better rates for all my policies.  I can count on him to respond to whatever questions I have.  Highly recommend this agency.",
+          "date": "2024-02-02",
+          "dateText": "February 2, 2024",
+          "response": "Thank you for your kind words and recommendation! We're so glad to hear that Pete has provided you with excellent service and is always looking out for the best rates for you. Our team is always here to help with any questions you may have. We truly appreciate your trust in us!"
+        },
+        {
+          "id": "AbFvOqlw02aLMirajyTlTtRSzywJMIo1fB1dz0iUECSqIFuGnbeMy8gWZ4ixksCrFgaH9i0GCRSK",
+          "author": "Justin Williams",
+          "rating": 5,
+          "text": "Pete Carroll at the Ballentine agency has taken tremendous care of us for years, both individually and for our business.  His general disposition has always been one of finding a way to be of service with an attitude of knowing there's a solution that will work for us.  Further, it is clear that his integrity is good.  In an industry where this isn't always the case, it's even more appreciated.  I can't recommend Pete or the Ballentine agency enough.",
+          "date": "2024-02-02",
+          "dateText": "February 2, 2024",
+          "response": "Thank you for your thoughtful and kind review! We’re so grateful for your trust in Pete and the Ballentine Agency over the years. It means a lot to hear that his dedication, integrity, and commitment to finding the best solutions have made a difference for both your personal and business needs. We truly appreciate your recommendation and look forward to continuing to serve you!"
+        },
+        {
+          "id": "AbFvOqkX4ADsNEEytkmXhvQJGSHHx10QP31EV0KuVJhhhvhtj40VnfrIPkKzyjxVhSheshGOrUkepQ",
+          "author": "Jennifer Thomas",
+          "rating": 5,
+          "text": "Pete has been amazing; he helped us save money while increasing our coverage in this incredibly difficult financial year!  Kudos to you",
+          "date": "2024-01-07",
+          "dateText": "January 7, 2024",
+          "response": "Thank you for your kind words! We're so glad Pete was able to help you save money while improving your coverage—especially during such a challenging time. We truly appreciate your trust in us and are always here to help. Kudos to you as well!"
+        },
+        {
+          "id": "AbFvOqlH-kyuHRPkpZkDL6cr6uFWjrVeS8HRUuCB2wT3wpSK_wbt4-IIqJ-ZbUdr4_YpPQX2FoMzsg",
+          "author": "Jacob Allen",
+          "rating": 5,
+          "text": "I’ve been using Ballentine Farmers for several years now. Brett and Pete have always been very responsive and do everything they can to make sure I have the coverage I need at the best possible price. It’s reassuring having them in my corner. You can deal with these guys in full confidence.",
+          "date": "2024-01-03",
+          "dateText": "January 3, 2024",
+          "response": "Thank you for your loyalty and for sharing your experience! We're so glad to hear that Pete and I have been able to provide you with responsive service and the best coverage at the best price. Knowing you feel confident with us in your corner means the world. We truly appreciate your trust and look forward to continuing to serve you!"
+        },
+        {
+          "id": "AbFvOqnFXqO77wKUNv-ro9EkWLYRjmJh3NypF4fntEX3SNnmzxjA-Q72Ub9PC7q_IP8r1Znx3SLeQA",
+          "author": "Marissa Young",
+          "rating": 5,
+          "text": "We can’t say enough good things about Bret and Pete! They have the lowest rates, are quick to respond to emails, and are very very helpful with moving houses, selling cars, and adding cars. They really make everything seamless with minimal effort on our part! We love working with them and wouldn’t look for insurance anywhere else.",
+          "date": "2024-01-03",
+          "dateText": "January 3, 2024",
+          "response": "Thank you so much, Marissa! We’re so glad to hear that. It’s always a pleasure working with you and helping make those transitions—homes, cars, and all—go as smoothly as possible. We truly appreciate your trust and loyalty!\n\n— Bret & Pete\nBallentine Insurance Group"
+        },
+        {
+          "id": "AbFvOqnBKEcyCzLhuvYzwsdYAI8-iEfy5i0DC74qpZLazTk9rTdpan_FIQ57pa75t3f-Ho45EExyDA",
+          "author": "Austin Ballentine",
+          "rating": 3,
+          "text": "Very poor customer service",
+          "date": "2023-03-16",
+          "dateText": "March 16, 2023"
+        },
+        {
+          "id": "AbFvOqm0BuFec9n3k5QlSxxnP19RatP8-wNI9gq8c_1cmVy7AjB_8AJLy4CRAoKN6BjeTkuMmq47lw",
+          "author": "Hannah Burch",
+          "rating": 5,
+          "text": "Bret and Pete take very good care of me!",
+          "date": "2022-08-07",
+          "dateText": "August 7, 2022",
+          "response": "Thank you Hannah!"
+        },
+        {
+          "id": "AbFvOqm72h_m2BMMlUzNTi3Zd1pqlc-EBgxK9zIet6necbmA5s96g9H0XMt_AhoHqDEgBPyBwy5xNQ",
+          "author": "cooperthehawk",
+          "rating": 4,
+          "text": "Spoke when I was apartment hunting but cost for insurance was higher than I could get elsewhere.",
+          "date": "2021-11-22",
+          "dateText": "November 22, 2021"
+        },
+        {
+          "id": "AbFvOqkVAOoNySxUQMyUmohS_OxksIltF2UsnCm6ejyxN7b6WOVTuwer810_3UoFBilvJuW094lzVg",
+          "author": "Kelly Buettner",
+          "rating": 5,
+          "text": "Would definitely recommend to anyone looking to change companies. The transition was nice and easy and saved me $360.00 bucks a year.",
+          "date": "2021-05-18",
+          "dateText": "May 18, 2021"
+        },
+        {
+          "id": "AbFvOqkhF-MCrGsdBTzb9qpf6aQ6J2JPkloksrUVlB1PoZyCVvS-GAUghH7cbZtPGXL9safBxt_sRw",
+          "author": "Miles Brown",
+          "rating": 5,
+          "text": "I've really enjoyed my time with the Ballentine group - which is crazy to say about insurance right? My agent, Pete Carol, is amazing and takes wonderful care of my family and I. He's helped us bundle things together to get not only the best coverage, but the best prices too. This is the way insurance should be! I'd give 6 stars if I could because Pete is that good!",
+          "date": "2020-06-09",
+          "dateText": "June 9, 2020",
+          "response": "Thank you Miles!"
+        },
+        {
+          "id": "AbFvOqm2pOfIo94mewSijYlR6Pqu-2vzJuIC0tgghzLOUQKJMnu132esCCoviw80fFW-gual_dPhrA",
+          "author": "Jay Ruehter",
+          "rating": 5,
+          "text": "Excellent in dealing with our home & auto needs.  Exceptional customer service and always ready and willing to help and answer any questions we have!!!",
+          "date": "2020-05-13",
+          "dateText": "May 13, 2020"
+        },
+        {
+          "id": "AbFvOqnZtWINMriiJlCNfAbuPAZhrZjeT-O5SJNtA_BqWy1qt6W8_tSt1PiAg6bkLe34-Kfmrpelaw",
+          "author": "Courtney Stoddard",
+          "rating": 5,
+          "text": "Amazing insurance person! I'm saving money from switching from progressive and I have an in person representative who is easy to reach and quick to respond on everything! I highly recommend Bret for both personal and business insurance!",
+          "date": "2020-04-29",
+          "dateText": "April 29, 2020"
+        },
+        {
+          "id": "AbFvOqnFFHoyD9w9dhcBJKNBJM3lYSM3ibcusMIAH13JnQeQTIThgTkNh6LcShhMrGdzbxhVhrgMhA",
+          "author": "Stephanie Durden Edwards",
+          "rating": 5,
+          "text": "I spoke with Kaelani on the phone. She is fantastic! I appreciate so much her warmth and professionalism.",
+          "date": "2020-03-25",
+          "dateText": "March 25, 2020"
+        },
+        {
+          "id": "AbFvOqlZCMh6rLb1F7Bb9e-Zov64BbnafhawpF5P5Fgqm1zyE0i57NJ2dhGu3WkG7cBmw1oA1e92OQ",
+          "author": "Charlie Chivington",
+          "rating": 5,
+          "text": "Always great customer service and very friendly and helpful.",
+          "date": "2020-02-12",
+          "dateText": "February 12, 2020",
+          "response": "Thank you Charlie!"
+        },
+        {
+          "id": "AbFvOqmJ2LqGl3RQpofxxCUaH-rufNNqZMYhStY6tx-1p5ky_zVYmgxxVE87ECzeRtblvoQRvxqBGA",
+          "author": "Barbara Keller",
+          "rating": 5,
+          "text": "Everyone at the Ballantine agency does a great job. Fantastic customer service and very professional!",
+          "date": "2019-10-25",
+          "dateText": "October 25, 2019",
+          "response": "Thank you Barb!"
+        },
+        {
+          "id": "AbFvOql-NKBw5MGjk8hEg1_brveC2AwVXd_wurau5s63jJzpHX2fiG1rir2-C4RobPiPBwqiD9cGYA",
+          "author": "Beardedwonderpainting LLC",
+          "rating": 5,
+          "text": "Brett and Pete go above and beyond with awesome customer service. We have our home, auto, RV, and business insurance all under the same roof. They give us great peace of mind.",
+          "date": "2019-10-14",
+          "dateText": "October 14, 2019",
+          "response": "Thank you Sean! We take pride in giving our customers peace of mind and appreciate the great review!"
+        },
+        {
+          "id": "AbFvOql-yu88Z0DwGjH3vs8fIW82FvjcfIwVyXE7WbnRj6h6gf9A3G3QTG5c9OWymhhGasObJW-H",
+          "author": "elizabeth holland",
+          "rating": 4,
+          "text": "they are so helpful and friendly,",
+          "date": "2019-08-15",
+          "dateText": "August 15, 2019",
+          "response": "Thank you Elizabeth!"
+        },
+        {
+          "id": "AbFvOqklk3KuanJcJvDJHjZXQWzsOGyBT6aShr3_WeC-lK_dODjQkMG6Mb0inYTo3qzIhxhnPGzJ",
+          "author": "Caroline Markel",
+          "rating": 5,
+          "text": "I can’t say enough good things about the office, and specifically Pete Carroll. Prompt response- and I mean always within an hour. Intelligent effort- able to communicate what I needed to the appropriate broker and secure a policy quickly and efficiently. Most importantly, they treated me and my work like family.\n\nI am honored to work with them and feel confident in our future efforts. Thank you!",
+          "date": "2019-06-26",
+          "dateText": "June 26, 2019"
+        },
+        {
+          "id": "AbFvOqkotF2ybBTSBktYcVtThKtpiolVJx_zrVHekaki559Q_30g7-u-ju-zOPL5l_4JhYIKP8ngug",
+          "author": "Travis Goben",
+          "rating": 5,
+          "text": "Bret is very dedicated to his clients. He has gone above and beyond to help me get the proper insurance for my company. Making sure everything is right and accounted for. I would highly recommend him as your agent.",
+          "date": "2019-03-14",
+          "dateText": "March 14, 2019"
+        },
+        {
+          "id": "AbFvOql-yEkUT_HPYcQ7nR0q3a-YJ4Yjdf_AkB91yqLDcW1Qc1VFIWG6faLOh67zqYmNhd7VW4wfGA",
+          "author": "Laura Goebel",
+          "rating": 5,
+          "text": "I have been insured by Farmers for many years and will never leave because of the customer service I’ve always received.  Thank you.\n\nOn March 5, 2019, I had a terrible accident.  Since the accident was not my fault, I tried first to contact and give my statement to State Farm since their insured was at fault.  When I called, I was passed around and around and just felt I was lost in the shuffle.  Then I decided to call my insurance, Farmers, to ask for help.  Everyone I had contact with at Farmers went out of their to help and geniuely seem to care.  The adjusters called me immediately and told me they would call me again the next and they all did. My agent called me and I’m just so very grateful to all of the people at Farmers as I don’t know what I would have done without your help.  To this day, State Farm has never returned my calls or done anything and this claim is their responsibility not mine.  Thank you very much Farmers, I am grateful to you all. I could go on an on but there’s not enough space on the page.  Thank you Laura Goebel",
+          "date": "2019-03-13",
+          "dateText": "March 13, 2019"
+        },
+        {
+          "id": "AbFvOqmhJsVA-Ku6_FFHQywG160CaExccWzJKOz7Gx8rP5DivybgAZfPICPhn5Xrg4tsBML2TdjQJw",
+          "author": "Kim Fitch",
+          "rating": 5,
+          "text": "I have a great experience working with the Ballentine Agency. They provide excellent service and they are always willing to go that extra mile!",
+          "date": "2019-01-31",
+          "dateText": "January 31, 2019",
+          "response": "Thank You Kim! We appreciate your business"
+        },
+        {
+          "id": "AbFvOqnL7VZu5dslZS9c-iA1U0ju-cah8aN0KqcEU0119_q_MkKHroivjQG4qqcx6J36M_q4WTHrrw",
+          "author": "Cheyenne Garvert",
+          "rating": 5,
+          "text": "Awesome service great people!",
+          "date": "2019-01-03",
+          "dateText": "January 3, 2019"
+        },
+        {
+          "id": "AbFvOqmaAdEd_y5s7Fsm0oUubuwo3QAC8v0b56sLOOud9LZ5PxBnhefNTiHWexWlHg5wHQyN35jnkQ",
+          "author": "Stephanie Peterson",
+          "rating": 5,
+          "text": "Great group they really know there stuff.",
+          "date": "2018-12-21",
+          "dateText": "December 21, 2018",
+          "response": "Thank You Stephanie!"
+        },
+        {
+          "id": "AbFvOql6MhaGgIa6uIuKsFmY4RT4gkch42BI2ClmNGzxY2pFAE-9Vje92li_s1tqjpbRW9SjOtBc",
+          "author": "Dana Schallenberg",
+          "rating": 5,
+          "text": "I have been greatly impressed and pleased with Bret’s service. He reached out to me when he took over my account from Greg Olinger. I have never had a insurance agent go the extra mile like him. I had asked about my jewelry coverage on our policy and told him we needed to add a piece. I told him that several jewelers charged around $100 and up just to appraise one piece. Bret took the time to find me a reputable  jeweler who would do it for me for free if I told him Bret referred me. No other insurance agent has done this for me. He does care about his clients. Thanks,",
+          "date": "2018-12-19",
+          "dateText": "December 19, 2018",
+          "response": "Thank You Dana.  That means a lot to me/us!"
+        },
+        {
+          "id": "AbFvOqkW_sug0HK2Huzks41ga1DQnNPHX_v7nwRCilpSvGoohLHo-S9lvE10WNBNYitWxCXX6_2YCA",
+          "author": "Brandon Wesley",
+          "rating": 5,
+          "text": "Staff did a good job looking for any discounts I might be eligible for. I was able to get great coverage at a good price.",
+          "date": "2018-12-19",
+          "dateText": "December 19, 2018"
+        },
+        {
+          "id": "AbFvOqm26CFva3ZavoEeFEwGOYmWIJvS6HV3YJlUpNDYJjF7v8SpOPvoNQptugOAOCtvEsHBiYlK",
+          "author": "Cameron Harper",
+          "rating": 5,
+          "text": "fast and reliable got a great rate will be my insurance company forever",
+          "date": "2018-12-19",
+          "dateText": "December 19, 2018",
+          "response": "thank you Cameron"
+        },
+        {
+          "id": "AbFvOqnVO0yKeg-7qeuO4iPPjMQAOP5rGkSwbmvTsrARcLg3oHF0CQp6vuKN2-IRL-ZxY9t2Hlh3Zw",
+          "author": "Travis Feil",
+          "rating": 5,
+          "text": "Pete - my agent - is always so helpful and prompt to respond. In the last few months we’ve “updated our family fleet” of vehicles, and Pete has been incredibly helpful in providing quotes for the cars we’ve considered. When we did pull the trigger and purchase the cars, he’s been SO great in making the insurance transfers EASY and FAST. Pete has also helped me manage my home policy and a policy I carry on an apartment building I own, and in all our dealings, he’s been wonderful. Highly recommend.",
+          "date": "2018-12-01",
+          "dateText": "December 1, 2018",
+          "response": "Travis, your review is greatly appreciated and we take a lot of pride in how we service our clients.  Thank you Sir!"
+        },
+        {
+          "id": "AbFvOqmvMA6BVtD4vml_RpQDdqEJkr9mjDMa_izfyrxRYlqGVkZNwbr8CDv_UdHLulSlxr9CBRpc",
+          "author": "Mose Crockett",
+          "rating": 5,
+          "text": "Great service!",
+          "date": "2018-10-19",
+          "dateText": "October 19, 2018",
+          "response": "Thank you Mose and the Crockett Family!"
+        },
+        {
+          "id": "AbFvOqnEuiDS_JubFVW02Fg-SIRk9CJrM1fiCKeUSVoqYz56YoK194unTTS-bTgXTE_zwz_al7u8",
+          "author": "Josiah Carlson",
+          "rating": 5,
+          "text": "Fantastic! Their team is incredibly responsive, very kind, and Farmer's is a trustworthy and reputable insurance agency.",
+          "date": "2018-08-17",
+          "dateText": "August 17, 2018"
+        },
+        {
+          "id": "AbFvOqkjcr92CgngKwAlpoejvlW_6nP_vvoopLYz0nDDnX6W3KqPgsAcvNaN1BEyARVpwWTyBNQqxg",
+          "author": "Frank Supancic",
+          "rating": 5,
+          "text": "Best agent I have ever dealt with. He really has your best interest in mind when finding what coverage is best for you and he won’t try to sell you coverage that you don’t need! I highly recommend Bret! Plus he knows where all the best racquet ball clubs are in town!",
+          "date": "2018-07-14",
+          "dateText": "July 14, 2018",
+          "response": "Thank You Frank!"
+        },
+        {
+          "id": "AbFvOqli4EKR0JMfT3zh6JuH-dbmVCCN9r8QwnkPDt1x3xzMC4FfRiZL9Tjj-SyZ_VQYHQR-oa4huA",
+          "author": "Greg Olinger",
+          "rating": 5,
+          "text": "Great agent! Reviews my coverage yearly and someone I truly trust covering the assets I have. I would highly recommend this insurance agent.",
+          "date": "2018-07-14",
+          "dateText": "July 14, 2018",
+          "response": "Thank You!"
+        }
+      ]
+    }
+  }
+}
