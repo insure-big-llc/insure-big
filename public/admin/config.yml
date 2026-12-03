@@ -154,10 +154,10 @@ collections:
               - { label: 'Full answer', name: a, widget: text }
 
       - name: reviews-lees-summit
-        label: Reviews, Lee's Summit office
+        label: Reviews, Lee's Summit office (backup only)
         file: src/content/data/reviews-lees-summit.json
         format: json
-        description: 'Copy reviews word for word from the Google profile. Never edit a customer’s words and never invent a review.'
+        description: 'BACKUP ONLY. The website now shows the live Google reviews automatically, so editing this list does not change the site. It is used only if the automatic feed is unavailable. To hide a reviewer, ask the developer to add the name to the staff list.'
         fields:
           - { label: 'Google profile name', name: profileName, widget: string }
           - { label: 'Star rating on Google', name: rating, widget: number, value_type: float, min: 1, max: 5 }
@@ -174,10 +174,10 @@ collections:
               - { label: 'Our reply (optional)', name: response, widget: text, required: false }
 
       - name: reviews-northland
-        label: Reviews, Northland office
+        label: Reviews, Northland office (backup only)
         file: src/content/data/reviews-northland.json
         format: json
-        description: 'Copy reviews word for word from the Google profile. Never edit a customer’s words and never invent a review.'
+        description: 'BACKUP ONLY. The website now shows the live Google reviews automatically, so editing this list does not change the site. It is used only if the automatic feed is unavailable. To hide a reviewer, ask the developer to add the name to the staff list.'
         fields:
           - { label: 'Google profile name', name: profileName, widget: string }
           - { label: 'Star rating on Google', name: rating, widget: number, value_type: float, min: 1, max: 5 }
