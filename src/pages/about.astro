@@ -13,7 +13,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionBand from '../components/SectionBand.astro';
 import FarmersIndependent from '../components/FarmersIndependent.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { SITE, LOCATIONS, CONTACT, PHOTOS, BRET_FACTS } from '../config/site.js';
+import { SITE, LOCATIONS, CONTACT, PHOTOS } from '../config/site.js';
 import { TEAM } from '../config/team.js';
 import { aboutPageSchema, breadcrumbSchema } from '../lib/schema.js';
 
@@ -136,15 +136,6 @@ const schema = [
                 <div class="mt-3 space-y-3 text-sm leading-relaxed text-[var(--color-ink-soft)]">
                   {paragraphs(person.bio).map((p) => <p>{p}</p>)}
                 </div>
-                {/bret/i.test(person.name) && (
-                  <ul class="mt-4 space-y-1.5 border-t border-[var(--color-line,#e6e6e4)] pt-4 text-sm text-[var(--color-ink-soft)]" data-bret-facts>
-                    <li><strong>Licensed in</strong> {BRET_FACTS.licensedText}</li>
-                    <li><strong>Agent license</strong> #{BRET_FACTS.licenseNumber}</li>
-                    <li>{BRET_FACTS.appointed}</li>
-                    <li><strong>Education:</strong> {BRET_FACTS.education}</li>
-                    <li>{BRET_FACTS.award.text}</li>
-                  </ul>
-                )}
               </div>
             </article>
           ))

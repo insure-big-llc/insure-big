@@ -873,6 +873,13 @@ if (!existsSync(blogIndexHtml)) {
     // Bret's credentials are in his Person markup and visible on the About page.
     const bretNode = flat.find((n) => n?.['@id'] === `${SITE}/#bret-ballentine`);
     if (!bretNode?.hasCredential?.identifier) fail('Bret Person node has no license credential');
+    const farmersPage = join(DIST, 'specialty', 'farmers-insurance.html');
+    if (existsSync(farmersPage)) {
+      const fh = readFileSync(farmersPage, 'utf8');
+      for (const need of ['Licensed in Arizona, Illinois, Kansas, Missouri and Nebraska', 'Agent license #8437398']) if (!fh.includes(need)) fail(`/specialty/farmers-insurance must show "${need}"`);
+    }
+    const aboutPage = join(DIST, 'about.html');
+    if (existsSync(aboutPage) && readFileSync(aboutPage, 'utf8').includes('data-bret-facts')) fail('the About page must not carry the licence and credentials block (it lives on the Farmers Insurance page)');
   }
 }
 

@@ -182,6 +182,21 @@ export function mapEmbedUrl(loc) {
 }
 
 /**
+ * Facts about Bret from his official Farmers agent page (agents.farmers.com, read by the client on
+ * 4 Dec 2026). Shown on the About page and the blog author box, and in his Person markup.
+ * The license number is the "Agent License #" printed on that Farmers page: confirm it in the
+ * national producer lookup before relying on it elsewhere.
+ */
+export const BRET_FACTS = {
+  licensedStates: ['Arizona', 'Illinois', 'Kansas', 'Missouri', 'Nebraska'],
+  licensedText: 'Arizona, Illinois, Kansas, Missouri and Nebraska',
+  licenseNumber: '8437398',
+  appointed: 'Appointed with Farmers for over 5 years',
+  education: 'Northwest Missouri State University',
+  award: { name: 'Farmers Toppers Club', text: 'Farmers Toppers Club, top 10% of the company, 2021 and 2022' },
+};
+
+/**
  * Bret's official Farmers agent pages on farmers.com (one per office), linked from the
  * Farmers Insurance page. The agency's own profiles, so plain links, not paid referrals.
  */
@@ -199,6 +214,9 @@ export const FARMERS_AGENT = {
   facts: [
     'Appointed with Farmers for over 5 years',
     'Farmers Toppers Club in 2021 and 2022, ranking in the top 10 percent of the company',
+    `Licensed in ${BRET_FACTS.licensedText}`,
+    `Agent license #${BRET_FACTS.licenseNumber}`,
+    `Education: ${BRET_FACTS.education}`,
   ],
   thereHeading: 'On his Farmers pages you can',
   there: [
@@ -239,20 +257,6 @@ export const CONTACT = {
   },
 };
 
-/**
- * Facts about Bret from his official Farmers agent page (agents.farmers.com, read by the client on
- * 4 Dec 2026). Shown on the About page and the blog author box, and in his Person markup.
- * The license number is the "Agent License #" printed on that Farmers page: confirm it in the
- * national producer lookup before relying on it elsewhere.
- */
-export const BRET_FACTS = {
-  licensedStates: ['Arizona', 'Illinois', 'Kansas', 'Missouri', 'Nebraska'],
-  licensedText: 'Arizona, Illinois, Kansas, Missouri and Nebraska',
-  licenseNumber: '8437398',
-  appointed: 'Appointed with Farmers for over 5 years',
-  education: 'Northwest Missouri State University',
-  award: { name: 'Farmers Toppers Club', text: 'Farmers Toppers Club, top 10% of the company, 2021 and 2022' },
-};
 
 /** The one quote route every action points at (spec 0002, shared constant). */
 export const QUOTE_URL = "/get-a-quote";
