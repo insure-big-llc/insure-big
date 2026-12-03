@@ -30,6 +30,8 @@ const organization = {
   foundingLocation: SITE.foundedWhere,
   telephone: CONTACT.phone,
   email: CONTACT.email,
+  logo: { '@type': 'ImageObject', '@id': `${SITE.url}/#logo`, url: `${SITE.url}/images/email/big-logo.png`, width: 480, height: 480 },
+  image: `${SITE.url}/images/email/big-logo.png`,
   sameAs: [SITE.facebook, ...SITE.profiles.agency],
   founder: { '@id': BRET_ID },
   areaServed: AREA_SERVED,

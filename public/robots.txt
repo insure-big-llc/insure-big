@@ -6,11 +6,15 @@
 # served with an HTTP 404, so it should be crawlable, not blocked — blocking it
 # is what allowed the soft-404 (HTTP 200 "Page Not Found") to go unnoticed.
 #
+# /go/ holds the partner referral redirects (302 to other companies' sites). They are not pages, so they stay out of
+# the crawl; every group repeats the rule because a bot named below ignores the "*" group.
+#
 # Everything else is explicitly allowed. No crawl budget is wasted here, so there
 # is no reason to be restrictive.
 
 User-agent: *
 Allow: /
+Disallow: /go/
 
 # No /404 disallow — see note above.
 
@@ -18,38 +22,49 @@ Allow: /
 # Brave has no crawler name of its own: it follows Googlebot, so these rules cover it too.
 User-agent: Googlebot
 Allow: /
+Disallow: /go/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /go/
 
 User-agent: Applebot
 Allow: /
+Disallow: /go/
 
 # AI crawlers are explicitly welcome. This is deliberate: website-scope.md §5 and
 # the AI-visibility work depend on answer engines being able to read the site.
 # Blocking them would work directly against that goal.
 User-agent: GPTBot
 Allow: /
+Disallow: /go/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /go/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /go/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /go/
 
 User-agent: Claude-User
 Allow: /
+Disallow: /go/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /go/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /go/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /go/
 
 Sitemap: https://insure-big.com/sitemap.xml
