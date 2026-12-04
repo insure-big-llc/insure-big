@@ -13,7 +13,8 @@
  *               the other answer matches. A hidden field is never required and is never sent.
  *   compact     lay a Yes/No question out as one line (label left, answer right)
  *   sensitive   kept out of the saved draft and never put in an email (FEIN, date of birth)
- *   pattern     phone | state | zip | year | fein | dob | date
+ *   pattern     phone | state | zip | year | yearbuilt | fein | dob | date
+ *               (yearbuilt is like year but allows the year after next, for a home still being built)
  */
 
 export const address = [

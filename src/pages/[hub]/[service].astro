@@ -117,6 +117,18 @@ const schema = [
         </div>
 
         {
+          service.callout && (
+            <section class="mt-10 rounded-2xl border border-neutral-200 border-l-[4px] border-l-[var(--color-brand-500)] bg-[var(--color-surface-alt)] p-6" data-callout>
+              <h2 class="text-xl">{service.callout.heading}</h2>
+              <p class="mt-2 text-[var(--color-ink-soft)]">{service.callout.text}</p>
+              <p class="mt-4">
+                <a href={service.callout.href} class="btn btn-secondary">{service.callout.label}</a>
+              </p>
+            </section>
+          )
+        }
+
+        {
           /* ORIGINAL explanatory content (W3) — applies to the life-hub lines
              (estate planning, Medicare) that are placed with a partner. */
           explainer?.length > 0 && (

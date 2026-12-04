@@ -407,6 +407,36 @@ for (const slug of ['home', 'auto']) {
     if (r.res.status !== 422 || r.calls.length) fail(`handler: formType "${id}" must be refused`);
   }
 
+  // 6e1. The home replacement cost review keeps the Jotform's rules and adds the contact details.
+  {
+    const base = {
+      street: '303 SW Market St', city: "Lee's Summit", state: 'MO', zip: '64063', mailingSame: 'Yes',
+      yearBuilt: '1998', sqft: '2450', stories: '2', bedrooms: '4', baths: '2.5', basement: 'About 50% finished',
+      construction: 'Wood frame', exteriorMaterial: ['Brick', 'Vinyl'], roofType: 'Shingle', roofAge: '8', garage: '2 cars',
+      pool: 'No', fenced: 'Yes', detached: 'No', floors: ['Carpet', 'Hardwood'], claims5yr: 'No',
+      fullName: 'Pat Lee', email: 'pat@example.com', phone: '8165550111', preferredContact: 'Email',
+    };
+    const good = validateSubmission('home-valuation', base);
+    if (!good.ok) fail(`home-valuation: a good review was rejected: ${JSON.stringify(good.errors)}`);
+    const check = (extra, field, why) => { const r = validateSubmission('home-valuation', { ...base, ...extra }); if (r.ok || !r.errors[field]) fail(`home-valuation: ${why}`); };
+    check({ mailingSame: 'No' }, 'mailStreet', 'a different mailing address must ask for it');
+    if (!validateSubmission('home-valuation', { ...base, mailingSame: 'Yes', mailStreet: '' }).ok) fail('home-valuation: the same mailing address must not ask for one');
+    check({ roofType: 'Other' }, 'roofTypeOther', 'an Other roof must ask for a description');
+    const pool = validateSubmission('home-valuation', { ...base, pool: 'No', poolSqft: '325', poolScreened: 'Yes' });
+    if (!pool.ok || pool.clean.poolSqft !== '' || pool.clean.poolScreened !== '') fail('home-valuation: pool answers must be dropped when there is no pool');
+    const det = validateSubmission('home-valuation', { ...base, detached: 'No', detachedValue: '9000' });
+    if (det.clean.detachedValue !== '') fail('home-valuation: a detached structure value must be dropped when there are none');
+    check({ yearBuilt: '1750' }, 'yearBuilt', 'a year before 1800 must be refused');
+    check({ yearBuilt: String(new Date().getFullYear() + 3) }, 'yearBuilt', 'a year more than two ahead must be refused');
+    if (!validateSubmission('home-valuation', { ...base, yearBuilt: String(new Date().getFullYear() + 1) }).ok) fail('home-valuation: a home finished next year must be accepted');
+    check({ sqft: '9999999' }, 'sqft', 'an absurd size must be refused');
+    check({ sqft: '' }, 'sqft', 'the size is required');
+    check({ phone: '' }, 'phone', 'the phone is required');
+    check({ exteriorMaterial: [] }, 'exteriorMaterial', 'at least one wall material is required');
+    check({ floors: [] }, 'floors', 'at least one floor type is required');
+    if (allFields('home-valuation').some((f) => ['fein', 'dob'].includes(f.name) || f.sensitive)) fail('home-valuation: it must not collect FEIN or date of birth');
+  }
+
   // 6e2. The restaurant questionnaire keeps the Jotform's rules.
   {
     const base = {

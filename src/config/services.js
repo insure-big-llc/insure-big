@@ -238,8 +238,19 @@ export const SERVICES = [
       'Loss of use and additional living expenses',
       'Medical payments to others',
     ],
+    callout: {
+      heading: 'Is your home insured for enough?',
+      text: "What you paid for a house is not what it costs to rebuild it, and rebuild costs change every year. Tell us about your home and a licensed agent will estimate the cost to rebuild it and compare that with your cover. It takes about five minutes. The estimate is for insurance purposes and is not an appraisal.",
+      label: 'Request a replacement cost review',
+      href: '/forms/home-valuation',
+    },
     searchIntent: 'homeowners insurance Kansas City',
     faq: [
+      {
+        q: 'What is a home replacement cost review?',
+        s: 'An estimate of what it would cost to rebuild your home today, used to check you are insured for enough.',
+        a: 'You tell us about the house: its size, age, roof and features. A licensed agent estimates the rebuild cost and compares it with your dwelling limit. It is for insurance purposes and is not an appraisal.',
+      },
       {
         q: "How much home insurance do I need in Lee's Summit or Kansas City?",
         s: "Enough to rebuild your home at today's construction costs, not what you paid for it.",

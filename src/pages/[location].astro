@@ -134,7 +134,7 @@ const isPrimary = loc.isPrimary;
             </div>
             <div>
               <dt class="font-semibold">Hours</dt>
-              <dd>{CONTACT.hours.display}</dd>
+              <dd>{loc.hours.display}{loc.hours.note ? `. ${loc.hours.note}` : ''}</dd>
             </div>
           </dl>
           <div class="mt-5 flex flex-wrap gap-2">

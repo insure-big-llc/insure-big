@@ -8,7 +8,7 @@
  *
  * Form level options:
  *   page         where the form lives
- *   route        which team the lead is for (n8n assigns by it): commercial | referral
+ *   route        which team the lead is for (n8n assigns by it): commercial | referral | personal
  *   intro        the lead in paragraph on the page
  *   consent      show the optional text message box (default true)
  *   consentNote  a plain line shown above the button, as the original forms had
@@ -65,6 +65,117 @@ export const SERVICE_FORMS = {
           { name: 'fullName', label: 'Their name', type: 'text', required: true, maxLength: 100, width: 'full' },
           ...contactFields({ email: { required: false, placeholder: 'name@example.com' }, phone: { hint: 'We will call or email. We will not text.' } }),
           { name: 'permission', label: 'I have their permission to share these details with Ballentine Insurance Group.', type: 'attest', required: true, requiredMessage: 'Please confirm you have their permission.', width: 'full' },
+        ],
+      },
+    ],
+  },
+
+  // ── Home replacement cost review ────────────────────────────────────────────
+  // From the Jotform "Homeowners Insurance- valuation form" (28 questions). Changes, all approved:
+  //   - Contact details are added: the Jotform had no name for the person, no phone and no email.
+  //   - The country list is gone: United States only.
+  //   - The mailing address shows only when it differs (as the Jotform did). Pool size and "pool area
+  //     screened" show only when there is a pool; the value of detached structures only when there are any.
+  //   - Basement "finished %", stories, baths and garage are short choices instead of free numbers.
+  //     Construction type is a choice; the wall material list is kept as written.
+  //   - A year built may be this year or the next two, so a home still being built can be reviewed.
+  //   - Added, all optional: what the review is for, whether the person is a current client, the
+  //     current insurer, and an upload of the current policy declarations page.
+  //   - It is for any home and any policy status: a prospect, a client at renewal, or a new build.
+  'home-valuation': {
+    id: 'home-valuation',
+    label: 'Home replacement cost review',
+    blurb: 'Check your home is insured for enough.',
+    page: '/forms/home-valuation',
+    route: 'personal',
+    title: 'Home replacement cost review',
+    intro:
+      'Tell us about your home and a licensed agent will estimate what it would cost to rebuild it, then compare that with the cover you have or are thinking about. It takes about five minutes. The estimate is for insurance purposes and is not an appraisal.',
+    consentNote:
+      'By sending this form you agree to be contacted by Ballentine Insurance Group by phone or email about your home. The estimate is for insurance purposes only and is not an appraisal. Your information will never be sold or shared.',
+    upload: { label: 'Your current home policy (declarations page)', hint: 'Optional. It lets us compare your cover with the estimate.' },
+    submitLabel: 'Send my home details',
+    success: {
+      title: 'Thank you. We have your home details.',
+      list: [
+        'A licensed agent reviews what you sent, usually the same business day.',
+        'We work out an estimated cost to rebuild your home and compare it with your cover.',
+        'We contact you with the estimate and any suggestions. Nothing is bound and nothing is charged.',
+      ],
+    },
+    steps: [
+      {
+        id: 'home',
+        title: 'The home',
+        intro: 'Where it is.',
+        fields: [
+          ...address.map((f) => (f.name === 'street' ? { ...f, label: 'Property address', hint: 'The home you want us to review.' } : f)),
+          yn('mailingSame', 'Is this also your mailing address?', { required: true }),
+          text('mailStreet', 'Mailing street address', { required: true, maxLength: 120, width: 'full', showIf: { field: 'mailingSame', equals: 'No' } }),
+          text('mailCity', 'Mailing city', { required: true, maxLength: 80, showIf: { field: 'mailingSame', equals: 'No' } }),
+          { name: 'mailState', label: 'State', type: 'text', required: true, maxLength: 2, width: 'quarter', placeholder: 'MO', pattern: 'state', showIf: { field: 'mailingSame', equals: 'No' } },
+          { name: 'mailZip', label: 'ZIP code', type: 'text', required: true, inputmode: 'numeric', maxLength: 10, width: 'quarter', placeholder: '64063', pattern: 'zip', showIf: { field: 'mailingSame', equals: 'No' } },
+        ],
+      },
+      {
+        id: 'house',
+        title: 'About the house',
+        intro: 'Roughly is fine. We will confirm anything we need.',
+        fields: [
+          { name: 'yearBuilt', label: 'Year built', type: 'text', required: true, inputmode: 'numeric', maxLength: 4, placeholder: '1998', pattern: 'yearbuilt', width: 'half', hint: 'If it is being built now, the year it will be finished.' },
+          num('sqft', 'Finished living area, in square feet', { required: true, max: 30000, placeholder: '2450', hint: 'Do not count an unfinished basement or the garage. Do count a finished basement.' }),
+          pick('stories', 'Number of stories', ['1', '1.5', '2', '2.5', '3', 'More than 3'], { required: true }),
+          num('bedrooms', 'Bedrooms', { required: true, max: 20, placeholder: '3' }),
+          pick('baths', 'Bathrooms', ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5 or more'], { required: true, hint: 'A half bath has a toilet and a sink only.' }),
+          pick('basement', 'Basement', ['No basement', 'Unfinished', 'About 25% finished', 'About 50% finished', 'About 75% finished', 'Fully finished'], { required: true }),
+          pick('construction', 'Construction type', ['Wood frame', 'Masonry (brick or block)', 'Steel or metal frame', 'Log', 'Other'], { required: true, hint: 'How the walls are built.' }),
+          many('exteriorMaterial', 'Exterior wall material', ['Vinyl', 'Metal', 'Stucco', 'Cedar', 'Wood', 'Hardboard or masonite', 'Brick', 'Log', 'Stone', 'Other'], { required: true, hint: 'Select all that apply.' }),
+          text('exteriorOther', 'If other, what is it?', { maxLength: 100, width: 'full' }),
+        ],
+      },
+      {
+        id: 'features',
+        title: 'Features and updates',
+        intro: 'The things that change what it costs to rebuild.',
+        fields: [
+          pick('roofType', 'Roof type', ['Shingle', 'Tile', 'Cement', 'Metal', 'Other'], { required: true }),
+          num('roofAge', 'Age of the roof, in years', { required: true, max: 150, placeholder: '8', hint: '0 if it is new.' }),
+          text('roofTypeOther', 'Please describe the roof', { required: true, maxLength: 120, width: 'full', showIf: { field: 'roofType', equals: 'Other' } }),
+          pick('garage', 'Garage', ['No garage', '1 car', '2 cars', '3 cars', '4 or more cars'], { required: true }),
+          num('patioSqft', 'Patio, in square feet', { max: 20000, placeholder: '400', hint: 'Optional.' }),
+          yn('pool', 'Is there a pool?', { required: true }),
+          num('poolSqft', 'Pool size, in square feet', { max: 20000, placeholder: '325', showIf: whenYes('pool') }),
+          yn('poolScreened', 'Is the pool area screened?', { showIf: whenYes('pool') }),
+          yn('fenced', 'Is the yard fenced?', { required: true }),
+          yn('detached', 'Are there detached structures?', { required: true, hint: 'A detached garage, tool shed, gazebo, pool house or fence.' }),
+          money('detachedValue', 'Estimated value of the detached structures', { showIf: whenYes('detached'), hint: 'A rough estimate is fine.' }),
+          many('floors', 'Floor types', ['Carpet', 'Tile (ceramic)', 'Hardwood', 'Laminate', 'Stone', 'Sheet vinyl', 'Other'], { required: true, hint: 'Select all that apply.' }),
+          text('floorMix', 'Share of each floor type', { placeholder: '70% tile, 30% carpet', width: 'full' }),
+          area('updates', 'Updates to electrical, plumbing or air conditioning', { hint: 'List each one with the approximate month and year.' }),
+          many('extras', 'Safety and smart features', ['Home security system', 'Water or leak sensor', 'Sump pump', 'Wi-Fi smart thermostat', 'Automatic sprinkler system', 'Central fire alarm', 'Other'], { hint: 'Select all that apply.' }),
+        ],
+      },
+      {
+        id: 'history',
+        title: 'History and cover',
+        intro: 'What has happened, and what you have now.',
+        fields: [
+          yn('claims5yr', 'Any claims in the past 5 years?', { required: true }),
+          area('claimsDetail', 'What kind of claim, and how much was paid?', { showIf: whenYes('claims5yr') }),
+          pick('purpose', 'What is this review for?', ['Getting a new quote', 'Checking my current cover', 'My policy renewal', 'Buying or building a home', 'Refinancing', 'Not sure yet'], { width: 'full' }),
+          yn('currentClient', 'Are you a current client of ours?'),
+          text('currentCarrier', 'Current home insurance company', { maxLength: 100, width: 'full', hint: 'Leave blank if you do not have one.' }),
+        ],
+      },
+      {
+        id: 'contact',
+        title: 'How to reach you',
+        intro: 'So we know who to come back to.',
+        fields: [
+          { name: 'fullName', label: 'Your name', type: 'text', required: true, autocomplete: 'name', maxLength: 100, width: 'full' },
+          ...contactFields({ email: { placeholder: 'you@example.com' } }),
+          { name: 'preferredContact', label: 'Preferred contact method', type: 'radio', required: true, options: WC_CONTACT, width: 'full' },
+          area('comments', 'Anything else we should know about the home?'),
         ],
       },
     ],

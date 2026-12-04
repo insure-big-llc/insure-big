@@ -24,6 +24,7 @@ export const QR_TARGETS = [
   { slug: 'contractor', label: 'Contractor questionnaire', caption: 'Scan for a contractor insurance quote', path: '/forms/contractor' },
   { slug: 'workers-comp', label: 'Workers\u2019 compensation quote', caption: 'Scan for a workers\u2019 comp quote', path: '/forms/workers-comp' },
   { slug: 'referral', label: 'Referral form', caption: 'Scan to refer a friend', path: '/forms/referral' },
+  { slug: 'home-valuation', label: 'Home replacement cost review', caption: 'Scan to check your home is insured for enough', path: '/forms/home-valuation' },
 ];
 
 /** The short address printed into the code. */

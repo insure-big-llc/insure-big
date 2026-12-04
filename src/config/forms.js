@@ -277,6 +277,10 @@ export function validateField(field, value) {
       const y = Number(text);
       return /^\d{4}$/.test(text) && y >= 1900 && y <= new Date().getFullYear() ? '' : 'Enter a four digit year.';
     }
+    case 'yearbuilt': {
+      const y = Number(text);
+      return /^\d{4}$/.test(text) && y >= 1800 && y <= new Date().getFullYear() + 2 ? '' : 'Enter the four digit year it was built, or the year it will be finished.';
+    }
     case 'fein':
       return /^\d{2}-?\d{7}$/.test(text) ? '' : 'Use the format 12-3456789.';
     case 'date': {
