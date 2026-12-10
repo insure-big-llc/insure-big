@@ -18,7 +18,7 @@ const { posts = [], heading = 'Latest answers', intro = null, class: cls = 'mt-1
               <h3 class="text-lg">
                 <a href={`/blog/${p.slug}`} class="transition-colors hover:text-[var(--color-brand-700)]">{p.title}</a>
               </h3>
-              <p class="mt-2 text-sm leading-relaxed text-[var(--color-ink-soft)]">{p.description}</p>
+              <p class="mt-2 text-base leading-relaxed text-[var(--color-ink-soft)]">{p.description}</p>
             </li>
           ))}
         </ul>
@@ -41,7 +41,7 @@ const { posts = [], heading = 'Latest answers', intro = null, class: cls = 'mt-1
                 {p.title}
               </a>
             </h3>
-            <p class="mt-2 text-sm leading-relaxed text-[var(--color-ink-soft)]">{p.description}</p>
+            <p class="mt-2 text-base leading-relaxed text-[var(--color-ink-soft)]">{p.description}</p>
           </li>
         ))}
       </ul>

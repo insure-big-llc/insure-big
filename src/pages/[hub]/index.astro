@@ -20,6 +20,7 @@ import ServiceGuide from '../../components/ServiceGuide.astro';
 import GuideSection from '../../components/GuideSection.astro';
 import CarrierLogoRow from '../../components/CarrierLogoRow.astro';
 import QuoteOnline from '../../components/QuoteOnline.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
 import { toolsForHub } from '../../config/quote-online.js';
 import { logoClass } from '../../lib/carrier-logo.js';
 import { HUBS, SERVICES, HUB_FAQ } from '../../config/services.js';
@@ -122,7 +123,9 @@ const schema = [
 >
   <Breadcrumbs trail={trail} />
 
-  <SectionBand title={hub.h1} kicker="Ballentine Insurance Group, a Farmers-appointed agency" art={ART.hub[hub.slug]} />
+  <SectionBand title={hub.h1} kicker="Ballentine Insurance Group, a Farmers-appointed agency" art={ART.hub[hub.slug]}>
+    <TrustStrip />
+  </SectionBand>
 
   <article class="container-page py-10 lg:py-14" data-carrier-hub={hc ? '' : undefined}>
     {
@@ -196,7 +199,7 @@ const schema = [
     {hc && <ServiceGuide part="nav" guide={{}} chips={hubChips} />}
 
     <section class="mt-12 scroll-mt-20" id="lines">
-      <h2 class="text-2xl">{hub.title} we write</h2>
+      <h2 class="title-accent text-2xl">{hub.title} we write</h2>
       <p class="prose-page mt-2 text-[var(--color-ink-soft)]">
         Tap a line for what it covers and a quote. Need something not listed? Call us. This is not the limit of what we can place.
       </p>

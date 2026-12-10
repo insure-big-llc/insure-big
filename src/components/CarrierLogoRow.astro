@@ -29,7 +29,7 @@ const more = all.length - shown.length;
               height="64"
               loading="lazy"
               decoding="async"
-              class={logoClass(c.slug)}
+              class:list={[logoClass(c.slug), 'opacity-80 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0']}
             />
           </li>
         ))}

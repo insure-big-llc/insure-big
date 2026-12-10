@@ -1,0 +1,21 @@
+---
+/**
+ * A one line trust strip for dark page headers: the Google rating, two local offices, the single
+ * carrier claim and the founding year. Every figure already appears on the home page and comes from
+ * the same config, so it cannot drift. White text on the dark band, gold only on the stars (a fill).
+ * The founding year is hidden on a phone to keep the header short.
+ */
+import Stars from './Stars.astro';
+import { GOOGLE_REVIEWS } from '../config/reviews.js';
+import { SITE } from '../config/site.js';
+---
+
+<ul class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-base font-semibold text-white" data-trust-strip>
+  <li class="flex items-center gap-2">
+    <Stars class="h-4 w-4" />
+    <span>{GOOGLE_REVIEWS.rating.toFixed(1)} on Google</span>
+  </li>
+  <li>Two local offices</li>
+  <li>{SITE.carriersClaim} carriers</li>
+  <li class="max-sm:hidden">Since {SITE.founded}</li>
+</ul>

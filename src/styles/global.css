@@ -802,3 +802,14 @@ summary::-webkit-details-marker {
     animation: none;
   }
 }
+
+/* A short gold rule under a section heading. A fill, never text, so the contrast rules are unaffected. */
+.title-accent::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-top: 0.6rem;
+  border-radius: 2px;
+  background: var(--color-brand-500);
+}
