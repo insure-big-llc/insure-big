@@ -1,0 +1,30 @@
+---
+/**
+ * Local rules with a source and a date (Missouri, Kansas, Kansas City). Only verified items go in
+ * services.js. `bare` drops the heading, for use inside a folded GuideSection that already has one.
+ */
+import { FACTS_CHECKED } from '../config/carrier-facts.js';
+
+const { rules, bare = false } = Astro.props;
+---
+
+<section class={bare ? '' : 'mt-12'} data-state-rules>
+  {!bare && <h2 class="text-2xl">{rules.heading}</h2>}
+  <p class={bare ? 'prose-page text-[var(--color-ink-soft)]' : 'prose-page mt-3 text-[var(--color-ink-soft)]'}>{rules.intro}</p>
+  <div class="mt-6 grid gap-4 sm:grid-cols-2">
+    {
+      rules.items.map((rule) => (
+        <div class="card p-5">
+          <h3 class="text-lg">{rule.state}</h3>
+          <p class="mt-2 text-base leading-relaxed text-[var(--color-ink-soft)]">{rule.text}</p>
+          {rule.source && (
+            <p class="mt-3 text-base text-[var(--color-ink-muted)]">
+              Source: <a href={rule.source.url} class="underline" rel="noopener">{rule.source.label}</a>
+              {rule.source.url.startsWith('/') ? '.' : `, checked ${FACTS_CHECKED.label}.`}
+            </p>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</section>

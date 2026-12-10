@@ -26,7 +26,7 @@ const {
   headline,
   supporting,
   emphasis = null,
-  kicker = `${SITE.shortName} — an independent agency`,
+  kicker = SITE.shortName,
   photo = null,
   chip = null,
   brand = false,
@@ -40,10 +40,11 @@ const parts = emphasis && headline.includes(emphasis) ? headline.split(emphasis)
 
 <section class="hero-bg relative isolate overflow-hidden text-white">
   <div aria-hidden="true" class="dot-grid absolute inset-0"></div>
-  <Art kind="shield" class="absolute inset-y-0 right-0 hidden h-full w-[78%] opacity-80 lg:block" />
+  {/* The big shield is anchored to the page edge, so it only suits a photo. With the logo emblem the shield is drawn around the emblem instead, so both share one center. */}
+  {!brand && <Art kind="shield" class="absolute inset-y-0 right-0 hidden h-full w-[78%] opacity-80 lg:block" />}
 
   <div class="container-page relative py-14 sm:py-16 lg:py-24">
-    <div class:list={['grid items-center gap-12', hasSide && 'lg:grid-cols-[minmax(0,1fr)_460px]']}>
+    <div class:list={['grid items-center gap-12', hasSide && (brand ? 'lg:grid-cols-[minmax(0,1fr)_560px]' : 'lg:grid-cols-[minmax(0,1fr)_460px]')]}>
       <div class="max-w-2xl">
         <p class="kicker kicker-on-dark">{kicker}</p>
         <h1 class="mt-5 text-4xl leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
@@ -99,18 +100,65 @@ const parts = emphasis && headline.includes(emphasis) ? headline.split(emphasis)
         )
       }
       {
+        /* The BIG logo as the hero visual: gold on a dark disc, with a soft glow and two hairline rings.
+           Pure CSS and SVG, so it stays crisp and adds no request beyond the logo itself. */
         brand && !photo && (
-          <div class="mx-auto flex w-full max-w-md items-center justify-center rounded-2xl bg-white p-8 shadow-2xl lg:p-10">
-            <img
-              src="/images/big-logo.webp"
-              alt="Ballentine Insurance Group"
-              width="180"
-              height="60"
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-              class="h-auto w-full max-w-sm object-contain"
-            />
+          <div class="relative mx-auto w-full max-w-[22rem] sm:max-w-[30rem] lg:max-w-none" data-hero-emblem>
+            <div class="relative mx-auto aspect-square w-full max-w-[22rem] sm:max-w-[28rem] lg:max-w-[35rem]">
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 700 700"
+                class="pointer-events-none absolute left-1/2 top-1/2 hidden aspect-square w-[170%] -translate-x-1/2 -translate-y-1/2 lg:block"
+              >
+                <g fill="none" stroke="#bd9b01" vector-effect="non-scaling-stroke">
+                  <circle cx="350" cy="350" r="330" stroke-opacity="0.07" stroke-width="1" vector-effect="non-scaling-stroke" />
+                  <circle cx="350" cy="350" r="262" stroke-opacity="0.10" stroke-width="1" vector-effect="non-scaling-stroke" />
+                  <g transform="translate(350 350) scale(1.95) translate(-560 -225)">
+                    <path d="M560 92 L690 136 V222 C690 292 634 330 560 358 C486 330 430 292 430 222 V136 Z" stroke-opacity="0.2" stroke-width="1" vector-effect="non-scaling-stroke" />
+                    <path d="M560 138 L646 168 V222 C646 268 610 294 560 314 C510 294 474 268 474 222 V168 Z" stroke-opacity="0.1" stroke-width="1" vector-effect="non-scaling-stroke" />
+                  </g>
+                </g>
+              </svg>
+              <div
+                aria-hidden="true"
+                class="absolute -inset-[6%] rounded-full"
+                style="background: radial-gradient(closest-side, rgb(189 155 1 / 0.34), rgb(189 155 1 / 0.10) 58%, transparent 74%)"
+              ></div>
+              <svg aria-hidden="true" viewBox="0 0 400 400" class="absolute inset-0 h-full w-full">
+                <circle cx="200" cy="200" r="197" fill="none" stroke="rgb(189 155 1 / 0.38)" stroke-width="1" />
+                <circle cx="200" cy="200" r="187" fill="none" stroke="rgb(189 155 1 / 0.20)" stroke-width="1" stroke-dasharray="2 9" />
+                <circle cx="200" cy="3" r="3.5" fill="#bd9b01" />
+                <circle cx="397" cy="200" r="2.5" fill="#bd9b01" fill-opacity="0.7" />
+                <circle cx="200" cy="397" r="2.5" fill="#bd9b01" fill-opacity="0.7" />
+                <circle cx="3" cy="200" r="3.5" fill="#bd9b01" />
+              </svg>
+              <div
+                aria-hidden="true"
+                class="absolute inset-[7%] rounded-full"
+                style="background: radial-gradient(circle at 50% 38%, #262626, #0e0e0e 72%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 60px -24px rgb(0 0 0 / 0.8)"
+              ></div>
+              <img
+                src="/images/big-logo.webp"
+                alt="Ballentine Insurance Group"
+                width="500"
+                height="500"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+                class="settle absolute inset-[7%] h-[86%] w-[86%] object-contain"
+              />
+            </div>
+            {chip && (
+              <div class="mt-6 flex justify-center">
+                <div class="glass-chip enter flex items-center gap-3 rounded-full py-2 pl-4 pr-5 shadow-xl" style="--enter-delay: 420ms">
+                  <Stars class="h-4 w-4" />
+                  <span class="text-sm font-semibold">
+                    {chip.rating} {chip.label}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         )
       }

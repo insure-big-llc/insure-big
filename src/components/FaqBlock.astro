@@ -16,15 +16,19 @@ import Icon from './Icon.astro';
 
 // `heading={null}` drops the title and the top margin, for pages (the home page)
 // whose section already carries its own heading.
-const { faqs = [], heading = 'Frequently asked questions' } = Astro.props;
+// `initial`: show only the first N questions and fold the rest into "More questions" (shorter pages on
+// a phone). The same full array still feeds the FAQPage JSON-LD, and all answers stay in the page.
+const { faqs = [], heading = 'Frequently asked questions', initial = null, id = undefined } = Astro.props;
+const first = initial && faqs.length > initial + 1 ? faqs.slice(0, initial) : faqs;
+const rest = initial && faqs.length > initial + 1 ? faqs.slice(initial) : [];
 ---
 
 {
   faqs.length ? (
-    <section data-faq class={heading ? 'mt-14' : undefined}>
+    <section data-faq id={id} class={heading ? 'mt-14 scroll-mt-20' : undefined}>
       {heading && <h2 class="text-2xl">{heading}</h2>}
       <div class={heading ? 'mt-6 space-y-3' : 'space-y-3'}>
-        {faqs.map((faq) => (
+        {first.map((faq) => (
           <details class="group card overflow-hidden px-5 transition-colors open:border-[var(--color-brand-300)] open:bg-[var(--color-brand-50)]/40">
             <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3">
               <h3 class="text-base font-bold">{faq.q}</h3>
@@ -38,6 +42,32 @@ const { faqs = [], heading = 'Frequently asked questions' } = Astro.props;
             </div>
           </details>
         ))}
+        {rest.length > 0 && (
+          <details class="group rounded-xl border border-dashed border-neutral-300 px-5" data-faq-more>
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3">
+              <span class="text-base font-bold">More questions ({rest.length})</span>
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-50)] text-[var(--color-brand-700)] transition-transform duration-300 group-open:rotate-180">
+                <Icon name="chevron-down" class="h-4 w-4" stroke={2.25} />
+              </span>
+            </summary>
+            <div class="space-y-3 pb-4">
+              {rest.map((faq) => (
+                <details class="group card overflow-hidden px-5 transition-colors open:border-[var(--color-brand-300)] open:bg-[var(--color-brand-50)]/40">
+                  <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3">
+                    <h3 class="text-base font-bold">{faq.q}</h3>
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-50)] text-[var(--color-brand-700)] transition-transform duration-300 group-open:rotate-45">
+                      <Icon name="plus" class="h-4 w-4" stroke={2.25} />
+                    </span>
+                  </summary>
+                  <div class="pb-5">
+                    <p class="faq-short prose-page font-semibold text-[var(--color-ink)]">{faq.s}</p>
+                    <p class="prose-page mt-2 text-[var(--color-ink-soft)]">{faq.a}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </details>
+        )}
       </div>
     </section>
   ) : null

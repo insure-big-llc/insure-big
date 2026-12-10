@@ -10,14 +10,17 @@ import { FARMERS_AGENT } from '../config/site.js';
 import { TEAM } from '../config/team.js';
 import Icon from './Icon.astro';
 
+const { bare = false } = Astro.props;
 const bret = TEAM.find((m) => /bret/i.test(m.name));
+const Heading = bare ? 'h3' : 'h2';
 ---
 
 <section
-  class="mt-10 overflow-hidden rounded-2xl border border-neutral-200 border-t-[3px] border-t-[var(--color-brand-500)] bg-[var(--color-surface-alt)] shadow-[var(--shadow-soft)]"
+  class={bare ? 'overflow-hidden rounded-xl bg-[var(--color-surface-alt)]' : 'mt-10 overflow-hidden rounded-2xl border border-neutral-200 border-t-[3px] border-t-[var(--color-brand-500)] bg-[var(--color-surface-alt)] shadow-[var(--shadow-soft)]'}
   aria-labelledby="farmers-agent-heading"
+  data-farmers-agent
 >
-  <div class="p-6 sm:p-8">
+  <div class={bare ? 'p-5' : 'p-6 sm:p-8'}>
     <div class="flex items-center gap-4">
       {
         bret?.photo && (
@@ -34,7 +37,7 @@ const bret = TEAM.find((m) => /bret/i.test(m.name));
       }
       <div>
         <p class="kicker">{FARMERS_AGENT.kicker}</p>
-        <h2 id="farmers-agent-heading" class="mt-1 text-2xl">{FARMERS_AGENT.heading}</h2>
+        <Heading id="farmers-agent-heading" class="mt-1 text-2xl">{FARMERS_AGENT.heading}</Heading>
       </div>
     </div>
 

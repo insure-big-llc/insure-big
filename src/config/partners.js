@@ -1,5 +1,5 @@
 /**
- * Partner programmes: the cover lines we place through a third party.
+ * Partner programs: the cover lines we place through a third party.
  *
  * THE RULE (decided 6 November 2026)
  * A partner product page has NO on-site form. Its one quote button goes straight
@@ -37,7 +37,7 @@ export const PARTNERS = {
     returnPath: 'partner-notifies-agent',
     disclosure: 'Device protection is administered by Likewize on behalf of Farmers.',
     /** Bret's highlight for the device protection page (2026-10-25). */
-    highlight: '1 device for $18/month, or all home appliances and 4 phones for $35/month.',
+    highlight: 'As listed by Likewize: $18 a month for one device, or $35 a month for four phones and eligible home devices. Prices and terms are set by Likewize and may change.',
     shipsLink: true,
   },
 
@@ -54,7 +54,7 @@ export const PARTNERS = {
     agentOfRecord: true,
     returnPath: 'partner-notifies-agent',
     disclosure: 'Surety bonds are placed through Propeller under the Farmers appointment.',
-    highlight: 'Access to multiple established and highly rated surety companies, including CNA Surety.',
+    highlight: 'Bonds are placed through Propeller, an online bond platform that works with several surety companies, including CNA Surety.',
     shipsLink: true,
   },
 
@@ -71,7 +71,7 @@ export const PARTNERS = {
     agentOfRecord: true,
     returnPath: 'partner-notifies-agent',
     disclosure: 'Wind and hail coverage is placed through Sola Insurance.',
-    highlight: 'Wind and hail coverage with a dedicated quote path, attributed to our agency.',
+    highlight: 'A standalone wind and hail policy that Sola says pays cash after a qualifying storm. Availability and terms are set by Sola.',
     /**
      * The URL carries Bret's personal Farmers email, percent-encoded. The client
      * has chosen to keep it. scripts/verify-seo.mjs lists this as a KNOWN
@@ -96,7 +96,7 @@ export const PARTNERS = {
     returnPath: 'partner-notifies-agent',
     disclosure:
       'Premium Lock is administered by Eventual Climate. Ballentine Insurance Group remains your agency.',
-    highlight: 'A 3-year price guarantee on home insurance — and now auto too.',
+    highlight: 'Eventual Climate\u2019s 3-year price guarantee for home, and now auto. Terms and eligibility apply.',
     shipsLink: true,
   },
 
@@ -139,7 +139,7 @@ export const PARTNERS = {
     returnPath: null,
     disclosure:
       'Pet insurance is underwritten and administered by Pets Best. Completing their application does not make Ballentine Insurance Group your agent of record.',
-    highlight: 'Pets Best can cover up to 90% of eligible vet bills.',
+    highlight: 'Pets Best says its plans can reimburse up to 90% of eligible vet bills. Waiting periods, limits and exclusions apply.',
     shipsLink: true,
   },
 

@@ -1,0 +1,164 @@
+---
+/**
+ * "Quote online yourself": a compact strip of tool buttons for business pages.
+ *
+ * One row per tool: a button that loads the partner's quote tool in a sandboxed iframe inside this
+ * page (only after the tap), and a small new tab link beside it. No more than MAX_VISIBLE rows show;
+ * the rest sit under "More tools", so the page does not grow as tools are added. What each tool is,
+ * and its notices, sit under "About these tools" and inside the tool panel itself. The panel opens
+ * full screen on a phone.
+ *
+ * The iframe has no `src` until the tap, so nothing is requested from the partner on page load.
+ * Without JavaScript the new tab links still work. The links carry rel="sponsored noopener noreferrer"
+ * (a technical label for search engines, not visible text). Config and rules: src/config/quote-online.js. The build checks
+ * the addresses, the iframe attributes, the security headers and the notices.
+ */
+import Icon from './Icon.astro';
+import { QUOTE_ONLINE, QUOTE_ONLINE_COPY, EMBED_SANDBOX, MAX_VISIBLE } from '../config/quote-online.js';
+
+const { ids = [] } = Astro.props;
+const items = ids.map((id) => ({ id, ...QUOTE_ONLINE[id] })).filter((i) => i.url);
+const shown = items.slice(0, MAX_VISIBLE);
+const more = items.slice(MAX_VISIBLE);
+---
+
+{
+  items.length > 0 && (
+    <section id="quote-online" class="mt-10 scroll-mt-20 rounded-2xl border border-neutral-200 border-t-[3px] border-t-[var(--color-brand-500)] bg-[var(--color-surface-alt)] p-5" data-quote-online>
+      <h2 class="text-xl">{QUOTE_ONLINE_COPY.heading}</h2>
+      <p class="prose-page mt-1 text-[var(--color-ink-soft)]">{QUOTE_ONLINE_COPY.intro}</p>
+
+      <ul class="mt-4 space-y-2">
+        {[...shown].map((item) => (
+          <li class="flex items-stretch gap-2" data-quote-online-item={item.id}>
+            <button type="button" class="btn btn-primary min-h-12 flex-1 justify-center" data-embed-open={item.id} hidden aria-controls={`embed-${item.id}`} aria-expanded="false">
+              {item.label}
+            </button>
+            <a href={item.url} class="btn btn-secondary min-h-12 flex-1 justify-center sm:flex-none" target="_blank" rel="sponsored noopener noreferrer" data-quote-link>
+              <span data-js-hide>{item.label}</span>
+              <span data-js-show hidden>New tab</span>
+              <Icon name="arrow-right" class="h-4 w-4" />
+              <span class="sr-only"> ({item.name} opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {more.length > 0 && (
+        <details class="group mt-3" data-more-tools>
+          <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-base font-semibold underline">
+            More tools ({more.length})
+          </summary>
+          <ul class="mt-3 space-y-2">
+            {more.map((item) => (
+              <li class="flex items-stretch gap-2" data-quote-online-item={item.id}>
+                <button type="button" class="btn btn-primary min-h-12 flex-1 justify-center" data-embed-open={item.id} hidden aria-controls={`embed-${item.id}`} aria-expanded="false">
+                  {item.label}
+                </button>
+                <a href={item.url} class="btn btn-secondary min-h-12 flex-1 justify-center sm:flex-none" target="_blank" rel="sponsored noopener noreferrer" data-quote-link>
+                  <span data-js-hide>{item.label}</span>
+                  <span data-js-show hidden>New tab</span>
+                  <Icon name="arrow-right" class="h-4 w-4" />
+                  <span class="sr-only"> ({item.name} opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <details class="group mt-3" data-tools-about>
+        <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-base font-semibold underline">
+          {QUOTE_ONLINE_COPY.aboutHeading}
+        </summary>
+        <div class="mt-2 space-y-3">
+          <p class="prose-page text-[var(--color-ink-soft)]">{QUOTE_ONLINE_COPY.aboutIntro}</p>
+          {items.map((item) => (
+            <div>
+              <p class="text-base font-bold">{item.name}</p>
+              <p class="text-base leading-relaxed text-[var(--color-ink-soft)]">{item.text}</p>
+              {item.note && <p class="mt-1 text-base leading-relaxed text-[var(--color-ink-soft)]">{item.note}</p>}
+            </div>
+          ))}
+          <p class="text-base"><a href={QUOTE_ONLINE_COPY.partnerPage.href} class="underline">{QUOTE_ONLINE_COPY.partnerPage.label}</a></p>
+        </div>
+      </details>
+
+      {items.map((item) => (
+        <div id={`embed-${item.id}`} class="mt-6 scroll-mt-24 rounded-xl border border-neutral-200 bg-white p-4 max-sm:fixed max-sm:inset-0 max-sm:z-[60] max-sm:mt-0 max-sm:flex max-sm:flex-col max-sm:rounded-none max-sm:border-0 max-sm:p-2" data-embed-panel={item.id} tabindex="-1" hidden>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-lg font-bold">{item.name} quote tool</h3>
+            <div class="flex flex-wrap gap-2">
+              <a href={item.url} class="btn btn-secondary" target="_blank" rel="sponsored noopener noreferrer">Open full size in a new tab<span class="sr-only"> ({item.name} opens in a new tab)</span></a>
+              <button type="button" class="btn btn-secondary" data-embed-close={item.id}>Close</button>
+            </div>
+          </div>
+          <p class="prose-page mt-3 text-[var(--color-ink-soft)] max-sm:mt-1 max-sm:text-sm" data-embed-notice>{QUOTE_ONLINE_COPY.embedNotice}</p>
+          {item.note && <p class="prose-page mt-2 text-[var(--color-ink-soft)] max-sm:mt-1 max-sm:text-sm" data-embed-note>{item.note}</p>}
+          <div class="mt-4 mx-auto w-full max-w-[var(--mw)] max-sm:mt-2 max-sm:flex max-sm:min-h-0 max-sm:max-w-none max-sm:flex-1" style={`--mw:${item.embed.maxWidth}px`}>
+            <iframe
+              data-quote-embed={item.id}
+              data-src={item.url}
+              title={item.embed.title}
+              sandbox={EMBED_SANDBOX}
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow={item.embed.allow || undefined}
+              loading="lazy"
+              class="block h-[min(var(--h),85vh)] w-full rounded-lg border border-neutral-200 max-sm:h-auto max-sm:min-h-0 max-sm:flex-1 max-sm:rounded-none max-sm:border-0"
+              style={`--h:${item.embed.height}px`}
+            ></iframe>
+          </div>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+<script>
+  // Progressive enhancement. Without this the new tab links still work.
+  const panels = document.querySelectorAll('[data-embed-panel]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-embed-open]').forEach((b) => b.removeAttribute('hidden'));
+  // With JavaScript the row has a primary button, so the link shrinks to "New tab".
+  document.querySelectorAll('[data-js-hide]').forEach((e) => e.setAttribute('hidden', ''));
+  document.querySelectorAll('[data-js-show]').forEach((e) => e.removeAttribute('hidden'));
+
+  const phone = window.matchMedia('(max-width: 639px)');
+  const lock = (on) => { document.documentElement.style.overflow = on && phone.matches ? 'hidden' : ''; };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') panels.forEach((p) => { if (!p.hasAttribute('hidden')) close(p); });
+  });
+
+  const close = (panel) => {
+    lock(false);
+    const frame = panel.querySelector('iframe');
+    if (frame) frame.removeAttribute('src'); // unload the partner page
+    panel.setAttribute('hidden', '');
+    const id = panel.getAttribute('data-embed-panel');
+    const opener = document.querySelector('[data-embed-open="' + id + '"]');
+    if (opener) opener.setAttribute('aria-expanded', 'false');
+  };
+
+  document.addEventListener('click', (e) => {
+    const open = e.target.closest && e.target.closest('[data-embed-open]');
+    if (open) {
+      const id = open.getAttribute('data-embed-open');
+      panels.forEach((p) => { if (p.getAttribute('data-embed-panel') !== id) close(p); });
+      const panel = document.querySelector('[data-embed-panel="' + id + '"]');
+      const frame = panel && panel.querySelector('iframe');
+      if (!panel || !frame) return;
+      if (!frame.getAttribute('src')) frame.setAttribute('src', frame.getAttribute('data-src'));
+      panel.removeAttribute('hidden');
+      open.setAttribute('aria-expanded', 'true');
+      lock(true);
+      if (!phone.matches) panel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      panel.focus({ preventScroll: true });
+      return;
+    }
+    const shut = e.target.closest && e.target.closest('[data-embed-close]');
+    if (shut) {
+      const panel = document.querySelector('[data-embed-panel="' + shut.getAttribute('data-embed-close') + '"]');
+      if (panel) close(panel);
+    }
+  });
+</script>

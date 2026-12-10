@@ -21,7 +21,7 @@ const META = {
   ],
   'business-insurance': [
     'Business Insurance in Kansas City & Missouri | BIG',
-    "General liability, BOP, commercial property, workers' comp and more for Kansas City businesses. Independent agency. Request a review.",
+    "General liability, BOP, commercial property, workers' comp and more for Kansas City businesses. Farmers-appointed agency. Request a review.",
   ],
   'life-insurance': [
     'Life, Medicare & Estate Planning | Kansas City | BIG',

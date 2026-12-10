@@ -8,6 +8,7 @@ import Art from '../components/Art.astro';
 import { TEAM } from '../config/team.js';
 import FaqBlock from '../components/FaqBlock.astro';
 import LatestAnswers from '../components/LatestAnswers.astro';
+import GuideSection from '../components/GuideSection.astro';
 import StartHere from '../components/StartHere.astro';
 import { publishedPosts } from '../lib/blog-posts.js';
 import FarmersIndependent from '../components/FarmersIndependent.astro';
@@ -54,22 +55,19 @@ const schema = [
 ---
 
 <BaseLayout
-  title="Independent Insurance in Lee's Summit & Kansas City"
-  description={`Independent, Farmers-appointed insurance agency in Lee's Summit and Kansas City. Compare ${SITE.carriersClaim} carriers for home, auto, business and life. Call (816) 868-1787.`}
+  title="Farmers Insurance & More in Lee's Summit & Kansas City"
+  description={`Farmers-appointed insurance agency in Lee's Summit and Kansas City, with access to ${SITE.carriersClaim} carriers for home, auto, business and life. Call (816) 868-1787.`}
   path="/"
   schema={schema}
   footerFlush
 >
-  <!-- Hero: gradient and SVG art behind, the agency's own office photo on the right. -->
+  <!-- Hero: gradient and SVG art behind, the BIG logo on the right. -->
   <Hero
-    headline="Independent insurance in Lee's Summit and Kansas City"
-    emphasis="Independent"
-    kicker={SITE.name}
-    supporting={`${SITE.name} is a Farmers-appointed independent agency. We compare ${SITE.carriersClaim} carriers for home, auto, business, life and specialty cover, from offices in Downtown Lee's Summit and the Kansas City Northland. ${SITE.tagline}.`}
-    photo={{
-      ...PHOTOS.officeMeeting,
-      sizes: '(min-width: 1024px) 460px, (min-width: 640px) 448px, 92vw',
-    }}
+    headline="Farmers insurance and more in Lee's Summit and Kansas City"
+    emphasis="Farmers insurance"
+    kicker="Kansas City based"
+    supporting={`${SITE.name} (${SITE.shortName}) is a Farmers-appointed agency based in the Kansas City area. With access to ${SITE.carriersClaim} carriers, we offer home, auto, business, life and specialty insurance for individuals, families and businesses. From our offices in Downtown Lee's Summit and the Kansas City Northland, we pair local service with a wide choice of carriers, and we compare options before you decide. ${SITE.tagline}.`}
+    brand
     chip={{ rating: GOOGLE_REVIEWS.rating.toFixed(1), label: 'on Google' }}
   >
     <a href="/get-a-quote" class="btn btn-primary">Get a quote</a>
@@ -128,18 +126,17 @@ const schema = [
   <StartHere />
 
   <!-- Hubs -->
-  <section class="container-page py-20">
+  <section class="container-page py-10 sm:py-14 lg:py-20">
     <p class="kicker">Coverage</p>
     <h2 class="mt-3 text-2xl sm:text-3xl">What we cover</h2>
     <p class="prose-page mt-3 text-[var(--color-ink-soft)]">
-      Every line below has its own page, and every page has a quote form. If you
-      don't see what you need, call us — we write coverage well beyond this list.
+      Every line has its own page and quote form. If you don't see what you need, call us. We write coverage well beyond this list.
     </p>
 
-    <div class="mt-10 grid gap-6 lg:grid-cols-3">
+    <div class="mt-6 grid gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-3">
       {
         HUBS.map((hub) => (
-          <div class="card card-hover group relative flex flex-col overflow-hidden p-7">
+          <div class="card card-hover group relative flex flex-col overflow-hidden p-5 sm:p-7">
             <div
               aria-hidden="true"
               class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[var(--color-brand-300)] to-[var(--color-brand-500)] transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-x-100"
@@ -158,7 +155,7 @@ const schema = [
             <p class="mt-2 text-sm leading-relaxed text-[var(--color-ink-soft)]">
               {HOME_OFFER_COPY[hub.slug] ?? hub.blurb}
             </p>
-            <ul class="mt-5 space-y-0.5 text-sm">
+            <ul class="mt-5 hidden space-y-0.5 text-sm sm:block">
               {SERVICES.filter((s) => s.hub === hub.slug).map((s) => (
                 <li>
                   <a
@@ -174,7 +171,7 @@ const schema = [
                 </li>
               ))}
             </ul>
-            <p class="mt-auto pt-6 text-sm font-semibold text-[var(--color-brand-700)]">
+            <p class="mt-auto pt-4 text-sm font-semibold text-[var(--color-brand-700)] sm:pt-6">
               <a href={`/${hub.slug}`} class="inline-flex items-center gap-1.5 hover:underline">
                 {SERVICES.filter((s) => s.hub === hub.slug).length} cover types
                 <Icon name="arrow-right" class="arrow h-4 w-4" />
@@ -190,7 +187,7 @@ const schema = [
   <FarmersIndependent variant="band" />
 
   <!-- Specialty -->
-  <section class="bg-[var(--color-surface-alt)] py-20">
+  <section class="bg-[var(--color-surface-alt)] py-10 sm:py-14 lg:py-20">
     <div class="container-page">
       <a
         href="/blog/premium-lock-for-auto"
@@ -202,17 +199,17 @@ const schema = [
       <p class="kicker mt-5 flex w-fit">More ways we help</p>
       <h2 class="mt-3 text-2xl sm:text-3xl">{SPECIALTY_GROUP.title}</h2>
       <p class="prose-page mt-3 text-[var(--color-ink-soft)]">{SPECIALTY_GROUP.blurb}</p>
-      <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="mt-5 grid grid-cols-2 gap-3 sm:mt-8 lg:grid-cols-3">
         {
           specialties.map((s) => (
             <li>
               <a
                 href={`/specialty/${s.slug}`}
-                class="card card-hover group flex min-h-14 items-center gap-3 px-4 py-3 text-sm font-semibold"
+                class="card card-hover group flex min-h-14 items-center gap-3 px-3 py-3 text-sm font-semibold sm:px-4"
               >
                 <span
                   aria-hidden="true"
-                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-50)] text-[var(--color-brand-700)]"
+                  class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-50)] text-[var(--color-brand-700)] sm:flex"
                 >
                   <Icon name="diamond" class="h-3.5 w-3.5" stroke={2} />
                 </span>
@@ -227,7 +224,7 @@ const schema = [
   </section>
 
   <!-- Why BIG -->
-  <section class="container-page py-20">
+  <section class="container-page py-10 sm:py-14 lg:py-20">
     <div class="grid items-start gap-12 lg:grid-cols-2">
       <div>
         <p class="kicker">Why BIG</p>
@@ -235,10 +232,10 @@ const schema = [
         <ul class="mt-7 space-y-5 text-[var(--color-ink-soft)]">
           {
             [
-              `An independent agency with appointments across ${SITE.carriersClaim} carriers, Farmers included.`,
-              'Personalised recommendations rather than a one-size-fits-all package.',
+              `A Farmers-appointed agency with access to ${SITE.carriersClaim} carriers, so we compare before you decide.`,
+              'Personalized recommendations rather than a one-size-fits-all package.',
               'Annual policy reviews, so your cover keeps pace with your life.',
-              'Claims support from someone who knows you — not a call centre.',
+              'Claims support from someone who knows you — not a call center.',
             ].map((line) => (
               <li class="flex gap-4">
                 <span
@@ -255,11 +252,8 @@ const schema = [
         <a href="/about" class="btn btn-secondary mt-9">More about us</a>
       </div>
 
-      <div class="card p-6">
-        <p class="text-xs font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">
-          The people you'll talk to
-        </p>
-        <ul class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <GuideSection id="team" title="The people you'll talk to" teaser="Five faces, one local team">
+        <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {
             TEAM.map((m) => (
               <li class="overflow-hidden rounded-xl bg-[var(--color-surface-alt)]">
@@ -287,12 +281,12 @@ const schema = [
             </a>
           </li>
         </ul>
-      </div>
+      </GuideSection>
     </div>
   </section>
 
   <!-- Proof: both offices' real ratings, then the featured reviews in full -->
-  <section class="bg-[var(--color-surface-alt)] py-20">
+  <section class="bg-[var(--color-surface-alt)] py-10 sm:py-14 lg:py-20">
     <div class="container-page">
       <p class="kicker mx-auto flex w-fit">Proof</p>
       <h2 class="mt-3 text-center text-2xl sm:text-3xl">What our clients say</h2>
@@ -320,7 +314,7 @@ const schema = [
           })
         }
       </div>
-      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+      <div class="mt-6 grid gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-2">
         {
           LOCATIONS.map((loc) => {
             const p = LOCATION_PROFILES[loc.id];
@@ -341,8 +335,8 @@ const schema = [
                   </a>
                 </header>
                 <ul class="mt-5 space-y-4">
-                  {reviews.slice(0, 3).map((r) => (
-                    <li class="relative rounded-xl bg-[var(--color-surface-alt)] p-5">
+                  {reviews.slice(0, 3).map((r, ri) => (
+                    <li class:list={['relative rounded-xl bg-[var(--color-surface-alt)] p-5', ri > 0 && 'max-sm:hidden']}>
                       <Icon
                         name="quote"
                         class="absolute right-4 top-4 h-7 w-7 text-[var(--color-brand-200)]"
@@ -397,35 +391,37 @@ const schema = [
   </QuoteBand>
 
   <!-- Latest answers: links the answer posts from the home page -->
-  <section class="pt-16">
+  <section class="pt-8 sm:pt-16">
     <div class="container-page">
       <LatestAnswers
         posts={latestPosts}
         heading="Plain answers to common insurance questions"
         intro="Short, honest answers from our Lee's Summit and Northland team."
         class=""
+        folded
+        id="home-answers"
       />
     </div>
   </section>
 
   <!-- FAQ — the live home FAQ, answers drafted and flagged for review -->
-  <section class="py-20">
+  <section class="py-10 sm:py-14 lg:py-20">
     <div class="container-page">
       <h2 class="text-2xl sm:text-3xl">Frequently asked questions</h2>
       <p class="prose-page mt-3 text-[var(--color-ink-soft)]">
         Please reach us at {CONTACT.email} if you cannot find an answer to your question.
       </p>
       <div class="mt-6">
-        <FaqBlock faqs={HOME_FAQ} heading={null} />
+        <FaqBlock faqs={HOME_FAQ} heading={null} initial={4} id="faq" />
       </div>
     </div>
   </section>
 
   <!-- Already a customer? Renewal and service path -->
-  <section class="bg-[var(--color-surface-alt)] py-20">
+  <section class="bg-[var(--color-surface-alt)] py-10 sm:py-14 lg:py-20">
     <div class="container-page">
       <div class="card grid items-center gap-8 overflow-hidden p-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div class="aspect-[4/3] lg:aspect-auto lg:h-full">
+        <div class="hidden aspect-[4/3] sm:block lg:aspect-auto lg:h-full">
           <img
             src={PHOTOS.agentOnPhone.src}
             srcset={PHOTOS.agentOnPhone.srcset}
@@ -442,7 +438,7 @@ const schema = [
           <p class="kicker">Existing clients</p>
           <h2 class="mt-3 text-2xl sm:text-3xl">Already a customer?</h2>
           <p class="mt-3 text-[var(--color-ink-soft)]">
-            Renewals, changes and claims go through us, not a national call centre.
+            Renewals, changes and claims go through us, not a national call center.
             Call or send a message and a person from this team will get back to you.
           </p>
           <div class="mt-7 flex flex-wrap gap-3">
@@ -458,7 +454,7 @@ const schema = [
   </section>
 
   <!-- Locations — NAP in body copy, not just the footer -->
-  <section class="relative isolate overflow-hidden bg-[var(--color-ink)] py-20 text-white">
+  <section class="relative isolate overflow-hidden bg-[var(--color-ink)] py-10 sm:py-14 lg:py-20 text-white">
     <div aria-hidden="true" class="dot-grid absolute inset-0 -z-10"></div>
     <Art kind="shield" class="absolute inset-y-0 right-0 -z-10 hidden h-full w-[60%] opacity-70 lg:block" />
     <div class="container-page">
