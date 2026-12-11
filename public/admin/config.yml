@@ -111,7 +111,7 @@ collections:
         label: Office hours
         file: src/content/data/hours.json
         format: json
-        description: 'Each office keeps its own hours. They show on the contact page, the footer, the office pages and to Google. Lee\'s Summit follows its Farmers agent page; Northland follows its Google profile.'
+        description: 'Each office keeps its own hours. They show on the contact page, the footer, the office pages and to Google. Lee''s Summit follows its Farmers agent page; Northland follows its Google profile.'
         fields:
           - label: Offices
             name: offices
