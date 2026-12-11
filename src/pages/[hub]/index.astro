@@ -126,6 +126,7 @@ const schema = [
   <Breadcrumbs trail={trail} />
 
   <SectionBand title={hub.h1} kicker="Ballentine Insurance Group, a Farmers-appointed agency" art={ART.hub[hub.slug]}>
+    {formIdsForHub(hub.slug).map((id) => <FormLink id={id} campaign={`hub-${hub.slug}-top`} dark class="mt-4" />)}
     <TrustStrip />
   </SectionBand>
 
@@ -230,14 +231,6 @@ const schema = [
         label={hub.title.replace(/ Insurance$/, '').toLowerCase()}
       />
     </section>
-
-    {
-      formIdsForHub(hub.slug).length > 0 && (
-        <div class="mt-4 space-y-1" data-form-links>
-          {formIdsForHub(hub.slug).map((id) => <FormLink id={id} campaign={`hub-${hub.slug}`} />)}
-        </div>
-      )
-    }
 
     {quoteTools.length > 0 && <QuoteOnline ids={quoteTools} />}
 

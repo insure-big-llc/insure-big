@@ -154,6 +154,7 @@ const schema = [
             {service.slug === 'workers-compensation' && <a href={formHref('workers-comp', service.slug)} class="btn btn-ghost-dark">Workers&rsquo; comp form (5 min)</a>}
             <a href="/contact" class="btn btn-ghost-dark">Talk to a person</a>
           </div>
+          {formIdsForLine(service.slug).includes('commercial-intake') && <FormLink id="commercial-intake" campaign={`${service.slug}-top`} dark class="mt-4" />}
           <TrustStrip />
         </header>
 
