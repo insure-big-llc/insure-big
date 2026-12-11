@@ -94,10 +94,11 @@ for (const m of partnersConfig.matchAll(blockRe)) {
   }
 }
 
-// QR code short addresses: /q/<slug> -> the real page, tagged with utm_source=qr. 302 so a
+// QR code short addresses: /q/<slug> -> the real page, tagged with utm_source=qr (and agent=<code> on an
+// agent's own codes, so the lead can be credited). 302 so a
 // destination can be changed later without reprinting. See src/config/qr.js.
-const { QR_TARGETS, qrDestination } = await import('../src/config/qr.js');
-for (const t of QR_TARGETS) redirectRules.push(`/q/${t.slug}    ${qrDestination(t)}    302`);
+const { QR_ALL, qrDestination } = await import('../src/config/qr.js');
+for (const t of QR_ALL) redirectRules.push(`/q/${t.slug}    ${qrDestination(t)}    302`);
 
 const redirectsPath = join(DIST, '_redirects');
 if (!existsSync(redirectsPath)) {

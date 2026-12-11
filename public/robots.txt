@@ -6,6 +6,7 @@
 # served with an HTTP 404, so it should be crawlable, not blocked — blocking it
 # is what allowed the soft-404 (HTTP 200 "Page Not Found") to go unnoticed.
 #
+# /q/ holds the QR code short addresses (302 to a tagged form), one set per agent. Not pages either.
 # /go/ holds the partner referral redirects (302 to other companies' sites). They are not pages, so they stay out of
 # the crawl; every group repeats the rule because a bot named below ignores the "*" group.
 #
@@ -15,6 +16,7 @@
 User-agent: *
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 # No /404 disallow — see note above.
 
@@ -23,14 +25,17 @@ Disallow: /go/
 User-agent: Googlebot
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 User-agent: Applebot
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 # AI crawlers are explicitly welcome. This is deliberate: website-scope.md §5 and
 # the AI-visibility work depend on answer engines being able to read the site.
@@ -38,33 +43,41 @@ Disallow: /go/
 User-agent: GPTBot
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 User-agent: Claude-User
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /go/
+Disallow: /q/
 
 Sitemap: https://insure-big.com/sitemap.xml
