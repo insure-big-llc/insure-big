@@ -475,6 +475,48 @@ for (const slug of ['home', 'auto']) {
     if (allFields('home-valuation').some((f) => ['fein', 'dob'].includes(f.name) || f.sensitive)) fail('home-valuation: it must not collect FEIN or date of birth');
   }
 
+  // 6e1b. The commercial insurance discovery form keeps the paper form's questions and follow up rules.
+  {
+    const base = {
+      businessName: 'Roe Mechanical LLC', street: '200 NE 91st St', city: 'Kansas City', state: 'MO', zip: '64155',
+      entityType: 'LLC', businessStartYear: '2015', ownerYears: '12', operations: 'Commercial HVAC service.',
+      annualRevenue: '900000', fullTime: '5', partTime: '2', payroll: '300000', has1099: 'No', claims5yr: 'No',
+      premises: 'Lease space', workAway: 'Yes', subcontractors: 'No', personalVehicles: 'No', ownedVehicles: 'No', work15ft: 'No',
+      fullName: 'Sam Roe', email: 'sam@roemech.com', phone: '8165550111', preferredContact: 'Call',
+    };
+    const good = validateSubmission('commercial-intake', base);
+    if (!good.ok) fail(`commercial-intake: a good form was rejected: ${JSON.stringify(good.errors)}`);
+    const needs = (extra, field, why) => { const r = validateSubmission('commercial-intake', { ...base, ...extra }); if (r.ok || !r.errors[field]) fail(`commercial-intake: ${why}`); };
+    if (validateSubmission('commercial-intake', { ...base, has1099: 'Yes', count1099: '6' }).clean.count1099 !== '6') fail('commercial-intake: 1099 contractors Yes must keep the approximate number');
+    needs({ has1099: 'Yes', count1099: 'many' }, 'count1099', 'the 1099 number must be digits');
+    needs({ claims5yr: 'Yes' }, 'claimsDetail', 'claims Yes must require the description');
+    needs({ operations: '' }, 'operations', 'the operations description is required');
+    needs({ premises: '' }, 'premises', 'own or lease is required');
+    needs({ phone: '' }, 'phone', 'the phone is required');
+    needs({ annualRevenue: 'lots' }, 'annualRevenue', 'revenue must be an amount');
+    needs({ yearBuilt: '1750' }, 'yearBuilt', 'a year built before 1800 must be refused');
+    if (validateSubmission('commercial-intake', { ...base, has1099: 'No', count1099: '40' }).clean.count1099 !== '') fail('commercial-intake: the 1099 count must be dropped when there are none');
+    const none = validateSubmission('commercial-intake', { ...base, premises: 'No physical location', yearBuilt: '1990', sqft: '4000', buildingValue: '500000', sprinkler: 'Yes', contentsValue: '9000' });
+    if (!none.ok || none.clean.yearBuilt !== '' || none.clean.sqft !== '' || none.clean.buildingValue !== '' || none.clean.sprinkler !== '' || none.clean.contentsValue !== '') fail('commercial-intake: building and contents answers must be dropped when there is no physical location');
+    const lease = validateSubmission('commercial-intake', { ...base, premises: 'Lease space', buildingValue: '500000', sqft: '4000' });
+    if (lease.clean.buildingValue !== '' || lease.clean.sqft !== '4000') fail('commercial-intake: a leased space keeps the building details but never the building value');
+    const own = validateSubmission('commercial-intake', { ...base, premises: 'Own building', buildingValue: '500000' });
+    if (own.clean.buildingValue !== '500000') fail('commercial-intake: an owned building keeps its value');
+    const home = validateSubmission('commercial-intake', { ...base, premises: 'Home-based business', contentsValue: '9000', sqft: '1200' });
+    if (home.clean.contentsValue !== '9000' || home.clean.sqft !== '') fail('commercial-intake: a home based business keeps contents but not building details');
+    const noVeh = validateSubmission('commercial-intake', { ...base, ownedVehicles: 'No', vehicles: '4', drivers: '3', trailers: 'Yes' });
+    if (noVeh.clean.vehicles !== '' || noVeh.clean.drivers !== '' || noVeh.clean.trailers !== '') fail('commercial-intake: the commercial auto answers must be dropped when the business owns no vehicles');
+    const veh = validateSubmission('commercial-intake', { ...base, ownedVehicles: 'Yes', vehicles: '4', drivers: '3' });
+    if (veh.clean.vehicles !== '4' || veh.clean.drivers !== '3') fail('commercial-intake: owned vehicles keeps the commercial auto answers');
+    if (validateSubmission('commercial-intake', { ...base, work15ft: 'No', work30ft: 'Yes' }).clean.work30ft !== '') fail('commercial-intake: 30 feet must be dropped unless work above 15 feet');
+    if (validateSubmission('commercial-intake', { ...base, subcontractors: 'No', subCois: 'Yes' }).clean.subCois !== '') fail('commercial-intake: the subcontractor certificate answer must be dropped without subcontractors');
+    if (validateSubmission('commercial-intake', { ...base, coverages: ['Umbrella'], coverageOther: 'Boat' }).clean.coverageOther !== '') fail('commercial-intake: the other coverage box must be dropped unless Other is ticked');
+    if (validateSubmission('commercial-intake', { ...base, coverages: ['Umbrella', 'Other'], coverageOther: 'Boat' }).clean.coverageOther !== 'Boat') fail('commercial-intake: the other coverage box is kept when Other is ticked');
+    if (!SERVICE_FORMS['commercial-intake'].upload) fail('commercial-intake: it must take the declarations pages and loss runs upload');
+    if (formSchema('commercial-intake').flatMap((s) => s.items).filter((i) => i.sensitive).map((i) => i.name).join() !== 'fein') fail('commercial-intake: only FEIN is sensitive');
+    if (allFields('commercial-intake').length < 55) fail('commercial-intake: fewer fields than the paper form had questions');
+  }
+
   // 6e2. The restaurant questionnaire keeps the Jotform's rules.
   {
     const base = {

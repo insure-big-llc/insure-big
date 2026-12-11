@@ -274,6 +274,158 @@ export const SERVICE_FORMS = {
     ],
   },
 
+  // ── Commercial insurance discovery form ─────────────────────────────────────
+  // From the agency's paper "BIG Commercial Insurance Discovery Form" (4 pages, about 70 questions), kept in
+  // the original order. Changes, all approved or implied by "the same as the other forms":
+  //   - Contact details come last, as on every other form (the paper had them first), and the lead needs a
+  //     name, a phone and an email so someone can call back.
+  //   - The address uses the standard street, city, state and ZIP boxes; the mailing address is one optional box.
+  //   - Follow ups show only when they apply: how many 1099 contractors, the claims detail, the location and
+  //     building questions (not for "no physical location"), the building value (only when the building is owned),
+  //     30 feet only after "above 15 feet", and the other coverage box.
+  //   - "If yes, how many?" business vehicles is dropped: the Commercial auto section asks the number of vehicles,
+  //     and shows only when the business owns vehicles.
+  //   - The producer notes section is for the customer to fill in here: "Biggest concern" and "Additional notes".
+  //   - The paper's "Please provide declarations pages and loss runs" is an upload.
+  //   - Most property and operations answers are optional: roughly is fine, and the agent confirms the rest.
+  'commercial-intake': {
+    id: 'commercial-intake',
+    label: 'Commercial insurance discovery',
+    blurb: 'A full commercial insurance review for your business.',
+    page: '/forms/commercial-intake',
+    route: 'commercial',
+    title: 'Commercial insurance discovery form',
+    intro:
+      'Tell us about your business and a licensed agent will review your commercial insurance needs and compare options across our carriers. It takes about ten minutes. Roughly is fine, and you can skip anything you do not know.',
+    consentNote:
+      'By sending this form you agree to be contacted by Ballentine Insurance Group by phone or email about your business insurance. Your information will never be sold or shared.',
+    upload: { label: 'Your current declarations pages and loss runs', hint: 'Optional. They help us quote faster and more accurately.' },
+    submitLabel: 'Send my business details',
+    success: {
+      title: 'Thank you. We have your business details.',
+      list: [
+        'A licensed agent reviews what you sent, usually the same business day.',
+        'We compare options across our carriers and come back with a recommendation, not just a price.',
+        'Nothing is bound and nothing is charged until you say yes.',
+      ],
+    },
+    steps: [
+      {
+        id: 'business',
+        title: 'Your business',
+        intro: 'The basics.',
+        fields: [
+          text('businessName', 'Business name', { required: true, autocomplete: 'organization', maxLength: 120, width: 'full' }),
+          text('dba', 'DBA or trade name', { hint: 'If different.', maxLength: 120, width: 'full' }),
+          ...address.map((f) => (f.name === 'street' ? { ...f, label: 'Business address' } : f)),
+          text('mailingAddress', 'Mailing address, if different', { maxLength: 200, width: 'full', hint: 'Street, city, state and ZIP.' }),
+          pick('entityType', 'Entity type', ['Sole Proprietor', 'Partnership', 'LLC', 'Corporation', 'Non-Profit', 'Other'], { required: true }),
+          { name: 'fein', label: 'FEIN', type: 'text', inputmode: 'numeric', maxLength: 10, placeholder: '12-3456789', pattern: 'fein', hint: 'Optional. Used only for quoting, never shared or published.', sensitive: true, width: 'half' },
+          { name: 'businessStartYear', label: 'Year the business started', type: 'text', required: true, inputmode: 'numeric', maxLength: 4, placeholder: '2018', pattern: 'year', width: 'half' },
+          num('ownerYears', 'Years the owner has been in the industry', { required: true, max: 80, placeholder: '12' }),
+          area('operations', 'Describe your business operations', { required: true, hint: 'What the business does day to day.' }),
+        ],
+      },
+      {
+        id: 'staffing',
+        title: 'Staffing',
+        intro: 'Revenue and staff. Roughly is fine.',
+        fields: [
+          money('annualRevenue', 'Projected annual revenue', { required: true, width: 'full' }),
+          num('fullTime', 'Full-time employees', { required: true, hint: '0 if none.' }),
+          num('partTime', 'Part-time employees', { required: true, hint: '0 if none.' }),
+          num('seasonal', 'Seasonal employees', { hint: 'Optional.' }),
+          money('payroll', 'Total estimated payroll', { required: true, width: 'full' }),
+          yn('has1099', 'Do you have any 1099 contractors?', { required: true }),
+          num('count1099', 'Approximately how many?', { showIf: whenYes('has1099') }),
+          yn('collectCois', 'Do you collect certificates of insurance?'),
+        ],
+      },
+      {
+        id: 'insurance',
+        title: 'Insurance',
+        intro: 'What you have now, and what has happened.',
+        fields: [
+          text('currentCarriers', 'Current carrier or carriers', { maxLength: 160, width: 'full', hint: 'Leave blank if this is new business.' }),
+          { name: 'policyExpires', label: 'Current policy expiration', type: 'date', pattern: 'date', width: 'half' },
+          yn('claims5yr', 'Any claims or losses in the past 5 years?', { required: true }),
+          area('claimsDetail', 'Please describe', { required: true, showIf: whenYes('claims5yr') }),
+        ],
+      },
+      {
+        id: 'property',
+        title: 'Property',
+        intro: 'About where you work. Skip anything you do not know.',
+        fields: [
+          pick('premises', 'Do you own or lease your space?', ['Own building', 'Lease space', 'Home-based business', 'No physical location'], { required: true, width: 'full' }),
+          text('locationAddress', 'Location address, if different from the business address', { maxLength: 200, width: 'full', showIf: { field: 'premises', in: ['Own building', 'Lease space', 'Home-based business'] } }),
+          { name: 'yearBuilt', label: 'Year built', type: 'text', inputmode: 'numeric', maxLength: 4, placeholder: '1998', pattern: 'yearbuilt', width: 'half', showIf: { field: 'premises', in: ['Own building', 'Lease space'] } },
+          num('sqft', 'Square footage', { max: 5000000, placeholder: '4500', showIf: { field: 'premises', in: ['Own building', 'Lease space'] } }),
+          pick('construction', 'Construction type', ['Frame', 'Joisted masonry', 'Non-combustible', 'Masonry non-combustible', 'Modified fire resistive', 'Fire resistive'], { width: 'full', showIf: { field: 'premises', in: ['Own building', 'Lease space'] } }),
+          num('stories', 'Number of stories', { max: 200, showIf: { field: 'premises', in: ['Own building', 'Lease space'] } }),
+          num('roofAge', 'Age of the roof, in years', { max: 150, hint: '0 if it is new.', showIf: { field: 'premises', in: ['Own building', 'Lease space'] } }),
+          many('updates', 'Any updates to', ['Roof', 'Electrical', 'Plumbing', 'HVAC'], { showIf: { field: 'premises', in: ['Own building', 'Lease space'] } }),
+          money('buildingValue', 'Building value', { hint: 'If you own it.', showIf: { field: 'premises', equals: 'Own building' } }),
+          money('contentsValue', 'Business personal property and contents', { showIf: { field: 'premises', in: ['Own building', 'Lease space', 'Home-based business'] } }),
+          money('inventoryValue', 'Inventory value', { showIf: { field: 'premises', in: ['Own building', 'Lease space', 'Home-based business'] } }),
+          yn('sprinkler', 'Sprinkler system?', { showIf: { field: 'premises', in: ['Own building', 'Lease space'] } }),
+          yn('burglarAlarm', 'Burglar alarm?', { showIf: { field: 'premises', in: ['Own building', 'Lease space', 'Home-based business'] } }),
+          yn('centralStation', 'Central station monitoring?', { showIf: { field: 'premises', in: ['Own building', 'Lease space', 'Home-based business'] } }),
+        ],
+      },
+      {
+        id: 'operations',
+        title: 'Operations',
+        intro: 'How the work is done.',
+        fields: [
+          yn('workAway', 'Do you perform work away from your premises?', { required: true }),
+          yn('subcontractors', 'Do you use subcontractors?', { required: true }),
+          yn('subCois', 'Do you require certificates of insurance from subcontractors?', { showIf: whenYes('subcontractors') }),
+          yn('personalVehicles', 'Do employees use personal vehicles for business purposes?', { required: true }),
+          yn('ownedVehicles', 'Does the business own any vehicles?', { required: true }),
+          many('activities', 'Does the business do any of these?', ['Manufacture products', 'Install products', 'Sell products', 'Import products', 'Provide professional services', 'Work on customer property'], { hint: 'Select all that apply.' }),
+          yn('work15ft', 'Any work above 15 feet?', { required: true }),
+          yn('work30ft', 'Do they work 30 feet or higher?', { showIf: whenYes('work15ft') }),
+          many('exposures', 'Any exposure to', ['Roofing', 'Electrical', 'Plumbing', 'Welding', 'Excavation', 'Heavy equipment', 'Chemicals'], { hint: 'Select all that apply.' }),
+        ],
+      },
+      {
+        id: 'auto',
+        title: 'Auto and comp',
+        intro: 'Commercial auto and workers\u2019 compensation. Only what applies to you.',
+        fields: [
+          heading('Commercial auto', { showIf: whenYes('ownedVehicles') }),
+          num('vehicles', 'Number of vehicles', { max: 5000, showIf: whenYes('ownedVehicles') }),
+          num('drivers', 'Number of drivers', { max: 5000, showIf: whenYes('ownedVehicles') }),
+          yn('over10k', 'Any vehicles over 10,000 pounds gross vehicle weight?', { showIf: whenYes('ownedVehicles') }),
+          yn('trailers', 'Any trailers?', { showIf: whenYes('ownedVehicles') }),
+          heading('Workers\u2019 compensation'),
+          area('employeeDuties', 'Describe employee duties', { hint: 'What the people who work for you do.' }),
+          yn('excludeOwners', 'Are there any owners to exclude?'),
+          yn('safetyProgram', 'Do you have a formal safety program?'),
+          yn('healthInsurance', 'Do you offer health insurance?'),
+        ],
+      },
+      {
+        id: 'finish',
+        title: 'Wrap up',
+        intro: 'So we know what matters most, and who to come back to.',
+        fields: [
+          many('coverages', 'Other coverages you are interested in', [
+            'Umbrella', 'Cyber liability', 'Professional liability', 'Employment practices liability', 'Crime or employee dishonesty',
+            'Inland marine, tools and equipment', 'Bonds', 'Directors and officers', 'Other',
+          ], { hint: 'Select all that apply.' }),
+          text('coverageOther', 'Which other coverage?', { maxLength: 120, width: 'full', showIf: { field: 'coverages', equals: 'Other' } }),
+          many('concern', 'What is your biggest concern?', ['Price', 'Coverage', 'A contract requirement', 'A certificate is needed', 'New business', 'Renewal shopping'], { hint: 'Select all that apply.' }),
+          area('comments', 'Additional notes'),
+          { name: 'fullName', label: 'Your name', type: 'text', required: true, autocomplete: 'name', maxLength: 100, width: 'full' },
+          ...contactFields(),
+          { name: 'preferredContact', label: 'Preferred contact method', type: 'radio', required: true, options: WC_CONTACT, width: 'full' },
+        ],
+      },
+    ],
+  },
+
   // ── Commercial restaurant insurance questionnaire ───────────────────────────
   // From the Jotform "Commercial Restaurant Insurance Questionnaire": 98 questions in 11
   // sections, kept in the original order with the original 14 rules. Changes, all approved:
