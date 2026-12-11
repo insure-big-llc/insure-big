@@ -149,6 +149,15 @@ const fullTitle = hasBrand ? title : `${title} ${BRAND_MARKER}`;
     <meta name="theme-color" content="#ffffff" />
 
     <Schema schema={schema} />
+    <!-- Agent credit: a QR code from an agent's flyer opens a page with ?agent=<code>. Remember a well formed code for this tab
+         only (no cookie, nothing personal), so a visitor who lands on one page and moves to a form keeps the credit.
+         The server decides whether the code belongs to an agent. -->
+    <script is:inline>
+      try {
+        var a = (new URLSearchParams(location.search).get('agent') || '').trim().toLowerCase();
+        if (/^[a-hjkmnp-z2-9]{4}$/.test(a)) sessionStorage.setItem('big_agent', a);
+      } catch (e) {}
+    </script>
   </head>
   <body class={hideCallBar ? 'no-call-bar' : undefined}>
     <a href="#main" class="skip-link sr-only">Skip to main content</a>
