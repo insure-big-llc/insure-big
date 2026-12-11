@@ -44,3 +44,5 @@
 # the soft-404 problem this rebuild is fixing.
 
 /news/premium-lock-for-auto /blog/premium-lock-for-auto 301
+/blog/independent-insurance-agents-lees-summit /blog/farmers-agent-lees-summit-compare-carriers 301
+/sitemap.website.xml /sitemap.xml 301

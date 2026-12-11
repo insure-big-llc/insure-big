@@ -10,14 +10,37 @@
  */
 import { FARMERS_INDEPENDENT } from '../config/site.js';
 import Icon from './Icon.astro';
+import GuideSection from './GuideSection.astro';
 
 const { variant = 'inline' } = Astro.props;
 const band = variant === 'band';
 ---
 
+{
+  band ? (
+    <section class="bg-[var(--color-surface-alt)] py-8 sm:py-12" aria-label="Farmers agency that compares other carriers">
+      <div class="container-page">
+        <GuideSection id="farmers-and-more" title={FARMERS_INDEPENDENT.heading} teaser={FARMERS_INDEPENDENT.short}>
+          <div class="prose-page max-w-3xl text-[var(--color-ink-soft)]">
+            {FARMERS_INDEPENDENT.body.map((p) => <p>{p}</p>)}
+          </div>
+          <p class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold">
+            <a href="/specialty/farmers-insurance" class="inline-flex min-h-11 items-center gap-1.5 underline">
+              Farmers insurance in Lee's Summit and Kansas City
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+            <a href="/get-a-quote" class="inline-flex min-h-11 items-center gap-1.5 underline">
+              Compare carriers for your quote
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          </p>
+        </GuideSection>
+      </div>
+    </section>
+  ) : (
 <section
   class:list={[
-    band ? 'bg-[var(--color-surface-alt)] py-16' : 'mt-10',
+    band ? 'bg-[var(--color-surface-alt)] py-8 sm:py-12' : 'mt-10',
   ]}
   aria-labelledby="farmers-independent-heading"
 >
@@ -44,3 +67,5 @@ const band = variant === 'band';
     </div>
   </div>
 </section>
+  )
+}

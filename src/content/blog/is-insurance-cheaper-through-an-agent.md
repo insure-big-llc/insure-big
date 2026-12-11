@@ -10,7 +10,7 @@ coverAlt: Illustration of two blank quote sheets under a magnifying glass with a
 draft: false
 ---
 
-Usually not more, and often less. The same carrier normally charges about the same for the same cover whether you buy direct or through an agent. An independent agent can also compare several carriers, and that is where the savings tend to come from. There are exceptions, so here is how to think about it.
+Usually not more, and often less. The same carrier normally charges about the same for the same cover whether you buy direct or through an agent. An agent who quotes several carriers can also compare them, and that is where the savings tend to come from. There are exceptions, so here is how to think about it.
 
 ## Why the price is usually the same
 
@@ -44,7 +44,7 @@ If your needs are simple and you already know the carrier and the cover you want
 
 ## Questions we have been asked
 
-**Does an independent agent only quote the cheapest carrier?**
+**Does an agent who compares carriers only quote the cheapest one?**
 
 No. We look at price, cover and service together. The cheapest quote is not always the right one, and we say so when it is not.
 

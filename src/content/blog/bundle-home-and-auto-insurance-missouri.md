@@ -29,7 +29,7 @@ Carriers reward customers who put more than one policy with them, because those 
 3. **Use the same limits and deductibles every time,** so you compare like with like.
 4. **Add it up,** and look at the premium, the deductibles and the service together.
 
-An independent agency can do this side by side. We quote the bundles and the separate options, and show you which is best for your situation.
+An agency that quotes more than one carrier can do this side by side. We quote the bundles and the separate options, and show you which is best for your situation.
 
 ## Think about umbrella insurance too
 

@@ -1,0 +1,36 @@
+---
+/**
+ * A folded section: the title and a one line teaser stay visible, the content opens on tap.
+ *
+ * Why: on a phone the full page runs to about 18 screens. The visitor needs the answer, the
+ * summary and a way to reach a quote; everything else sits one tap away. Native <details>, so it
+ * works without JavaScript and keeps the open and close glide the FAQ already has (global.css).
+ * The full content stays in the page for search engines and AI tools.
+ *
+ * `lgOpen`: a deferred script opens the section on wide screens, so a desktop visitor is not made
+ * to click. Without the script it simply starts folded. See ServiceGuide.astro for the script.
+ */
+import Icon from './Icon.astro';
+
+const { id, title, teaser, open = false, lgOpen = true, name = undefined } = Astro.props;
+---
+
+<details
+  id={id}
+  name={name}
+  open={open}
+  data-fold
+  data-lg-open={lgOpen ? '' : undefined}
+  class="group card scroll-mt-20 overflow-hidden px-5"
+>
+  <summary class="grid min-h-16 cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-4 py-3">
+    <h2 class="text-xl font-bold">{title}</h2>
+    <span class="row-span-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-50)] text-[var(--color-brand-700)] transition-transform duration-300 group-open:rotate-180">
+      <Icon name="chevron-down" class="h-4 w-4" stroke={2.25} />
+    </span>
+    {teaser && <span class="mt-0.5 block text-base leading-snug text-[var(--color-ink-soft)]">{teaser}</span>}
+  </summary>
+  <div class="pb-6 pt-1">
+    <slot />
+  </div>
+</details>

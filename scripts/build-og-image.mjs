@@ -26,7 +26,7 @@ const svg = `
   <rect width="1200" height="630" fill="#1a1a1a"/>
   <text x="520" y="280" font-family="Arial, sans-serif" font-size="46" font-weight="bold"
         fill="#ffffff">Ballentine Insurance Group</text>
-  <text x="520" y="332" font-family="Arial, sans-serif" font-size="25" fill="#d4d4d4">An independent agency in the Kansas City metro</text>
+  <text x="520" y="332" font-family="Arial, sans-serif" font-size="25" fill="#d4d4d4">A Farmers-appointed agency in the Kansas City metro</text>
   <text x="520" y="376" font-family="Arial, sans-serif" font-size="22" fill="#9c9c9c">Home · Auto · Business · Life · Specialty coverage</text>
   <text x="520" y="416" font-family="Arial, sans-serif" font-size="22" fill="#bd9b01">(816) 868-1787</text>
   <rect x="0" y="600" width="1200" height="30" fill="#bd9b01"/>

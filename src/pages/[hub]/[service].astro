@@ -12,6 +12,14 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import PartnerCta from '../../components/PartnerCta.astro';
 import QuoteCta from '../../components/QuoteCta.astro';
 import FaqBlock from '../../components/FaqBlock.astro';
+import ServiceGuide from '../../components/ServiceGuide.astro';
+import CarrierDirectory from '../../components/CarrierDirectory.astro';
+import CarrierLogoRow from '../../components/CarrierLogoRow.astro';
+import GuideSection from '../../components/GuideSection.astro';
+import StateRules from '../../components/StateRules.astro';
+import QuoteOnline from '../../components/QuoteOnline.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
+import { toolsForLine } from '../../config/quote-online.js';
 import CarrierStrip from '../../components/CarrierStrip.astro';
 import RelatedCoverage from '../../components/RelatedCoverage.astro';
 import RelatedPosts from '../../components/RelatedPosts.astro';
@@ -19,9 +27,10 @@ import MedicareNotice from '../../components/MedicareNotice.astro';
 import { partnerFor } from '../../config/partners.js';
 import { SPECIALTY_EXPLAINERS } from '../../config/specialty-explainers.js';
 import { HUBS, SERVICES, servicePath } from '../../config/services.js';
-import { SERVICE_CARRIERS } from '../../config/carriers.js';
+import { SERVICE_CARRIERS, CARRIER_BY_SLUG } from '../../config/carriers.js';
 import { QUOTE_URL, LOCATIONS } from '../../config/site.js';
-import { serviceSchema, faqSchema, breadcrumbSchema } from '../../lib/schema.js';
+import { factFor, FACTS_CHECKED, COVERAGE_DISCLAIMER, AGENCY_POSITION } from '../../config/carrier-facts.js';
+import { serviceSchema, faqSchema, breadcrumbSchema, carrierPageSchema } from '../../lib/schema.js';
 
 export function getStaticPaths() {
   return SERVICES.filter((s) => s.hub !== 'specialty').map((service) => {
@@ -65,12 +74,46 @@ const trail = [
   { name: service.name, path },
 ];
 
+/**
+ * Carrier directory content (answer first block, state rules, per product carriers, how
+ * we work, disclaimer). Only pages that define `carrierContent` in services.js render it,
+ * so every other service page is unchanged. See docs/carrier-content-plan.md.
+ *
+ * Each carrier named must have a fact for this line in carrier-facts.js. A missing fact
+ * stops the build here, so a carrier can never appear on a page without a source.
+ */
+const cc = service.carrierContent ?? null;
+/** Buyer's guide blocks (docs/content-quality-plan.md). Pages without `guide` keep the earlier layout. */
+const guide = cc && service.guide ? service.guide : null;
+const factLine = cc?.factLine ?? service.slug;
+const carrierGroups = (cc?.carrierGroups ?? []).map((group) => ({
+  ...group,
+  items: group.items.map((slug) => {
+    const fact = factFor(slug, factLine);
+    const carrier = CARRIER_BY_SLUG[slug];
+    if (!fact || !carrier) {
+      throw new Error(`${service.slug}: carrier "${slug}" has no "${factLine}" fact in src/config/carrier-facts.js`);
+    }
+    return { slug, name: carrier.display, ...fact };
+  }),
+}));
+const carrierItems = carrierGroups.flatMap((g) => g.items);
+
 const schema = [
   serviceSchema({
     name: service.name,
     description: service.metaDescription,
     path,
   }),
+  cc
+    ? carrierPageSchema({
+        path,
+        title: service.metaTitle,
+        description: service.metaDescription,
+        checkedIso: FACTS_CHECKED.iso,
+        carriers: carrierItems,
+      })
+    : null,
   faqSchema({ faqs: service.faq, path }),
   breadcrumbSchema(trail),
 ].filter(Boolean);
@@ -84,19 +127,20 @@ const schema = [
 >
   <Breadcrumbs trail={trail} />
 
-  <article class="container-page py-10 lg:py-14">
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <!-- Main column -->
-      <div>
-        <header>
-          <p class="kicker">
+  <article class="container-page py-10 lg:py-14" data-carrier-page={cc ? '' : undefined} data-guide={guide ? '' : undefined}>
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <!-- Main column. min-w-0 and the minmax(0,1fr) track stop wide content (the chip row) from stretching the page past the screen on a phone. -->
+      <div class="min-w-0">
+        <header class="hero-bg relative isolate overflow-hidden rounded-2xl p-6 text-white sm:p-8">
+          <div aria-hidden="true" class="dot-grid absolute inset-0 -z-10"></div>
+          <p class="kicker kicker-on-dark">
             {hub.title}
           </p>
           <h1 class="mt-3 text-3xl leading-tight tracking-tight sm:text-4xl">{service.h1}</h1>
-          <p class="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--color-ink-soft)]">
+          <p class="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">
             {service.blurb}
           </p>
-          <p class="mt-4 text-sm font-semibold">{service.areaLine ?? `${service.searchIntent.replace(/^./, (c) => c.toUpperCase())} — serving the Kansas City metro and communities throughout Missouri and Kansas.`}</p>
+          <p class="mt-4 text-base font-semibold">{service.areaLine ?? `${service.searchIntent.replace(/^./, (c) => c.toUpperCase())} — serving the Kansas City metro and communities throughout Missouri and Kansas.`}</p>
           <div class="mt-6 flex flex-wrap gap-3">
             {
               showPartnerLink ? (
@@ -105,16 +149,58 @@ const schema = [
                 <a href={startHref} class="btn btn-primary">{service.questionnaire ? 'Start the questionnaire' : 'Get a quote'}</a>
               )
             }
-            <a href="/contact" class="btn btn-secondary">Talk to a person</a>
+            <a href="/contact" class="btn btn-ghost-dark">Talk to a person</a>
           </div>
+          <TrustStrip />
         </header>
 
-        <div class="prose-page prose-checks mt-10">
-          <h2>What this coverage includes</h2>
-          <ul>
-            {service.covers.map((item) => <li>{item}</li>)}
-          </ul>
-        </div>
+        {
+          /* The direct answer, first thing under the H1. 40 to 60 words (the build checks it). */
+          cc && (
+            <section
+              class="mt-10 rounded-2xl border border-neutral-200 border-l-[4px] border-l-[var(--color-brand-500)] bg-[var(--color-surface-alt)] p-6"
+              aria-label="The short answer"
+            >
+              <p data-answer class="text-lg leading-relaxed">{cc.answer}</p>
+            </section>
+          )
+        }
+
+        {
+          guide && (
+            <>
+              <CarrierLogoRow groups={carrierGroups} />
+              <ServiceGuide part="nav" guide={guide} hasState={Boolean(cc?.stateRules)} />
+              <ServiceGuide part="top" guide={guide} />
+              {toolsForLine(service.slug).length > 0 && <QuoteOnline ids={toolsForLine(service.slug)} />}
+            </>
+          )
+        }
+
+        {
+          !guide && (
+            <div class="prose-page prose-checks mt-10">
+              <h2>{(cc && service.coversHeading) || 'What this coverage includes'}</h2>
+              <ul>
+                {service.covers.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          /* Local rules with a source and a date. Only verified items go in services.js. */
+          cc?.stateRules &&
+            (guide ? (
+              <div class="mt-3">
+                <GuideSection id="local" title={cc.stateRules.heading} teaser="Rules and facts, each with its source and date">
+                  <StateRules rules={cc.stateRules} bare />
+                </GuideSection>
+              </div>
+            ) : (
+              <StateRules rules={cc.stateRules} />
+            ))
+        }
 
         {
           service.callout && (
@@ -127,6 +213,8 @@ const schema = [
             </section>
           )
         }
+
+        {guide && <ServiceGuide part="mid" guide={guide} />}
 
         {
           /* ORIGINAL explanatory content (W3) — applies to the life-hub lines
@@ -142,11 +230,39 @@ const schema = [
         {isMedicare && <MedicareNotice slug={service.slug} />}
 
         {
-          carriers.length ? (
+          cc && !guide ? (
+            <section class="mt-14" data-carrier-section>
+              <h2 class="text-2xl">{cc.carrierHeading}</h2>
+              <p class="prose-page mt-3 text-[var(--color-ink-soft)]">{cc.carrierIntro}</p>
+              {carrierGroups.map((group) => (
+                <div class="mt-8">
+                  <h3 class="text-lg font-bold">{group.heading}</h3>
+                  <ul class="mt-3 space-y-3">
+                    {group.items.map((item) => (
+                      <li class="card p-4" data-carrier={item.slug}>
+                        <p class="text-base font-bold">{item.name}</p>
+                        <p class="mt-1 text-base leading-relaxed text-[var(--color-ink-soft)]">{item.note}</p>
+                        {item.state && item.state !== 'not stated' && (
+                          <p class="mt-1 text-base leading-relaxed text-[var(--color-ink-soft)]">States: {item.state}</p>
+                        )}
+                        <p class="mt-2 text-base">
+                          <a href={item.source} class="underline" rel="noopener" data-source>The carrier&rsquo;s own page</a>
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <p class="prose-page mt-6 text-[var(--color-ink-soft)]" data-facts-checked>
+                Carrier facts last checked <time datetime={FACTS_CHECKED.iso}>{FACTS_CHECKED.label}</time>, from each carrier&rsquo;s own website.
+                {cc.carrierNote ? ` ${cc.carrierNote}` : ''}
+              </p>
+            </section>
+          ) : !cc && carriers.length ? (
             <section class="mt-14">
               <h2 class="text-2xl">Carriers we place this with</h2>
               <p class="prose-page mt-3 text-[var(--color-ink-soft)]">
-                We are an independent agency, so we compare rather than steer. These
+                We have access to 50+ carriers, so we compare rather than steer. These
                 are the carriers we most often place this line with.
               </p>
               <CarrierStrip slugs={carriers} />
@@ -154,17 +270,48 @@ const schema = [
           ) : null
         }
 
-        <section class="mt-14 rounded-2xl bg-[var(--color-surface-alt)] p-6">
-          <h2 class="text-xl">Why work with an independent agency</h2>
-          <ul class="prose-page mt-4 space-y-3 text-[var(--color-ink-soft)]">
-            <li>We are not tied to a single carrier, so we can compare rather than steer.</li>
-            <li>One local team handles the quote, the policy and the claim.</li>
-            <li>We review your cover annually, so it keeps pace as your circumstances change.</li>
-          </ul>
-          <p class="mt-6">
-            <a href="/about" class="font-semibold underline">More about Ballentine Insurance Group</a>
-          </p>
-        </section>
+        {
+          cc?.howWeWork && guide ? (
+            <div class="mt-3">
+              <GuideSection id="how" title={cc.howWeWork.heading} teaser={`${cc.howWeWork.steps.length} steps, from your details to the options we recommend`}>
+                <div data-how-we-work>
+                  <ol class="list-decimal space-y-2 pl-6 text-[var(--color-ink-soft)]">
+                    {cc.howWeWork.steps.map((step) => <li class="text-base leading-relaxed">{step}</li>)}
+                  </ol>
+                  <p class="prose-page mt-5 text-[var(--color-ink-soft)]">{AGENCY_POSITION}</p>
+                  <p class="mt-4">
+                    <a href="/about" class="font-semibold underline">More about Ballentine Insurance Group</a>
+                  </p>
+                </div>
+              </GuideSection>
+            </div>
+          ) : cc?.howWeWork ? (
+            <section class="mt-14 rounded-2xl bg-[var(--color-surface-alt)] p-6" data-how-we-work>
+              <h2 class="text-xl">{cc.howWeWork.heading}</h2>
+              <ol class="mt-4 list-decimal space-y-2 pl-6 text-[var(--color-ink-soft)]">
+                {cc.howWeWork.steps.map((step) => <li class="text-base leading-relaxed">{step}</li>)}
+              </ol>
+              <p class="prose-page mt-5 text-[var(--color-ink-soft)]">{AGENCY_POSITION}</p>
+              <p class="mt-6">
+                <a href="/about" class="font-semibold underline">More about Ballentine Insurance Group</a>
+              </p>
+            </section>
+          ) : (
+            <section class="mt-14 rounded-2xl bg-[var(--color-surface-alt)] p-6">
+              <h2 class="text-xl">Why work with us</h2>
+              <ul class="prose-page mt-4 space-y-3 text-[var(--color-ink-soft)]">
+                <li>We can quote more than one carrier, so we compare rather than steer.</li>
+                <li>One local team handles the quote, the policy and the claim.</li>
+                <li>We review your cover annually, so it keeps pace as your circumstances change.</li>
+              </ul>
+              <p class="mt-6">
+                <a href="/about" class="font-semibold underline">More about Ballentine Insurance Group</a>
+              </p>
+            </section>
+          )
+        }
+
+        {guide && <div class="mt-3"><CarrierDirectory cc={cc} groups={carrierGroups} /></div>}
 
         <RelatedPosts service={service.slug} />
 
@@ -172,7 +319,16 @@ const schema = [
 
         {/* Memo point 2: the FAQ is the last block of every product page, so the
             question and answer pairs read as one clean closing section. */}
-        {service.faq?.length ? <FaqBlock faqs={service.faq} /> : null}
+        {service.faq?.length ? <FaqBlock faqs={service.faq} initial={guide ? 4 : null} id="faq" /> : null}
+
+        {
+          /* Draft wording until the client or their compliance contact approves it. See carrier-facts.js. */
+          cc && (
+            <aside class="mt-10 rounded-xl border border-neutral-200 p-5" data-disclaimer aria-label="Coverage disclaimer">
+              <p class="text-base leading-relaxed text-[var(--color-ink-soft)]">{COVERAGE_DISCLAIMER.text}</p>
+            </aside>
+          )
+        }
       </div>
 
       <!-- Sidebar: the form, sticky on desktop so it is always one click away -->

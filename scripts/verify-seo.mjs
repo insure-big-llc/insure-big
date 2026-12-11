@@ -543,7 +543,8 @@ for (const slug of SPECIALIST_SLUGS) {
   const f = join(DIST, 'specialty', `${slug}.html`);
   if (!existsSync(f)) { fail(`/specialty/${slug} missing`); continue; }
   const html = readFileSync(f, 'utf8');
-  if (!html.includes('Understanding')) {
+  // A page with the buyer's guide layout (data-partner-guide) carries its original content in the guide blocks.
+  if (!html.includes('Understanding') && !html.includes('data-partner-guide') && !html.includes('data-farmers-guide')) {
     fail(`/specialty/${slug}: missing the original explanatory section`);
   }
   if (!html.includes('<summary')) {
@@ -671,9 +672,11 @@ notes.push(`specialty pages: content floor checked for ${SPECIALIST_SLUGS.length
   }
 }
 // ── 18. Local intent, one carrier claim, entity links (16 Nov 2026) ──────────
-// From docs/seo-aeo-competitor-gap.md: the winners say the city and "independent" in
-// the title and headline, state ONE countable carrier claim, and tie their profiles to
-// one entity. These checks keep those wins from regressing.
+// From docs/seo-aeo-competitor-gap.md: the winners say the city in the title and headline,
+// state ONE countable carrier claim, and tie their profiles to one entity. These checks keep
+// those wins from regressing. 11 Dec 2026: Bret asked to drop the word "independent" so the
+// agency stays tied to Farmers, so the title, headline and first paragraph now say Farmers
+// and the city instead. docs/home-hero-and-farmers-page-plan.md has the reasoning.
 {
   const decodeAll = (s) => s.replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&rsquo;|&#8217;/g, "'");
   const read = (p) => (existsSync(join(DIST, p)) ? decodeAll(readFileSync(join(DIST, p), 'utf8')) : '');
@@ -681,11 +684,16 @@ notes.push(`specialty pages: content floor checked for ${SPECIALIST_SLUGS.length
   const h1Of = (h) => text((h.match(/<h1[\s\S]*?<\/h1>/) || [''])[0]).trim();
   const titleOf = (h) => (h.match(/<title>([^<]*)/) || [])[1] || '';
 
-  // Home: city and "independent" in the title and headline, quotable first paragraph.
+  // Home: city and Farmers in the title and headline, quotable first paragraph.
   const home = read('index.html');
-  if (!/Lee's Summit/.test(titleOf(home)) || !/independent/i.test(titleOf(home))) fail("/: the title must say independent and Lee's Summit");
-  if (!/Lee's Summit/.test(h1Of(home)) || !/Kansas City/.test(h1Of(home)) || !/independent/i.test(h1Of(home))) fail("/: the <h1> must say independent, Lee's Summit and Kansas City");
-  if (!/Farmers-appointed independent agency/.test(text(home))) fail('/: the first paragraph must say Farmers-appointed independent agency');
+  if (!/Lee's Summit/.test(titleOf(home)) || !/Farmers/.test(titleOf(home))) fail("/: the title must say Farmers and Lee's Summit");
+  if (!/Lee's Summit/.test(h1Of(home)) || !/Kansas City/.test(h1Of(home)) || !/Farmers/.test(h1Of(home))) fail("/: the <h1> must say Farmers, Lee's Summit and Kansas City");
+  if (!/Farmers-appointed agency/.test(text(home))) fail('/: the first paragraph must say Farmers-appointed agency');
+  // The hero must not drift back to filler or to a service area wider than Missouri and Kansas.
+  const heroText = text(home.slice(home.indexOf('<h1'), home.indexOf('<h1') + 3500));
+  for (const bad of [/\bMidwest\b/i, /comprehensive/i, /tailored/i, /unique needs/i, /exceptional/i, /competitive pric/i, /\bindependent\b/i]) {
+    if (bad.test(heroText)) fail(`/: the hero contains ${bad}. Keep the service area to Missouri and Kansas and avoid filler (docs/home-hero-and-farmers-page-plan.md)`);
+  }
 
   // Farmers page: local title and headline.
   const farmers = read('specialty/farmers-insurance.html');
@@ -700,9 +708,9 @@ notes.push(`specialty pages: content floor checked for ${SPECIALIST_SLUGS.length
     }
   }
 
-  // Farmers + independent explained on the home page, About and both offices.
+  // Farmers agency that also compares other carriers, explained on the home page, About and both offices.
   for (const p of ['index.html', 'about.html', 'lees-summit.html', 'northland.html']) {
-    if (!/Farmers agency and independent agency/.test(read(p))) fail(`/${p.replace(/\.html$/, '').replace(/^index$/, '')}: the Farmers and independent explanation is missing`);
+    if (!/Farmers agency that compares other carriers/.test(read(p))) fail(`/${p.replace(/\.html$/, '').replace(/^index$/, '')}: the Farmers and other carriers explanation is missing`);
   }
 
   // Entity links: each office ties to its own official Farmers agent page.
@@ -733,7 +741,7 @@ notes.push(`specialty pages: content floor checked for ${SPECIALIST_SLUGS.length
   const aboutHtml = read('about.html');
   if (!/#bret-ballentine/.test(aboutHtml)) fail('/about: the team entry for Bret must carry the shared Person @id');
 
-  notes.push('local intent: home and Farmers page carry the city and "independent"; one carrier claim (50+); Farmers and independent explained; offices tied to their Farmers pages');
+  notes.push('local intent: home and Farmers page carry the city and Farmers; one carrier claim (50+); Farmers and other carriers explained; offices tied to their Farmers pages');
 }
 
 // ── 13. Blog (spec 0004) ─────────────────────────────────────────────────────
@@ -803,7 +811,8 @@ if (!existsSync(blogIndexHtml)) {
 
 // ── 12.5. AISO schema and zero-click FAQs (scope 19 and 20) ─────────────────
 // The org node must carry Bret's broad capability phrases and the four
-// InsuranceProduct nodes. Every FAQ on a page must open with a short answer
+// product nodes (an Offer whose itemOffered is a Service; schema.org has no InsuranceProduct
+// type). Every FAQ on a page must open with a short answer
 // of 45 words or fewer, the zero-click pattern.
 {
   const homeHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
@@ -825,12 +834,12 @@ if (!existsSync(blogIndexHtml)) {
     }
     const offers = org.makesOffer ?? [];
     if (offers.length !== 4) {
-      fail(`org makesOffer must carry exactly 4 InsuranceProduct nodes, found ${offers.length}`);
+      fail(`org makesOffer must carry exactly 4 Offer nodes, found ${offers.length}`);
     } else {
       for (const name of ['Homeowners Insurance', 'Automobile Insurance', 'Life Insurance', 'Commercial Business Insurance']) {
-        if (!offers.some((o) => o['@type'] === 'InsuranceProduct' && o.name === name)) {
-          fail(`org makesOffer missing the InsuranceProduct "${name}"`);
-        }
+        const hit = offers.find((o) => o['@type'] === 'Offer' && o.itemOffered?.['@type'] === 'Service' && o.itemOffered.name === name);
+        if (!hit) fail(`org makesOffer missing an Offer with a Service "${name}"`);
+        else if (!hit.itemOffered.serviceType) fail(`org makesOffer Service "${name}" has no serviceType`);
       }
     }
 
@@ -892,7 +901,8 @@ for (const file of siteHtmlFiles) {
   for (const chunk of faqSections) {
     // The block has no nested sections, so its first </section> closes it.
     const section = chunk.split('</section>')[0];
-    const detailsCount = (section.match(/<details[\s>]/g) || []).length;
+    // The "More questions" wrapper (data-faq-more) is a folder, not a question.
+    const detailsCount = (section.match(/<details(?![^>]*data-faq-more)[\s>]/g) || []).length;
     const shorts = [...section.matchAll(/<p class="faq-short[^"]*"[^>]*>([\s\S]*?)<\/p>/g)].map((m) =>
       m[1].replace(/<[^>]+>/g, '').trim(),
     );

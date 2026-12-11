@@ -1,0 +1,151 @@
+---
+/**
+ * The Farmers Insurance page body (docs/home-hero-and-farmers-page-plan.md, section 7).
+ *
+ * Order: the short answer, an at a glance box, what Farmers offers in Missouri and Kansas (each
+ * card links to our own page and to Farmers' own page), how we work with Farmers and other carriers,
+ * when Farmers fits and when we check others, how Farmers describes saving money (no percentages),
+ * and Bret's agent profile folded at the end. Product names and facts come from Farmers' own
+ * pages, read December 2026; they are dated on the page and re-checked at each review.
+ */
+import ServiceGuide from './ServiceGuide.astro';
+import GuideSection from './GuideSection.astro';
+import FarmersAgentCard from './FarmersAgentCard.astro';
+import Icon from './Icon.astro';
+import { FACTS_CHECKED, AGENCY_POSITION } from '../config/carrier-facts.js';
+
+const { fg } = Astro.props;
+const chips = [
+  ['Overview', '#glance'],
+  ['What Farmers offers', '#offers'],
+  ['How we work', '#how'],
+  ['When it fits', '#fit'],
+  ['Savings', '#savings'],
+  ['Your agent', '#agent'],
+  ['Questions', '#faq'],
+];
+---
+
+<section
+  class="mt-10 rounded-2xl border border-neutral-200 border-l-[4px] border-l-[var(--color-brand-500)] bg-[var(--color-surface-alt)] p-6"
+  aria-label="The short answer"
+>
+  <p data-answer class="text-lg leading-relaxed">{fg.answer}</p>
+</section>
+
+<ServiceGuide part="nav" guide={{}} chips={chips} />
+
+<section class="mt-8 scroll-mt-20" id="glance" data-glance aria-labelledby="glance-h">
+  <h2 id="glance-h" class="title-accent text-2xl">At a glance</h2>
+  <dl class="mt-4 divide-y divide-neutral-200 rounded-2xl border border-neutral-200">
+    {
+      fg.glance.map((row) => (
+        <div class="grid gap-1 px-5 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
+          <dt class="text-base font-bold">{row.label}</dt>
+          <dd class="text-base leading-relaxed text-[var(--color-ink-soft)]">{row.text}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<div class="mt-10 space-y-3">
+  <GuideSection id="offers" title={fg.offers.heading} teaser={fg.offers.teaser} open>
+    <section data-offers>
+      <p class="prose-page text-[var(--color-ink-soft)]">{fg.offers.intro}</p>
+      <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+        {
+          fg.offers.cards.map((card) => (
+            <li class="rounded-xl border border-neutral-200 p-4" data-offer={card.slug}>
+              <h3 class="text-lg font-bold">{card.title}</h3>
+              <p class="mt-2 text-base leading-relaxed text-[var(--color-ink-soft)]">{card.text}</p>
+              <ul class="mt-3 space-y-1">
+                {card.links.map((l) => (
+                  <li class="text-base">
+                    <a
+                      href={l.url}
+                      class="inline-flex min-h-11 items-center underline"
+                      {...(l.url.startsWith('http') ? { rel: 'noopener', 'data-source': '' } : {})}
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="prose-page mt-5 text-[var(--color-ink-soft)]" data-facts-checked>
+        Farmers facts last checked <time datetime={FACTS_CHECKED.iso}>{FACTS_CHECKED.label}</time>, from Farmers&rsquo; own website. Product names and rules can change, so Farmers&rsquo; own page controls.
+      </p>
+    </section>
+  </GuideSection>
+
+  <GuideSection id="how" title="How we work with Farmers and other carriers" teaser="One agent, Farmers first if it fits, other carriers compared">
+    <div data-how-we-work>
+      <ol class="list-decimal space-y-2 pl-6 text-[var(--color-ink-soft)]">
+        {fg.how.steps.map((step) => <li class="text-base leading-relaxed">{step}</li>)}
+      </ol>
+      <p class="prose-page mt-5 text-[var(--color-ink-soft)]">{AGENCY_POSITION}</p>
+    </div>
+  </GuideSection>
+
+  <GuideSection id="fit" title={fg.fit.heading} teaser="Plain rules of thumb, with no claims about other companies">
+    <section data-fit>
+      <p class="prose-page text-[var(--color-ink-soft)]">{fg.fit.intro}</p>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-neutral-200 p-5">
+          <h3 class="text-lg">{fg.fit.goodHeading}</h3>
+          <ul class="mt-3 space-y-3">
+            {
+              fg.fit.good.map((item) => (
+                <li class="flex gap-3 text-base leading-relaxed">
+                  <span aria-hidden="true" class="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-50)] text-[var(--color-brand-700)]">
+                    <Icon name="check" class="h-3 w-3" stroke={2.5} />
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="rounded-xl border border-neutral-200 p-5">
+          <h3 class="text-lg">{fg.fit.checkHeading}</h3>
+          <ul class="mt-3 space-y-3">
+            {
+              fg.fit.check.map((item) => (
+                <li class="flex gap-3 text-base leading-relaxed">
+                  <span aria-hidden="true" class="mt-2 h-2 w-2 shrink-0 rounded-full bg-neutral-400" />
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+  </GuideSection>
+
+  <GuideSection id="savings" title={fg.savings.heading} teaser="What Farmers says, without a percentage we cannot stand behind">
+    <section data-savings>
+      <p class="prose-page text-[var(--color-ink-soft)]">{fg.savings.intro}</p>
+      <ul class="mt-4 list-disc space-y-2 pl-6 text-[var(--color-ink-soft)]">
+        {fg.savings.items.map((item) => <li class="text-base leading-relaxed">{item}</li>)}
+      </ul>
+      <ul class="mt-3">
+        {
+          fg.savings.sources.map((src) => (
+            <li class="text-base">
+              <a href={src.url} class="inline-flex min-h-11 items-center underline" rel="noopener" data-source>{src.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </GuideSection>
+
+  <GuideSection id="agent" title="Meet your Farmers agent" teaser="Bret Ballentine, with his official Farmers pages for each office">
+    <FarmersAgentCard bare />
+  </GuideSection>
+</div>

@@ -23,7 +23,7 @@ export const GET: APIRoute = () => {
 
   lines.push(`# ${SITE.name}`);
   lines.push('');
-  lines.push(`> ${SITE.tagline}. A Farmers-appointed independent insurance agency with offices in Downtown Lee's Summit and the Kansas City Northland, comparing ${SITE.carriersClaim} carriers.`);
+  lines.push(`> ${SITE.tagline}. A Farmers-appointed insurance agency with offices in Downtown Lee's Summit and the Kansas City Northland, comparing ${SITE.carriersClaim} carriers.`);
   lines.push('');
   lines.push(`**Business:** ${SITE.name} (${SITE.shortName})`);
   lines.push(`**Website:** ${SITE.url}/`);
@@ -83,7 +83,7 @@ export const GET: APIRoute = () => {
     `- [Client reviews](${absoluteUrl('/lees-summit')} and ${absoluteUrl('/northland')}): ${LOCATION_PROFILES['lees-summit'].rating.toFixed(1)} from ${LOCATION_PROFILES['lees-summit'].count} Google reviews at the Lee's Summit office, ${LOCATION_PROFILES.northland.rating.toFixed(1)} from ${LOCATION_PROFILES.northland.count} at the Northland office, reproduced in full on each office page.`,
   );
   lines.push(
-    `- [Coverage partners](${absoluteUrl('/coverage-partners')}): How we place specialty cover with partner programmes.`,
+    `- [Coverage partners](${absoluteUrl('/coverage-partners')}): How we place specialty cover with partner programs.`,
   );
   lines.push(
     `- [Areas we serve](${absoluteUrl('/areas-we-serve')}): The Kansas City metro communities, counties and states we serve from both offices.`,

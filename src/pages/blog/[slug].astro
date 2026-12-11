@@ -24,6 +24,18 @@ export function getStaticPaths() {
 
 const { post } = Astro.props;
 
+/**
+ * "In this article": every second level heading gets an id, and a post with three or more
+ * gets a row of jump links. The headings are already in the post; this only adds the anchors.
+ */
+const slugify = (t) => t.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const jumps = [];
+const bodyHtml = post.bodyHtml.replace(/<h2>([\s\S]*?)<\/h2>/g, (_m, inner) => {
+  const id = slugify(inner) || `section-${jumps.length + 1}`;
+  jumps.push({ id, label: inner.replace(/<[^>]+>/g, '') });
+  return `<h2 id="${id}" class="scroll-mt-20">${inner}</h2>`;
+});
+
 const path = `/blog/${post.slug}`;
 const trail = [
   { name: 'Home', path: '/' },
@@ -112,7 +124,24 @@ const schema = [
       )
     }
 
-    <div class="prose-page mt-8 max-w-3xl" set:html={post.bodyHtml} />
+    {
+      jumps.length >= 3 && (
+        <div class="mt-8 grid max-w-3xl grid-cols-[minmax(0,1fr)]">
+          <nav aria-label="In this article" class="min-w-0" data-article-jumps>
+            <p class="text-sm font-bold uppercase tracking-wide text-[var(--color-ink-muted)]">In this article</p>
+            <ul class="mt-2 flex gap-2 overflow-x-auto pb-2">
+              {jumps.map((j) => (
+                <li class="shrink-0">
+                  <a href={`#${j.id}`} class="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-neutral-300 px-4 text-base font-semibold hover:border-[var(--color-brand-500)]">{j.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      )
+    }
+
+    <div class="prose-page mt-6 max-w-3xl" set:html={bodyHtml} />
 
     {
       related && (

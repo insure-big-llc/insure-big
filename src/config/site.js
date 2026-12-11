@@ -123,6 +123,8 @@ export const LOCATIONS = [
     isPrimary: true,
     /** Bret's official Farmers agent page for this office (farmers.com). */
     farmersUrl: 'https://agents.farmers.com/mo/lees-summit/bret-ballentine/',
+    // Direct Google link for leaving a review, from Bret (11 Dec 2026).
+    reviewUrl: 'https://g.page/r/CaO-nlOetG2lEBM/review',
     /** The exact Google Business Profile name. ASCII hyphen. */
     listingName: 'Farmers Insurance - Bret Ballentine',
     phone: '(816) 868-1787',
@@ -145,6 +147,8 @@ export const LOCATIONS = [
     postalCity: 'Kansas City',
     isPrimary: false,
     farmersUrl: 'https://agents.farmers.com/mo/kansas-city/bret-ballentine/',
+    // Direct Google link for leaving a review, from Bret (11 Dec 2026).
+    reviewUrl: 'https://g.page/r/CXfn-wLLdR3vEAI/review',
     /** The exact Google Business Profile name. ASCII hyphen. */
     listingName: 'Farmers Insurance - Bret Ballentine',
     phone: '(816) 867-0761',
@@ -229,18 +233,18 @@ export const FARMERS_AGENT = {
 };
 
 /**
- * Farmers agent and independent agency, explained once. Every figure and claim here
+ * Farmers agent that also compares other carriers, explained once. Every figure and claim here
  * comes from the agency's own pages and Bret's Farmers profile: appointed Farmers
  * agent (over 5 years per his Farmers page), Farmers named on both office listings,
  * appointments with 50+ carriers (Bret, 16 Nov 2026). Nothing is added beyond that.
  * The answer a customer is really asking is "which carriers can quote MY cover?"
  */
 export const FARMERS_INDEPENDENT = {
-  kicker: 'Farmers and independent',
-  heading: 'Farmers agency and independent agency: how does that work?',
-  short: `We are appointed with Farmers Insurance, and we are independent, with appointments across ${SITE.carriersClaim} carriers. So we can quote Farmers directly and still tell you when another carrier is the better fit.`,
+  kicker: 'Farmers and more carriers',
+  heading: 'Farmers agency that compares other carriers: how does that work?',
+  short: `We are appointed with Farmers Insurance, and we also have access to ${SITE.carriersClaim} carriers. So we can quote Farmers directly and still tell you when another carrier is the better fit.`,
   body: [
-    "Bret Ballentine is an appointed Farmers agent, and the Farmers name is on both of our office listings. On top of Farmers, the agency holds appointments with other carriers, so for each quote we compare rather than steer you to one company.",
+    "Bret Ballentine is an appointed Farmers agent, and the Farmers name is on both of our office listings. On top of Farmers, we place cover with other carriers, directly or through partners, so for each quote we compare rather than steer you to one company.",
     "Which carriers can quote you depends on the type of cover and your details. Ask us. It is a fair question, and we answer it before you decide anything.",
   ],
 };

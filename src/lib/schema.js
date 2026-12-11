@@ -1,4 +1,4 @@
-﻿/**
+/**
  * JSON-LD node builders. website-scope.md §5.2.
  *
  * Pages pass the result of one of these into <Schema schema={...} />, so every
@@ -284,6 +284,35 @@ export function webPageSchema({ path, title, description }) {
     url: absoluteUrl(path),
     isPartOf: { '@id': `${SITE.url}/#website` },
     inLanguage: 'en-US',
+  };
+}
+
+/**
+ * WebPage node for a page built from carrier facts (the carrier directory content).
+ *
+ * `dateModified` and `lastReviewed` state when the carrier facts were last read, so the
+ * freshness is machine readable. `mentions` names the carriers the page discusses. It is
+ * deliberately NOT `Offer` or `itemOffered`: `mentions` says "this page talks about X"
+ * and makes no claim that the agency sells X, which is the compliance line for carrier
+ * lists (the agency places some lines with some carriers, and never claims every one).
+ */
+export function carrierPageSchema({ path, title, description, checkedIso, carriers }) {
+  const seen = new Set();
+  const mentions = carriers
+    .filter((c) => (seen.has(c.name) ? false : seen.add(c.name)))
+    .map((c) => ({ '@type': 'Organization', name: c.name, url: new URL(c.source).origin }));
+  return {
+    '@type': 'WebPage',
+    '@id': `${absoluteUrl(path)}#webpage`,
+    name: title,
+    description,
+    url: absoluteUrl(path),
+    isPartOf: { '@id': `${SITE.url}/#website` },
+    inLanguage: 'en-US',
+    about: { '@id': `${absoluteUrl(path)}#service` },
+    dateModified: checkedIso,
+    lastReviewed: checkedIso,
+    mentions,
   };
 }
 

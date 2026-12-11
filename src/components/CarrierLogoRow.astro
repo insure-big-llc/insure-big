@@ -1,0 +1,44 @@
+---
+/**
+ * A short row of carrier logos near the top of a page, with a "+N more" link to the full list.
+ * Trust cue only. The full list, notes and sources are in the carrier section further down.
+ * Wording stays "on our panel that publicly offer", so a logo never implies a carrier will quote
+ * every customer.
+ */
+import { CARRIER_BY_SLUG } from '../config/carriers.js';
+import { logoClass } from '../lib/carrier-logo.js';
+
+const { groups, max = 6, label = 'Carriers on our panel include' } = Astro.props;
+const all = [...new Map(groups.flatMap((g) => g.items).map((i) => [i.slug, i])).values()];
+const withLogo = all.filter((i) => CARRIER_BY_SLUG[i.slug]?.logo);
+const shown = withLogo.slice(0, max);
+const more = all.length - shown.length;
+---
+
+{
+  shown.length > 0 && (
+    <div class="mt-6" data-logo-row>
+      <p class="text-sm font-bold uppercase tracking-wide text-[var(--color-brand-700)]">{label}</p>
+      <ul class="mt-2 flex flex-wrap items-center gap-2">
+        {shown.map((c) => (
+          <li class="flex h-14 w-24 items-center justify-center rounded-xl border border-neutral-200 bg-white p-2" title={c.name}>
+            <img
+              src={`/carriers/${CARRIER_BY_SLUG[c.slug].logo}`}
+              alt={`${c.name} logo`}
+              width="160"
+              height="64"
+              loading="lazy"
+              decoding="async"
+              class:list={[logoClass(c.slug), 'opacity-80 grayscale transition duration-200 hover:opacity-100 hover:grayscale-0']}
+            />
+          </li>
+        ))}
+        {more > 0 && (
+          <li>
+            <a href="#carriers" data-chip class="inline-flex min-h-11 items-center rounded-full px-3 text-base font-semibold underline">+{more} more</a>
+          </li>
+        )}
+      </ul>
+    </div>
+  )
+}

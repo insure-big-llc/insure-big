@@ -18,7 +18,8 @@ import { join } from 'node:path';
 import { QUOTE_FORMS, FORMS, allFields, validateSubmission, validateField, validateFields, isVisible, formSchema, allowedOrigin, formatPhone, CONSENT } from '../src/config/forms.js';
 import { SERVICE_FORMS } from '../src/config/forms-service.js';
 import { handleLead } from '../src/lib/lead-handler.js';
-import { QR_TARGETS, qrShortUrl, qrDestination } from '../src/config/qr.js';
+import { QR_TARGETS, QR_ALL, qrShortUrl, qrDestination, qrFile } from '../src/config/qr.js';
+import { AGENTS, AGENT_CODE_RE, agentByCode } from '../src/config/agents.js';
 import jsQR from 'jsqr';
 import sharp from 'sharp';
 
@@ -125,6 +126,43 @@ const run = async (req, plan = [200], extra = {}) => {
   return { res, calls: f.calls };
 };
 const lead = { formType: 'personal', renderedAt: T0 - 60_000, consent: true, pageFrom: '/personal-insurance/home', utm_source: 'google', ...goodPersonal };
+
+// Agent credit: registry sanity, and what the handler does with a code.
+{
+  const seenIds = new Set();
+  const seenCodes = new Set();
+  const slugs = new Set(QR_TARGETS.map((q) => q.slug));
+  for (const a of AGENTS) {
+    if (!a.id || !a.name) fail('agents: every agent needs an id and a name');
+    if (seenIds.has(a.id)) fail(`agents: duplicate id "${a.id}"`);
+    if (seenCodes.has(a.code)) fail(`agents: duplicate code "${a.code}"`);
+    seenIds.add(a.id);
+    seenCodes.add(a.code);
+    if (!AGENT_CODE_RE.test(a.code)) fail(`agents: the code for ${a.id} must be 4 characters from a-h j k m n p-z 2-9`);
+    if (slugs.has(a.code)) fail(`agents: the code "${a.code}" clashes with a QR address`);
+  }
+  if (agentByCode(' ' + AGENTS[0].code.toUpperCase() + ' ')?.id !== AGENTS[0].id) fail('agents: a code must be found whatever its case and spaces');
+  for (const bad of ['', 'nope', AGENTS[0].id, 'zzzz', '0000', null, undefined, 42, AGENTS[0].code + 'x']) {
+    if (agentByCode(bad)) fail(`agents: "${bad}" must not credit anyone`);
+  }
+
+  const first = AGENTS[0];
+  const credited = await run(post({ ...lead, agent: first.code }));
+  const cs = credited.calls[0] && JSON.parse(credited.calls[0].init.body);
+  if (credited.res.status !== 200 || cs?.meta?.agent?.id !== first.id || cs?.meta?.agent?.name !== first.name) fail('agent: a known code must be credited by id and name');
+  if (cs && (cs.meta.agentRaw !== '' || JSON.stringify(cs.lead).includes(first.code))) fail('agent: a known code must not leak into the lead fields or the raw field');
+  if (cs && cs.meta.agent && Object.keys(cs.meta.agent).sort().join() !== 'id,name') fail('agent: only the id and name go to n8n, never the code or a webhook');
+
+  for (const wrong of ['dillon', 'ZZZZ', 'x'.repeat(40)]) {
+    const r = await run(post({ ...lead, agent: wrong }));
+    const s = r.calls[0] && JSON.parse(r.calls[0].init.body);
+    if (r.res.status !== 200 || r.calls.length !== 1) fail(`agent: a wrong code "${wrong.slice(0, 8)}" must not stop the lead`);
+    if (s && (s.meta.agent !== null || s.meta.agentRaw !== wrong.slice(0, 12))) fail(`agent: a wrong code "${wrong.slice(0, 8)}" must credit nobody and be kept short as raw`);
+  }
+  const none = await run(post(lead));
+  const ns = none.calls[0] && JSON.parse(none.calls[0].init.body);
+  if (!ns || ns.meta.agent !== null || ns.meta.agentRaw !== '') fail('agent: no code must mean no credit and an empty raw value');
+}
 
 {
   const ok = await run(post(lead));
@@ -529,14 +567,16 @@ for (const slug of ['home', 'auto']) {
 {
   const redirects = existsSync(join(DIST, '_redirects')) ? readFileSync(join(DIST, '_redirects'), 'utf8') : '';
   const slugs = new Set();
-  for (const target of QR_TARGETS) {
+  for (const target of QR_ALL) {
     if (slugs.has(target.slug)) fail(`qr: duplicate slug "${target.slug}"`);
     slugs.add(target.slug);
     const want = qrShortUrl(target);
     for (const ext of ['png', 'svg']) {
-      if (!existsSync(join(DIST, 'qr', `${target.slug}.${ext}`))) fail(`qr: dist/qr/${target.slug}.${ext} is missing (run npm run qr)`);
+      if (!existsSync(join(DIST, 'qr', `${qrFile(target)}.${ext}`))) fail(`qr: dist/qr/${qrFile(target)}.${ext} is missing (run npm run qr)`);
     }
-    const png = join(DIST, 'qr', `${target.slug}.png`);
+    if (target.agent && !qrDestination(target).includes(`agent=${target.agentCode}`)) fail(`qr: ${target.slug} does not carry its agent code`);
+    if (!target.agent && qrDestination(target).includes('agent=')) fail(`qr: the agency's own ${target.slug} must not carry an agent code`);
+    const png = join(DIST, 'qr', `${qrFile(target)}.png`);
     if (existsSync(png)) {
       const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       const decoded = jsQR(new Uint8ClampedArray(data), info.width, info.height);
@@ -547,7 +587,25 @@ for (const slug of ['home', 'auto']) {
     if (!redirects.includes(rule)) fail(`qr: the redirect for /q/${target.slug} is missing from _redirects`);
     if (!existsSync(join(DIST, (target.path === '/' ? 'index' : target.path.replace(/^\//, '').split('?')[0]) + (target.path === '/' ? '.html' : '.html')))) fail(`qr: the target ${target.path} is not a built page`);
   }
-  notes.push(`${QR_TARGETS.length} QR codes decode to their short address and redirect (302) to a tagged, built page`);
+  notes.push(`${QR_ALL.length} QR codes (${QR_TARGETS.length} for the agency, ${QR_ALL.length - QR_TARGETS.length} for ${AGENTS.length} agents) decode to their short address and redirect (302) to a tagged, built page`);
+}
+
+// AgencyZoom webhook addresses are secrets: they live only in the n8n Settings nodes, never in the site or its source.
+{
+  const hits = [];
+  const walk = (dir) => {
+    if (!existsSync(dir)) return;
+    for (const name of readdirSync(dir)) {
+      const f = join(dir, name);
+      if (statSync(f).isDirectory()) walk(f);
+      else if (/\.(html|js|mjs|json|txt|xml|css|astro|ts|mts|md)$/.test(name) && /agencyzoom\.com\/v1\/api\/lead\/webhook/i.test(readFileSync(f, 'utf8'))) hits.push(f);
+    }
+  };
+  walk(DIST);
+  walk(new URL('../src/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+  walk(new URL('../netlify/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+  if (hits.length) fail(`an AgencyZoom webhook address appears in the site files: ${hits.map((h) => h.split(/[\\/]/).slice(-2).join('/')).join(', ')}`);
+  notes.push('no AgencyZoom webhook address in the built site or its source');
 }
 
 if (errors.length) {

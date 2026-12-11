@@ -20,7 +20,8 @@ import { publishedPosts } from '../lib/blog-posts.js';
 import { SITE, LOCATIONS, CONTACT, absoluteUrl } from '../config/site.js';
 import { HUBS, SERVICES, SPECIALTY_GROUP, servicePath } from '../config/services.js';
 import { GOOGLE_REVIEWS, CUSTOMER_REVIEWS } from '../config/reviews.js';
-import { CARRIERS } from '../config/carriers.js';
+import { CARRIERS, CARRIER_BY_SLUG } from '../config/carriers.js';
+import { CARRIER_FACTS, FACTS_CHECKED } from '../config/carrier-facts.js';
 
 export const prerender = true;
 
@@ -33,16 +34,15 @@ export const GET: APIRoute = () => {
 
   h(1, SITE.name);
   out.push(
-    `> ${SITE.tagline}. An independent insurance agency serving the Kansas City metro area.`,
+    `> ${SITE.tagline}. A Farmers-appointed insurance agency serving the Kansas City metro area.`,
     '',
   );
 
   h(2, 'About the agency');
   out.push(
     clean(`${SITE.name} (${SITE.shortName}) was founded in ${SITE.founded} by Bret Ballentine in
-    ${SITE.foundedWhere}. It is an independent insurance agency, which means it holds
-    appointments with multiple insurance carriers and compares them rather than
-    representing only one. The agency works with individuals, families and businesses.`),
+    ${SITE.foundedWhere}. It is a Farmers-appointed insurance agency that also has access to multiple
+    insurance carriers and compares them rather than representing only one. The agency works with individuals, families and businesses.`),
     '',
     clean(`It is a Farmers Insurance agency (Bret Ballentine is an appointed Farmers agent, and
     the Farmers name is on both office listings) and also holds appointments with
@@ -124,6 +124,42 @@ export const GET: APIRoute = () => {
     out.push(`- ${c.display}`);
   }
   out.push('');
+
+  // Carrier facts by line, from the same file the pages use (src/config/carrier-facts.js).
+  // Careful wording: a carrier's own site names the product. That is not a promise that the
+  // agency places it, that it is sold in a given state, or that any customer qualifies.
+  h(2, 'Which carriers name which lines');
+  out.push(
+    clean(`Carriers on the agency's panel that publicly offer each line, according to each carrier's own
+    website, last checked ${FACTS_CHECKED.label}. A carrier naming a product does not mean every customer
+    qualifies or that it is sold in every state. Cover is subject to underwriting.`),
+    '',
+  );
+  const lineSet = new Map<string, { slug: string; name: string; source: string }[]>();
+  for (const [slug, v] of Object.entries(CARRIER_FACTS) as [string, any][]) {
+    for (const [line, fact] of Object.entries(v.lines) as [string, any][]) {
+      if (!lineSet.has(line)) lineSet.set(line, []);
+      lineSet.get(line)!.push({ slug, name: CARRIER_BY_SLUG[slug].display, source: fact.source });
+    }
+  }
+  const lineTitle = (line: string) =>
+    SERVICES.find((x) => x.slug === line)?.name ??
+    ({
+      'industry-faith-nonprofit': 'Industry: churches, nonprofits, schools and youth programs',
+      'industry-contractors': 'Industry: contractors and trades',
+      'industry-restaurants-retail': 'Industry: restaurants, shops and food businesses',
+      'industry-manufacturing': 'Industry: manufacturers',
+      'industry-real-estate': 'Industry: real estate and property owners',
+      'industry-offices': 'Industry: consultants and professional offices',
+      'industry-farm': 'Industry: farms and ranches',
+      'industry-dealers-trucking': 'Industry: dealers and trucking',
+    } as Record<string, string>)[line] ??
+    line;
+  for (const [line, list] of lineSet) {
+    h(3, lineTitle(line));
+    for (const c of list.sort((a, b) => a.name.localeCompare(b.name))) out.push(`- ${c.name}: ${c.source}`);
+    out.push('');
+  }
 
   h(2, 'Client reviews');
   out.push(

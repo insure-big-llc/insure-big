@@ -20,6 +20,7 @@ import FarmersIndependent from '../components/FarmersIndependent.astro';
 import { SITE, LOCATIONS, CONTACT, PHOTOS, absoluteUrl, mapEmbedUrl } from '../config/site.js';
 import { HUBS, SERVICES } from '../config/services.js';
 import { LOCATION_PROFILES } from '../config/reviews.js';
+import ReviewCard from '../components/ReviewCard.astro';
 import { breadcrumbSchema, webPageSchema, locationReviewsSchema } from '../lib/schema.js';
 
 export function getStaticPaths() {
@@ -41,7 +42,7 @@ const LOCAL = {
     heading: "Insurance in Lee's Summit, Missouri",
     metaTitle: "Insurance Agency in Lee's Summit | Ballentine Insurance Group",
     metaDescription:
-      "Independent, Farmers-appointed insurance agency in Downtown Lee's Summit since 2018. Home, auto, business and life from 50+ carriers. (816) 868-1787.",
+      "Farmers-appointed insurance agency in Downtown Lee's Summit since 2018. Home, auto, business and life from 50+ carriers. (816) 868-1787.",
     lead: `Ballentine Insurance Group began here. Bret Ballentine founded the agency in ${SITE.founded} in Downtown Lee's Summit, and this is still where the team works from.`,
     body: [
       "If you live in Lee's Summit, you are likely insuring a home that has appreciated faster than its rebuild cost, two or more vehicles, and possibly a business you run from the same address. Those are the conversations we have every week.",
@@ -53,7 +54,7 @@ const LOCAL = {
     heading: 'Insurance in the Kansas City Northland',
     metaTitle: 'Northland Kansas City Insurance | Ballentine Insurance Group',
     metaDescription:
-      `Independent, Farmers-appointed insurance agency on NE 91st Street in the Kansas City Northland. Home, auto, business and life from 50+ carriers. ${LOCATIONS.find((l) => l.id === 'northland').phone}.`,
+      `Farmers-appointed insurance agency on NE 91st Street in the Kansas City Northland. Home, auto, business and life from 50+ carriers. ${LOCATIONS.find((l) => l.id === 'northland').phone}.`,
     lead:
       'Our Northland office on NE 91st Street serves clients across the northern corridor — from the river up through Gladstone, Liberty and beyond.',
     body: [
@@ -75,6 +76,10 @@ const copy = LOCAL[loc.id];
 const profile = LOCATION_PROFILES[loc.id];
 // Newest first, up to 30 shown. The full list stays on Google (the link below).
 const officeReviews = profile.reviews.slice(0, 30);
+/** Reviews shown before the fold. The rest stay in the page, in a closed section, so crawlers and AI tools still read them all. */
+const SHOWN_REVIEWS = 3;
+/** The Google link for leaving a review. Set `reviewUrl` on the office in site.js to a Business Profile review link; until then the Maps profile opens, where the review button is. */
+const reviewUrl = loc.reviewUrl ?? loc.mapLink;
 
 const schema = [
   webPageSchema({
@@ -218,32 +223,32 @@ const isPrimary = loc.isPrimary;
                 Read them on Google<span class="sr-only"> (opens Google Maps)</span>
               </a>
             </p>
+            <p class="mt-3">
+              <a
+                href={reviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+                data-review-link
+              >
+                Leave a review on Google<span class="sr-only"> (opens Google in a new tab)</span>
+              </a>
+            </p>
             <ul class="mt-5 grid gap-4 md:grid-cols-2">
-              {
-                officeReviews.map((r) => (
-                  <li class="card relative p-5">
-                    <Stars class="h-3.5 w-3.5" count={r.rating} />
-                    <span class="sr-only">{r.rating} out of 5 stars</span>
-                    <p class="mt-2 text-sm leading-relaxed text-[var(--color-ink-soft)]">
-                      &ldquo;{r.text}&rdquo;
-                    </p>
-                    <p class="mt-2 text-xs font-semibold">
-                      {r.author}
-                      <span class="font-normal text-[var(--color-ink-muted)]">
-                        {' '}
-                        — {r.dateText}
-                      </span>
-                    </p>
-                    {r.response && (
-                      <p class="mt-2 rounded bg-[var(--color-surface-alt)] p-2 text-xs text-[var(--color-ink-soft)]">
-                        <span class="font-semibold">Response from Ballentine Insurance Group:</span>{' '}
-                        {r.response}
-                      </p>
-                    )}
-                  </li>
-                ))
-              }
+              {officeReviews.slice(0, SHOWN_REVIEWS).map((r) => <ReviewCard r={r} />)}
             </ul>
+            {
+              officeReviews.length > SHOWN_REVIEWS && (
+                <details class="group mt-4" data-more-reviews>
+                  <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-base font-semibold underline">
+                    Show {officeReviews.length - SHOWN_REVIEWS} more reviews
+                  </summary>
+                  <ul class="mt-4 grid gap-4 md:grid-cols-2">
+                    {officeReviews.slice(SHOWN_REVIEWS).map((r) => <ReviewCard r={r} />)}
+                  </ul>
+                </details>
+              )
+            }
           </div>
         </section>
       </div>

@@ -13,12 +13,19 @@ import SectionBand from '../../components/SectionBand.astro';
 import QuoteCta from '../../components/QuoteCta.astro';
 import CarrierStrip from '../../components/CarrierStrip.astro';
 import FaqBlock from '../../components/FaqBlock.astro';
-import RelatedCoverage from '../../components/RelatedCoverage.astro';
 import LatestAnswers from '../../components/LatestAnswers.astro';
 import { publishedPosts } from '../../lib/blog-posts.js';
 import Icon from '../../components/Icon.astro';
+import ServiceGuide from '../../components/ServiceGuide.astro';
+import GuideSection from '../../components/GuideSection.astro';
+import CarrierLogoRow from '../../components/CarrierLogoRow.astro';
+import QuoteOnline from '../../components/QuoteOnline.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
+import { toolsForHub } from '../../config/quote-online.js';
+import { logoClass } from '../../lib/carrier-logo.js';
 import { HUBS, SERVICES, HUB_FAQ } from '../../config/services.js';
-import { SERVICE_CARRIERS } from '../../config/carriers.js';
+import { SERVICE_CARRIERS, CARRIER_BY_SLUG } from '../../config/carriers.js';
+import { CARRIER_FACTS, factFor, FACTS_CHECKED, COVERAGE_DISCLAIMER, AGENCY_POSITION } from '../../config/carrier-facts.js';
 import { ART } from '../../config/site.js';
 import { webPageSchema, faqSchema, breadcrumbSchema } from '../../lib/schema.js';
 
@@ -31,6 +38,7 @@ const children = SERVICES.filter((s) => s.hub === hub.slug);
 const path = `/${hub.slug}`;
 const carriers = SERVICE_CARRIERS[hub.slug] ?? [];
 const hubServiceSlugs = new Set(children.map((c) => c.slug));
+const quoteTools = toolsForHub(hub.slug);
 const hubPosts = publishedPosts().filter((p) => p.service && hubServiceSlugs.has(p.service)).slice(0, 4);
 
 const trail = [
@@ -45,8 +53,63 @@ const trail = [
  */
 const faq = HUB_FAQ[hub.slug] ?? [];
 
+/**
+ * Carrier directory content for a hub (docs/carrier-content-plan.md). The list of carriers
+ * per line is built from carrier-facts.js, so a carrier can only appear for a line it has a
+ * sourced fact for. Industry groups use facts under an `industry-*` line key.
+ */
+const hc = hub.carrierContent ?? null;
+const factsFor = (line) =>
+  Object.entries(CARRIER_FACTS)
+    .filter(([, v]) => v.lines?.[line])
+    .map(([slug]) => {
+      const c = CARRIER_BY_SLUG[slug];
+      if (!c) throw new Error(`${hub.slug}: carrier "${slug}" in carrier-facts.js is not in carriers.js`);
+      return { slug, name: c.display };
+    })
+    .sort((a, b) => (a.slug === 'farmers' ? -1 : b.slug === 'farmers' ? 1 : a.name.localeCompare(b.name)));
+const hubLines = (hc?.lines ?? []).map((slug) => {
+  const svc = SERVICES.find((s) => s.slug === slug && s.hub === hub.slug);
+  if (!svc) throw new Error(`${hub.slug}: carrierContent line "${slug}" is not a service in this hub`);
+  const list = factsFor(slug);
+  if (!list.length) throw new Error(`${hub.slug}: line "${slug}" has no carrier facts`);
+  return { slug, name: svc.name, href: `/${hub.slug}/${svc.slug}`, list };
+});
+const hubIndustries = (hc?.industries ?? []).map((ind) => ({
+  ...ind,
+  items: ind.items.map((slug) => {
+    const fact = factFor(slug, ind.factLine);
+    const c = CARRIER_BY_SLUG[slug];
+    if (!fact || !c) throw new Error(`${hub.slug}: carrier "${slug}" has no "${ind.factLine}" fact`);
+    return { slug, name: c.display, ...fact };
+  }),
+}));
+const hubMentionSlugs = [...new Set([...hubLines.flatMap((l) => l.list.map((c) => c.slug)), ...hubIndustries.flatMap((i) => i.items.map((c) => c.slug))])];
+const hubMentions = hubMentionSlugs.map((slug) => {
+  const fact = Object.values(CARRIER_FACTS[slug].lines)[0];
+  return { '@type': 'Organization', name: CARRIER_BY_SLUG[slug].display, url: new URL(fact.source).origin };
+});
+
+// Logo row and chip row for the folded hub layout (docs/mobile-layout-plan.md).
+const rowGroups = [{ items: [...new Map(hubLines.flatMap((l) => l.list).map((c) => [c.slug, c])).values()] }];
+const hubChips = [
+  ['Overview', '#lines'],
+  ...(quoteTools.length ? [['Quote online', '#quote-online']] : []),
+  ...(hubLines.length ? [['Carriers', '#carriers']] : []),
+  ...(hubIndustries.length ? [['Industries', '#industries']] : []),
+  ...(hc ? [['How we work', '#how']] : []),
+  ['Questions', '#faq'],
+];
+
 const schema = [
-  webPageSchema({ path, title: hub.metaTitle, description: hub.metaDescription }),
+  hc
+    ? {
+        ...webPageSchema({ path, title: hub.metaTitle, description: hub.metaDescription }),
+        dateModified: FACTS_CHECKED.iso,
+        lastReviewed: FACTS_CHECKED.iso,
+        mentions: hubMentions,
+      }
+    : webPageSchema({ path, title: hub.metaTitle, description: hub.metaDescription }),
   faqSchema({ faqs: faq, path }),
   breadcrumbSchema(trail),
 ].filter(Boolean);
@@ -60,12 +123,24 @@ const schema = [
 >
   <Breadcrumbs trail={trail} />
 
-  <SectionBand title={hub.h1} kicker="Ballentine Insurance Group — an independent agency" art={ART.hub[hub.slug]} />
+  <SectionBand title={hub.h1} kicker="Ballentine Insurance Group, a Farmers-appointed agency" art={ART.hub[hub.slug]}>
+    <TrustStrip />
+  </SectionBand>
 
-  <article class="container-page py-10 lg:py-14">
-    <header class="max-w-3xl">
+  <article class="container-page py-10 lg:py-14" data-carrier-hub={hc ? '' : undefined}>
+    {
+      hc && (
+        <section
+          class="max-w-3xl rounded-2xl border border-neutral-200 border-l-[4px] border-l-[var(--color-brand-500)] bg-[var(--color-surface-alt)] p-6"
+          aria-label="The short answer"
+        >
+          <p data-answer class="text-lg leading-relaxed">{hc.answer}</p>
+        </section>
+      )
+    }
+    <header class={hc ? 'mt-8 max-w-3xl' : 'max-w-3xl'}>
       {
-        hub.intro.map((para, i) => (
+        (hc ? [] : hub.intro).map((para, i) => (
           <p
             class:list={[
               'mt-5 leading-relaxed',
@@ -76,15 +151,36 @@ const schema = [
           </p>
         ))
       }
-      <p class="mt-6 text-base font-semibold">
+      <p class="mt-5 text-base font-semibold">
         Serving the Kansas City metro and communities throughout Missouri and Kansas.
       </p>
+      {hc && <p class="mt-4"><a href="/get-a-quote" class="btn btn-primary">Get a quote</a></p>}
     </header>
 
     {
       /* 🔴 The agency's own "Why choose" list — restored verbatim (W4). This is
          their wording from the live pages, not a paraphrase. */
-      hub.whyChoose && (
+      hc && (hub.intro.length > 0 || hub.whyChoose) && (
+        <div class="mt-8 space-y-3" data-hub-about>
+          <GuideSection id="approach" title={hub.whyChoose?.heading ?? 'How we help'} teaser="Our approach, and what clients can expect from us">
+            {hub.intro.map((para) => <p class="prose-page mt-3 first:mt-0 text-[var(--color-ink-soft)]">{para}</p>)}
+            {hub.whyChoose && (
+              <ul class="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                {hub.whyChoose.items.map((item) => (
+                  <li class="flex gap-3 text-base leading-relaxed">
+                    <span aria-hidden="true" class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[var(--color-brand-700)] ring-1 ring-[var(--color-brand-200)]"><Icon name="check" class="h-3.5 w-3.5" stroke={2.5} /></span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </GuideSection>
+        </div>
+      )
+    }
+
+    {
+      !hc && hub.whyChoose && (
         <section class="mt-12 rounded-2xl bg-[var(--color-surface-alt)] p-6 sm:p-8">
           <h2 class="text-xl sm:text-2xl">{hub.whyChoose.heading}</h2>
           <ul class="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
@@ -99,31 +195,33 @@ const schema = [
       )
     }
 
-    <section class="mt-12">
-      <h2 class="text-2xl">{hub.title} we write</h2>
-      <p class="prose-page mt-3 text-[var(--color-ink-soft)]">
-        Every line below has its own page with detail on what is covered and a quote
-        form. If you need something not listed here, call us — this is not the limit
-        of what we can place.
+    {hc && rowGroups[0].items.length > 0 && <CarrierLogoRow groups={rowGroups} label="Carriers on our panel include" />}
+    {hc && <ServiceGuide part="nav" guide={{}} chips={hubChips} />}
+
+    <section class="mt-12 scroll-mt-20" id="lines">
+      <h2 class="title-accent text-2xl">{hub.title} we write</h2>
+      <p class="prose-page mt-2 text-[var(--color-ink-soft)]">
+        Tap a line for what it covers and a quote. Need something not listed? Call us. This is not the limit of what we can place.
       </p>
 
-      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" data-line-picker>
         {
           children.map((s) => (
-            <li class="card card-hover p-5">
-              <h3 class="text-lg">
-                <a href={`/${hub.slug}/${s.slug}`} class="transition-colors hover:text-[var(--color-brand-700)]">
-                  {s.name}
-                </a>
-              </h3>
-              <p class="mt-2 text-sm leading-relaxed text-[var(--color-ink-soft)]">{s.blurb}</p>
+            <li>
+              <a
+                href={`/${hub.slug}/${s.slug}`}
+                class="card card-hover flex h-full min-h-16 flex-col justify-center p-3 transition-colors hover:text-[var(--color-brand-700)] sm:p-5"
+              >
+                <span class="text-base font-bold leading-snug sm:text-lg">{s.name}</span>
+                <span class="mt-2 hidden text-sm font-normal leading-relaxed text-[var(--color-ink-soft)] sm:block">{s.blurb}</span>
+              </a>
             </li>
           ))
         }
       </ul>
     </section>
 
-    <section class="mt-14">
+    <section class="mt-10">
       <QuoteCta
         form={hub.form ?? 'personal'}
         path={path}
@@ -131,26 +229,90 @@ const schema = [
       />
     </section>
 
-    <RelatedCoverage current="" hub={hub.slug} slugs={children.map((c) => c.slug).slice(0, 4)} />
+    {quoteTools.length > 0 && <QuoteOnline ids={quoteTools} />}
 
     {
-      carriers.length ? (
+      hc ? (
+        <section class="mt-14 space-y-3" data-hub-carriers>
+          {hubLines.length > 0 && (
+            <GuideSection id="carriers" title={hc.carrierHeading} teaser={`Which carriers name each of our ${hubLines.length} lines, with logos`}>
+            <div data-lines>
+              <p class="prose-page text-[var(--color-ink-soft)]">{hc.carrierIntro}</p>
+              <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+                {hubLines.map((line) => (
+                  <li class="rounded-xl border border-neutral-200 p-4" data-line={line.slug}>
+                    <h3 class="text-lg"><a href={line.href} class="underline">{line.name}</a></h3>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                      {line.list.map((c) => CARRIER_BY_SLUG[c.slug]?.logo && (
+                        <span class="flex h-12 w-20 items-center justify-center rounded-lg border border-neutral-200 bg-white p-1" title={c.name}>
+                          <img src={`/carriers/${CARRIER_BY_SLUG[c.slug].logo}`} alt={`${c.name} logo`} width="160" height="64" loading="lazy" decoding="async" class={logoClass(c.slug)} />
+                        </span>
+                      ))}
+                    </div>
+                    <p class="mt-3 text-base leading-relaxed text-[var(--color-ink-soft)]">{line.list.map((c) => c.name).join(', ')}</p>
+                  </li>
+                ))}
+              </ul>
+              <p class="prose-page mt-4 text-[var(--color-ink-soft)]">Open a line to see what each carrier&rsquo;s own site says, with a link to the page.</p>
+            </div>
+            </GuideSection>
+          )}
+          {hubIndustries.length > 0 && (
+            <GuideSection id="industries" title={hc.industriesHeading} teaser="Carriers that name cover for specific kinds of business, with their own pages">
+            <div data-industries>
+              <p class="prose-page text-[var(--color-ink-soft)]">{hc.industriesIntro}</p>
+              {hubIndustries.map((ind) => (
+                <div class="mt-8">
+                  <h3 class="text-lg font-bold">{ind.heading}</h3>
+                  <ul class="mt-3 space-y-3">
+                    {ind.items.map((item) => (
+                      <li class="rounded-xl border border-neutral-200 p-4" data-carrier={item.slug}>
+                        <p class="text-base font-bold">{item.name}</p>
+                        <p class="mt-1 text-base leading-relaxed text-[var(--color-ink-soft)]">{item.note}</p>
+                        {item.state && item.state !== 'not stated' && (
+                          <p class="mt-1 text-base leading-relaxed text-[var(--color-ink-soft)]">States: {item.state}</p>
+                        )}
+                        <p class="mt-2 text-base"><a href={item.source} class="underline" rel="noopener" data-source>The carrier&rsquo;s own page</a></p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            </GuideSection>
+          )}
+          <p class="prose-page mt-6 text-[var(--color-ink-soft)]" data-facts-checked>
+            Carrier facts last checked <time datetime={FACTS_CHECKED.iso}>{FACTS_CHECKED.label}</time>, from each carrier&rsquo;s own website. Availability depends on your state, your details and underwriting.
+          </p>
+          <GuideSection id="how" title={hc.howWeWork.heading} teaser={`${hc.howWeWork.steps.length} steps, from your details to the options we recommend`}>
+            <div data-how-we-work>
+              <ol class="list-decimal space-y-2 pl-6 text-[var(--color-ink-soft)]">
+                {hc.howWeWork.steps.map((step) => <li class="text-base leading-relaxed">{step}</li>)}
+              </ol>
+              <p class="prose-page mt-5 text-[var(--color-ink-soft)]">{AGENCY_POSITION}</p>
+            </div>
+          </GuideSection>
+          <aside class="mt-8 rounded-xl border border-neutral-200 p-5" data-disclaimer aria-label="Coverage disclaimer">
+            <p class="text-base leading-relaxed text-[var(--color-ink-soft)]">{COVERAGE_DISCLAIMER.text}</p>
+          </aside>
+        </section>
+      ) : carriers.length ? (
         <section class="mt-14">
           <CarrierStrip
             slugs={carriers}
             heading={`Carriers we place ${hub.title.toLowerCase()} with`}
           />
           <p class="mt-4 text-sm text-[var(--color-ink-muted)]">
-            Appointment with every carrier shown. Ask us for the current list for your
-            specific risk.
+            Which carriers can quote you depends on the cover and your details. Ask us
+            for the current list for your specific risk.
           </p>
         </section>
       ) : null
     }
 
-    <LatestAnswers posts={hubPosts} heading={`${hub.title}: our answers`} />
+    <LatestAnswers posts={hubPosts} heading={`${hub.title}: our answers`} folded={Boolean(hc)} />
 
     {/* Memo point 2: the FAQ is the last block of every product page. */}
-    {faq.length > 0 && <FaqBlock faqs={faq} heading={`${hub.title} — common questions`} />}
+    {faq.length > 0 && <FaqBlock faqs={faq} heading={`${hub.title} — common questions`} initial={hc ? 3 : null} id="faq" />}
   </article>
 </BaseLayout>

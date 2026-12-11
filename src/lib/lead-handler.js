@@ -19,6 +19,7 @@
  *      to call. Logs carry the reference and the status, never personal details.
  */
 import { validateSubmission, allowedOrigin, makeRef, allFields, formSchema, FORMS, CONSENT } from '../config/forms.js';
+import { agentByCode } from '../config/agents.js';
 
 const MAX_BODY_BYTES = 60_000; // a form with no files, JSON
 const MAX_MULTIPART_BYTES = 5_800_000; // Netlify accepts about 6 MB a request
@@ -236,6 +237,13 @@ export async function handleLead(req, opts = {}) {
       userAgent: short(req.headers.get('user-agent') ?? '', 300),
       pageFrom: cleanPath(data.pageFrom),
       landingUrl: short(String(data.landingUrl ?? ''), 300),
+      // Who handed out the flyer. A known code is credited by name; anything else is kept only as a short
+      // raw value for audit and never credits anyone. A lead is never refused for its code.
+      agent: (() => {
+        const found = agentByCode(String(data.agent ?? ''));
+        return found ? { id: found.id, name: found.name } : null;
+      })(),
+      agentRaw: agentByCode(String(data.agent ?? '')) ? '' : short(String(data.agent ?? '').trim(), 12),
       utm: {
         source: short(String(data.utm_source ?? '')),
         medium: short(String(data.utm_medium ?? '')),
