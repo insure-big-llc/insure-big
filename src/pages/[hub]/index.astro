@@ -21,6 +21,8 @@ import GuideSection from '../../components/GuideSection.astro';
 import CarrierLogoRow from '../../components/CarrierLogoRow.astro';
 import QuoteOnline from '../../components/QuoteOnline.astro';
 import TrustStrip from '../../components/TrustStrip.astro';
+import FormLink from '../../components/FormLink.astro';
+import { formIdsForHub } from '../../config/form-links.js';
 import { toolsForHub } from '../../config/quote-online.js';
 import { logoClass } from '../../lib/carrier-logo.js';
 import { HUBS, SERVICES, HUB_FAQ } from '../../config/services.js';
@@ -229,6 +231,14 @@ const schema = [
       />
     </section>
 
+    {
+      formIdsForHub(hub.slug).length > 0 && (
+        <div class="mt-4 space-y-1" data-form-links>
+          {formIdsForHub(hub.slug).map((id) => <FormLink id={id} campaign={`hub-${hub.slug}`} />)}
+        </div>
+      )
+    }
+
     {quoteTools.length > 0 && <QuoteOnline ids={quoteTools} />}
 
     {
@@ -261,6 +271,12 @@ const schema = [
             <GuideSection id="industries" title={hc.industriesHeading} teaser="Carriers that name cover for specific kinds of business, with their own pages">
             <div data-industries>
               <p class="prose-page text-[var(--color-ink-soft)]">{hc.industriesIntro}</p>
+              {hub.slug === 'business-insurance' && (
+                <div class="mt-3 space-y-1" data-form-links>
+                  <FormLink id="restaurant" campaign="hub-industries" />
+                  <FormLink id="contractor" campaign="hub-industries" />
+                </div>
+              )}
               {hubIndustries.map((ind) => (
                 <div class="mt-8">
                   <h3 class="text-lg font-bold">{ind.heading}</h3>

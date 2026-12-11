@@ -10,6 +10,7 @@ import FaqBlock from '../components/FaqBlock.astro';
 import LatestAnswers from '../components/LatestAnswers.astro';
 import GuideSection from '../components/GuideSection.astro';
 import StartHere from '../components/StartHere.astro';
+import FormLink from '../components/FormLink.astro';
 import { publishedPosts } from '../lib/blog-posts.js';
 import FarmersIndependent from '../components/FarmersIndependent.astro';
 import { SITE, CONTACT, LOCATIONS, PHOTOS } from '../config/site.js';
@@ -448,6 +449,7 @@ const schema = [
             </a>
             <a href="/contact" class="btn btn-secondary">Contact your team</a>
           </div>
+          <FormLink id="referral" campaign="home-customer" class="mt-5" />
         </div>
       </div>
     </div>

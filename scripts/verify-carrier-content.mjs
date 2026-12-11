@@ -24,7 +24,7 @@ const fail = (m) => failures.push(m);
 // Filler and promises we never ship on these pages (plan, section 3).
 // Text that is meant to be identical on every carrier page (compliance and template text).
 const SHARED_TEXT = [COVERAGE_DISCLAIMER.text, AGENCY_POSITION];
-const SHARED_PREFIX = ['Tell us a little about what you need', 'Carrier facts last checked', 'States:', 'For some business cover you can get a quote', 'Online quotes for', 'Small business insurance that you quote', 'Blitz places cover with surplus', 'This tool is run by the partner', 'Availability depends on your business type', 'Get a quote on a partner', 'Each tool is run by a separate company', 'A small business insurance platform']; // the last five are the online quote cards, which repeat on purpose
+const SHARED_PREFIX = ['Own a business with several policies', 'Have employees? Send your payroll', 'Run a restaurant or bar', 'Work in the trades', 'Not sure your home is insured for enough', 'Know someone who needs insurance', 'Tell us a little about what you need', 'Carrier facts last checked', 'States:', 'For some business cover you can get a quote', 'Online quotes for', 'Small business insurance that you quote', 'Blitz places cover with surplus', 'This tool is run by the partner', 'Availability depends on your business type', 'Get a quote on a partner', 'Each tool is run by a separate company', 'A small business insurance platform']; // the last five are the online quote cards, which repeat on purpose
 const BANNED_FILLER = [
   'comprehensive', 'tailored', 'seamless', 'robust', 'peace of mind', 'navigate', 'unique needs',
   "in today's", 'cutting edge', 'cutting-edge', 'world class', 'world-class', 'leverage', 'top rated', 'top-rated',
@@ -546,6 +546,28 @@ for (const f of pages) {
   const vis = strip((html.match(/<main[\s\S]*?<\/main>/) || [html])[0]);
   const m = vis.match(/\b((?<!notary )commissions?|referral fees?|we are paid|pay us|paid us|pays us|paid for referrals)\b/i);
   if (m) fail(`${where}: visible payment wording "${m[0]}". Use "ask us how it works" instead`);
+}
+
+// ── Where the long forms are offered (docs/forms-placement-plan.md, client decisions 12 Dec 2026) ──
+// The commercial discovery form is linked from the Business hub, the eight business lines, the quote page and the
+// contact page. The referral form is linked only from the home page "Already a customer?" block. No form page may be
+// indexable, and none may be in the sitemap or llms.txt.
+{
+  const readPage = (r) => { const f = join(DIST, r === '/' ? 'index.html' : r.slice(1) + '.html'); return existsSync(f) ? readFileSync(f, 'utf8') : ''; };
+  const need = ['/business-insurance', '/get-a-quote', '/contact', ...['general-liability', 'professional-liability-eo', 'bop', 'commercial-property', 'commercial-auto', 'workers-compensation', 'cyber-epli-do', 'inland-marine'].map((s) => `/business-insurance/${s}`)];
+  for (const r of need) if (!/href="\/forms\/commercial-intake\?/.test(readPage(r))) fail(`${r}: no link to the commercial insurance discovery form`);
+  if (!/href="\/forms\/workers-comp\?/.test(readPage('/business-insurance/workers-compensation'))) fail('/business-insurance/workers-compensation: no link to the workers compensation form');
+  if (!/href="\/forms\/referral\?/.test(readPage('/'))) fail('/: no referral link in the Already a customer block');
+  for (const f of pages) {
+    const where = '/' + relative(DIST, f).replace(/\\/g, '/').replace(/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
+    const html = readFileSync(f, 'utf8');
+    if (where !== '/' && /href="\/forms\/referral/.test(html)) fail(`${where}: links to the referral form (only the home page may)`);
+    if (/^\/forms\//.test(where) && !/name="robots" content="[^"]*noindex/.test(html)) fail(`${where}: a form page must stay noindex`);
+  }
+  for (const n of ['sitemap.xml', 'llms.txt', 'llms-full.txt']) {
+    const f = join(DIST, n);
+    if (existsSync(f) && /\/forms\//.test(readFileSync(f, 'utf8'))) fail(`${n}: lists a form page (forms stay out of the sitemap and llms files)`);
+  }
 }
 
 // ── Phone length budgets for the main pages (docs/page-length-and-scaling-plan.md) ────────────────

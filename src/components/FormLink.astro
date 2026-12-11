@@ -1,0 +1,22 @@
+---
+/**
+ * One line that offers a longer form: who it is for, a link, and how long it takes. Copy and times
+ * live in src/config/form-links.js. The link carries the same tracking parameters as the industry
+ * pages. The forms are noindex; this link does not change that.
+ */
+import Icon from './Icon.astro';
+import { FORM_LINKS, formHref } from '../config/form-links.js';
+
+const { id, campaign = 'site', class: cls = '' } = Astro.props;
+const f = FORM_LINKS[id];
+if (!f) throw new Error(`FormLink: unknown form "${id}"`);
+---
+
+<p class:list={['text-base leading-relaxed text-[var(--color-ink-soft)]', cls]} data-form-link={id}>
+  {f.text}{' '}
+  <a href={formHref(id, campaign)} class="inline-flex min-h-11 items-center gap-1 font-semibold text-[var(--color-ink)] underline">
+    {f.cta}
+    <Icon name="arrow-right" class="h-4 w-4" />
+  </a>{' '}
+  <span class="text-[var(--color-ink-muted)]">About {f.minutes} minutes.</span>
+</p>

@@ -24,6 +24,7 @@
  */
 import { QUOTE_FORMS, CONSENT } from '../config/forms.js';
 import { CONTACT } from '../config/site.js';
+import { FORM_LINKS, formHref } from '../config/form-links.js';
 
 const widthClass = { full: 'qf-w-full', half: 'qf-w-half', quarter: 'qf-w-quarter' };
 const { forms = Object.values(QUOTE_FORMS) } = Astro.props;
@@ -263,6 +264,13 @@ const showSwitch = forms.length > 1;
               'Nothing is bound and nothing is charged until you say yes.',
             ]).map((line) => <li>{line}</li>)}
           </ul>
+          {f.id === 'business' && (
+            <p data-form-link="commercial-intake">
+              {FORM_LINKS['commercial-intake'].text}{' '}
+              <a href={formHref('commercial-intake', 'quote-thank-you')} class="font-semibold underline">{FORM_LINKS['commercial-intake'].cta}</a>{' '}
+              About {FORM_LINKS['commercial-intake'].minutes} minutes.
+            </p>
+          )}
           <p>
             Need something sooner? Call <a href={CONTACT.phoneHref} class="font-semibold underline">{CONTACT.phone}</a>.
           </p>

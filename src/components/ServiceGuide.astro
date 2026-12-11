@@ -15,9 +15,10 @@
  * Scenarios are hypothetical, labeled "Example", and never a real client's case. The build checks it.
  */
 import Icon from './Icon.astro';
+import FormLink from './FormLink.astro';
 import GuideSection from './GuideSection.astro';
 
-const { guide, part, hasState = false, chips: customChips = null } = Astro.props;
+const { guide, part, hasState = false, chips: customChips = null, formIds = [], formCampaign = 'product' } = Astro.props;
 const g = guide;
 const s = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const chips = customChips ?? [
@@ -223,6 +224,11 @@ const chips = customChips ?? [
                 </li>
               ))}
             </ul>
+            {formIds.length > 0 && (
+              <div class="mt-5 space-y-1" data-form-links>
+                {formIds.map((id) => <FormLink id={id} campaign={formCampaign} />)}
+              </div>
+            )}
           </section>
         </GuideSection>
       </div>

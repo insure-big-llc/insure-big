@@ -20,6 +20,8 @@ import StateRules from '../../components/StateRules.astro';
 import QuoteOnline from '../../components/QuoteOnline.astro';
 import TrustStrip from '../../components/TrustStrip.astro';
 import { toolsForLine } from '../../config/quote-online.js';
+import FormLink from '../../components/FormLink.astro';
+import { formIdsForLine, formHref } from '../../config/form-links.js';
 import CarrierStrip from '../../components/CarrierStrip.astro';
 import RelatedCoverage from '../../components/RelatedCoverage.astro';
 import RelatedPosts from '../../components/RelatedPosts.astro';
@@ -149,6 +151,7 @@ const schema = [
                 <a href={startHref} class="btn btn-primary">{service.questionnaire ? 'Start the questionnaire' : 'Get a quote'}</a>
               )
             }
+            {service.slug === 'workers-compensation' && <a href={formHref('workers-comp', service.slug)} class="btn btn-ghost-dark">Workers&rsquo; comp form (5 min)</a>}
             <a href="/contact" class="btn btn-ghost-dark">Talk to a person</a>
           </div>
           <TrustStrip />
@@ -214,7 +217,15 @@ const schema = [
           )
         }
 
-        {guide && <ServiceGuide part="mid" guide={guide} />}
+        {guide && <ServiceGuide part="mid" guide={guide} formIds={formIdsForLine(service.slug)} formCampaign={service.slug} />}
+
+        {
+          !guide && formIdsForLine(service.slug).length > 0 && (
+            <div class="mt-8 space-y-1" data-form-links>
+              {formIdsForLine(service.slug).map((id) => <FormLink id={id} campaign={service.slug} />)}
+            </div>
+          )
+        }
 
         {
           /* ORIGINAL explanatory content (W3) — applies to the life-hub lines
