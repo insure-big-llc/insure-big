@@ -60,9 +60,11 @@ it: delete the hook in Netlify, make a new one, paste the new address into the *
   match the markup, every review and reply in the page, the office names linked and each "Leave a review on
   Google" button using its office's own review link (`reviewUrl` in `site/src/config/site.js`).
 - The hand kept lists (`reviews-northland.json`, `reviews-lees-summit.json`, edited in the CMS) are a fallback
-  if `reviews-live.json` is missing. **Northland's list still matters**: a live review gets its `featured`,
-  `serviceContext` and `staffMentioned` tags from the matching review in that list (matched by name and the first
-  60 characters), so do not reword a review there. Lee's Summit's list is backup only.
+  if `reviews-live.json` is missing. Northland's list also carries hand added tags (`featured`, `serviceContext`,
+  `staffMentioned`). `fetch-reviews` copies them onto the matching live reviews (matched by name and the first
+  60 characters), so do not reword a review there. **No page shows these tags today**: `FEATURED_REVIEWS` and
+  `reviewsForService()` in `reviews.js` exist for a future "reviews about this product" feature but nothing imports
+  them. Lee's Summit's list has no tags and is backup only.
 
 ## How to verify after a deploy
 

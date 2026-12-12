@@ -192,7 +192,7 @@ collections:
         label: Reviews, Northland office (backup and tags)
         file: src/content/data/reviews-northland.json
         format: json
-        description: 'MOSTLY BACKUP. The website shows the live Google reviews automatically, and this list is used in full only if the automatic feed is unavailable. It still supplies the Featured, Service and Staff mentioned tags: a live review gets them when its name and first 60 characters match a review here, so do not reword a review in this list. To hide a reviewer, ask the developer to add the name to the staff list.'
+        description: 'MOSTLY BACKUP. The website shows the live Google reviews automatically, and this list is used in full only if the automatic feed is unavailable. It also holds hand added Featured, Service and Staff mentioned tags that are copied onto matching live reviews (same name and first 60 characters), so do not reword a review in this list. No page shows those tags yet. To hide a reviewer, ask the developer to add the name to the staff list.'
         fields:
           - { label: 'Google profile name', name: profileName, widget: string }
           - { label: 'Star rating on Google', name: rating, widget: number, value_type: float, min: 1, max: 5 }
