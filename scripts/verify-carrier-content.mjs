@@ -86,6 +86,9 @@ function dropPhoneHidden(html) {
 
 function visibleScreens(html) {
   html = dropPhoneHidden(html);
+  // A review tab (ReviewDrawer) shows its text clamped to one or two lines until tapped. The full text is in the
+  // HTML for crawlers, so count each closed tab as one fixed two line row (about 84 px, a little over the real height).
+  html = html.replace(/<summary class="rd-tab">[\s\S]*?<\/summary>/g, '<summary>' + 'x'.repeat(50) + '</summary>');
   // The online quote tool panels are hidden until the visitor clicks, so they do not count.
   html = html.replace(/<div id="embed-[^"]*"[\s\S]*?<\/iframe>\s*<\/div>\s*<\/div>/g, '');
   const stack = [];
@@ -567,6 +570,47 @@ for (const f of pages) {
   for (const n of ['sitemap.xml', 'llms.txt', 'llms-full.txt']) {
     const f = join(DIST, n);
     if (existsSync(f) && /\/forms\//.test(readFileSync(f, 'utf8'))) fail(`${n}: lists a form page (forms stay out of the sitemap and llms files)`);
+  }
+}
+
+// ── Reviews drawer (ReviewDrawer.astro, 12 Dec 2026) ─────────────────────────────────────────────────
+// Every review stays in the page as full text, every reply stays, the office names link to their pages, and every
+// "Leave a review on Google" button uses that office's own review link from site.js.
+{
+  const dataDir = join(DIST, '..', 'src');
+  const live = JSON.parse(readFileSync(join(dataDir, 'content', 'data', 'reviews-live.json'), 'utf8').replace(/^\uFEFF/, ''));
+  const siteJs = readFileSync(join(dataDir, 'config', 'site.js'), 'utf8');
+  const reviewUrl = {};
+  for (const m of siteJs.matchAll(/id:\s*'(lees-summit|northland)'[\s\S]*?reviewUrl:\s*'([^']+)'/g)) reviewUrl[m[1]] = m[2];
+  const readPage = (r) => { const f = join(DIST, r === '/' ? 'index.html' : r.slice(1) + '.html'); return existsSync(f) ? readFileSync(f, 'utf8') : ''; };
+  const offices = ['lees-summit', 'northland'];
+  for (const o of offices) {
+    if (!/^https:\/\/g\.page\/r\/[A-Za-z0-9_-]+\/review$/.test(reviewUrl[o] ?? '')) fail(`site.js: ${o} has no Google review link (g.page/r/.../review)`);
+    const shown = live.offices[o].reviews;
+    const drawerOf = (html) => (html.match(new RegExp(`<ul[^>]*data-review-drawer="${o}(?:-more)?"[\\s\\S]*?</ul>`, 'g')) || []).join('\n');
+    // Office page: up to 30 tabs, every reply, the quote in full.
+    const page = readPage('/' + o);
+    const tabs = (drawerOf(page).match(/data-review-tab/g) || []).length;
+    const wantTabs = Math.min(30, shown.length);
+    if (tabs !== wantTabs) fail(`/${o}: ${tabs} review tabs, expected ${wantTabs}`);
+    const wantReplies = shown.slice(0, 30).filter((r) => r.response).length;
+    const replies = (drawerOf(page).match(/class="rd-reply"/g) || []).length;
+    if (replies !== wantReplies) fail(`/${o}: ${replies} replies in the drawer, expected ${wantReplies}`);
+    const longest = [...shown.slice(0, 30)].sort((a, b) => b.text.length - a.text.length)[0];
+    const plain = (s) => s.replace(/&#39;|&#x27;|&rsquo;|\u2019/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
+    if (longest && !plain(strip(page)).includes(plain(longest.text).slice(0, 120))) fail(`/${o}: the longest review is not in the page in full`);
+    const links = [...page.matchAll(/<a[^>]*href="([^"]+)"[^>]*data-review-link/g)].map((m) => m[1]);
+    if (links.length < 2 || links.some((h) => h !== reviewUrl[o])) fail(`/${o}: Google review buttons must all use ${reviewUrl[o]} (found ${links.join(', ') || 'none'})`);
+    // Home page: up to 6 tabs per office, the office name links to its page, and its own review button.
+    const home = readPage('/');
+    const homeTabs = (drawerOf(home).match(/data-review-tab/g) || []).length;
+    if (homeTabs !== Math.min(6, shown.length)) fail(`/: ${homeTabs} ${o} review tabs, expected ${Math.min(6, shown.length)}`);
+    if (!new RegExp(`<h3[^>]*>\\s*<a[^>]*href="/${o}"`).test(home)) fail(`/: the ${o} office name does not link to /${o}`);
+    if (!new RegExp(`href="${reviewUrl[o].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*data-review-link`).test(home)) fail(`/: no Google review button for ${o} with its own review link`);
+  }
+  for (const f of pages) {
+    const html = readFileSync(f, 'utf8');
+    if (/<script[^>]*>[^<]*review-drawer/i.test(html)) fail('the review drawer must work without JavaScript');
   }
 }
 

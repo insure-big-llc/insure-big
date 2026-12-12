@@ -1,0 +1,279 @@
+---
+/**
+ * ReviewDrawer: Google reviews as a drawer of file tabs.
+ *
+ * Each review is a slim tab (initials, stars, name, and the first line of what they wrote). Tap a tab
+ * and its card lifts out of the drawer: the full quote opens, the date shows, and if the agency replied
+ * a small "Replied" stamp drops in above the reply. That is the only motion. It starts on a tap, never
+ * on its own and never on scroll, it is short (about 0.25 s), and it is off when the visitor has reduced
+ * motion turned on (the tab then just opens).
+ *
+ * How it stays honest and crawlable:
+ *   - Native <details>/<summary>, so it works with no JavaScript, with the keyboard and with a screen reader.
+ *   - The review text is written once, in the summary. CSS clamps it to one or two lines while closed and
+ *     lets it run in full when open. Nothing is cut out of the HTML, so crawlers read every review in full.
+ *   - The agency's reply sits in the same <details>, below the tab. It is in the HTML whether or not the tab is open.
+ *   - Reviews are never altered. Staff are filtered upstream (review-rules.js), as before.
+ *
+ * Props
+ *   reviews        the shown reviews, newest first ({ author, rating, text, dateText, response? })
+ *   office         office id, so each drawer lifts one card at a time (shared `name` on the <details>)
+ *   phoneVisible   tabs shown on a phone before the rest are hidden there (default: all)
+ *   tone           'on-white' when the drawer sits on a white card, 'on-alt' on the grey section background
+ *   columns        2 puts the tabs in two columns from the md breakpoint up
+ */
+import Stars from './Stars.astro';
+import Icon from './Icon.astro';
+
+const { reviews = [], office, phoneVisible = reviews.length, tone = 'on-white', columns = 1 } = Astro.props;
+
+/** Initials for the avatar: first letter of the first and last word. */
+const initials = (name) => {
+  const words = String(name ?? '').replace(/[^A-Za-z\s]/g, '').trim().split(/\s+/);
+  return ((words[0]?.[0] ?? '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase() || '?';
+};
+---
+
+<ul class:list={['rd-list', tone === 'on-alt' && 'rd-on-alt', columns === 2 && 'rd-two']} data-review-drawer={office}>
+  {
+    reviews.map((r, i) => (
+      <li class:list={['rd-item', i >= phoneVisible && 'max-sm:hidden']}>
+        <details class="rd" name={`reviews-${office}`} data-review-tab>
+          <summary class="rd-tab">
+            <span class="rd-avatar" aria-hidden="true">{initials(r.author)}</span>
+            <span class="rd-main">
+              <span class="rd-head">
+                <Stars class="h-3.5 w-3.5" count={r.rating} />
+                <span class="sr-only">{r.rating} out of 5 stars.</span>
+                <span class="rd-name">{r.author}</span>
+                <span class="rd-date">{r.dateText}</span>
+              </span>
+              <span class="rd-quote">&ldquo;{r.text}&rdquo;</span>
+            </span>
+            <span class="rd-chev" aria-hidden="true">
+              <Icon name="chevron-down" class="h-4 w-4" stroke={2.25} />
+            </span>
+          </summary>
+          {
+            r.response && (
+              <div class="rd-reply">
+                <span class="rd-stamp" aria-hidden="true">Replied</span>
+                <p>
+                  <span class="font-semibold">Response from Ballentine Insurance Group:</span> {r.response}
+                </p>
+              </div>
+            )
+          }
+        </details>
+      </li>
+    ))
+  }
+</ul>
+
+<style is:global>
+  .rd-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.5rem;
+    --rd-bg: var(--color-surface-alt);
+    --rd-line: transparent;
+  }
+  .rd-list.rd-on-alt {
+    --rd-bg: #fff;
+    --rd-line: #e3e3e3;
+  }
+  @media (min-width: 768px) {
+    .rd-list.rd-two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .rd-item {
+    min-width: 0;
+  }
+
+  .rd {
+    border-radius: 0.75rem;
+    background: var(--rd-bg);
+    box-shadow: inset 0 0 0 1px var(--rd-line), inset 4px 0 0 var(--color-brand-500);
+  }
+  .rd-tab {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.75rem 0.75rem 0.75rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    border-radius: 0.75rem;
+  }
+  .rd-tab::-webkit-details-marker {
+    display: none;
+  }
+  .rd-avatar {
+    display: flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    color: var(--color-brand-200);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .rd-main {
+    display: block;
+    min-width: 0;
+  }
+  .rd-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.125rem 0.5rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .rd-name {
+    font-weight: 600;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .rd-date {
+    color: var(--color-ink-muted);
+  }
+  .rd-quote {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+  .rd-chev {
+    color: var(--color-brand-700);
+  }
+
+  /* Closed: one line on a phone, two from sm up. The text is all still in the page. */
+  .rd:not([open]) .rd-quote {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+  @media (min-width: 640px) {
+    .rd:not([open]) .rd-quote {
+      -webkit-line-clamp: 2;
+    }
+  }
+  /* The date shows when the card is open, and next to the name from sm up. */
+  @media (max-width: 639px) {
+    .rd:not([open]) .rd-date {
+      display: none;
+    }
+  }
+
+  /* Open: the card is lifted out of the drawer. */
+  .rd[open] {
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 1px #e3e3e3,
+      inset 4px 0 0 var(--color-brand-500),
+      0 2px 4px rgb(26 26 26 / 0.05),
+      0 14px 30px -14px rgb(26 26 26 / 0.28);
+  }
+  .rd[open] .rd-chev {
+    transform: rotate(180deg);
+  }
+  .rd-reply {
+    display: block;
+    padding: 0 1rem 1rem 4rem;
+  }
+  .rd-reply p {
+    margin: 0;
+    border-radius: 0.5rem;
+    background: var(--color-surface-alt);
+    padding: 0.625rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+  }
+  @media (max-width: 639px) {
+    .rd-reply {
+      padding-left: 1rem;
+    }
+  }
+  .rd-stamp {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    padding: 0.05rem 0.5rem;
+    border: 2px solid var(--color-brand-700);
+    border-radius: 0.25rem;
+    color: var(--color-brand-800);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
+  }
+
+  /* Motion: only after a tap, short, and only when the visitor has not asked for less. */
+  @media (prefers-reduced-motion: no-preference) {
+    .rd {
+      interpolate-size: allow-keywords;
+      transition:
+        transform 200ms var(--ease-out),
+        box-shadow 200ms var(--ease-out),
+        background-color 200ms var(--ease-out);
+    }
+    .rd[open] {
+      transform: translateY(-2px);
+    }
+    .rd-chev {
+      transition: transform 200ms var(--ease-out);
+    }
+    .rd::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 220ms var(--ease-out),
+        content-visibility 220ms allow-discrete;
+    }
+    .rd[open]::details-content {
+      block-size: auto;
+    }
+    .rd[open] .rd-reply {
+      animation: rd-rise 240ms var(--ease-out) both;
+    }
+    .rd[open] .rd-stamp {
+      animation: rd-stamp 300ms var(--ease-out) 90ms both;
+    }
+    .rd:active .rd-tab {
+      transform: scale(0.995);
+    }
+  }
+  @keyframes rd-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rd-stamp {
+    0% {
+      opacity: 0;
+      transform: scale(1.35) rotate(-6deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.96) rotate(-2deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(-2deg);
+    }
+  }
+</style>

@@ -11,6 +11,7 @@ import LatestAnswers from '../components/LatestAnswers.astro';
 import GuideSection from '../components/GuideSection.astro';
 import StartHere from '../components/StartHere.astro';
 import FormLink from '../components/FormLink.astro';
+import ReviewDrawer from '../components/ReviewDrawer.astro';
 import { publishedPosts } from '../lib/blog-posts.js';
 import FarmersIndependent from '../components/FarmersIndependent.astro';
 import { SITE, CONTACT, LOCATIONS, PHOTOS } from '../config/site.js';
@@ -35,12 +36,6 @@ const HUB_ICONS = {
   'personal-insurance': 'home',
   'business-insurance': 'building',
   'life-insurance': 'umbrella',
-};
-
-/** Initials for the review avatars: first letter of the first and last word. */
-const initials = (name) => {
-  const words = name.replace(/[^A-Za-z\s]/g, '').trim().split(/\s+/);
-  return ((words[0]?.[0] ?? '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
 };
 
 const schema = [
@@ -323,7 +318,15 @@ const schema = [
             return (
               <div class="card p-6">
                 <header class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 class="text-lg">{loc.name}</h3>
+                  <h3 class="text-lg">
+                    <a
+                      href={`/${loc.slug}`}
+                      class="group inline-flex min-h-11 items-center gap-1.5 hover:text-[var(--color-brand-700)] hover:underline"
+                    >
+                      {loc.name}
+                      <Icon name="arrow-right" class="arrow h-4 w-4" />
+                    </a>
+                  </h3>
                   <a
                     href={loc.mapLink}
                     target="_blank"
@@ -335,34 +338,10 @@ const schema = [
                     · {p.count} reviews
                   </a>
                 </header>
-                <ul class="mt-5 space-y-4">
-                  {reviews.slice(0, 3).map((r, ri) => (
-                    <li class:list={['relative rounded-xl bg-[var(--color-surface-alt)] p-5', ri > 0 && 'max-sm:hidden']}>
-                      <Icon
-                        name="quote"
-                        class="absolute right-4 top-4 h-7 w-7 text-[var(--color-brand-200)]"
-                      />
-                      <Stars class="h-3.5 w-3.5" count={r.rating} />
-                      <span class="sr-only">{r.rating} out of 5 stars</span>
-                      <p class="mt-2 pr-6 text-sm leading-relaxed text-[var(--color-ink-soft)]">
-                        &ldquo;{r.text}&rdquo;
-                      </p>
-                      <div class="mt-4 flex items-center gap-3">
-                        <span
-                          aria-hidden="true"
-                          class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-ink)] text-xs font-bold text-[var(--color-brand-200)]"
-                        >
-                          {initials(r.author)}
-                        </span>
-                        <p class="text-xs font-semibold">
-                          {r.author}
-                          <span class="block font-normal text-[var(--color-ink-muted)]">{r.dateText}</span>
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <p class="mt-5 text-sm">
+                <div class="mt-4">
+                  <ReviewDrawer reviews={reviews.slice(0, 6)} office={loc.id} phoneVisible={4} />
+                </div>
+                <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                   <a
                     href={`/${loc.slug}`}
                     class="group inline-flex min-h-11 items-center gap-1.5 rounded font-semibold text-[var(--color-brand-700)] hover:underline"
@@ -370,7 +349,16 @@ const schema = [
                     Read all {loc.locality} reviews
                     <Icon name="arrow-right" class="arrow h-4 w-4" />
                   </a>
-                </p>
+                  <a
+                    href={loc.reviewUrl ?? loc.mapLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-secondary"
+                    data-review-link
+                  >
+                    Leave a review on Google<span class="sr-only"> (opens Google in a new tab)</span>
+                  </a>
+                </div>
               </div>
             );
           })

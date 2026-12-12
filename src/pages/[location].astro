@@ -20,7 +20,7 @@ import FarmersIndependent from '../components/FarmersIndependent.astro';
 import { SITE, LOCATIONS, CONTACT, PHOTOS, absoluteUrl, mapEmbedUrl } from '../config/site.js';
 import { HUBS, SERVICES } from '../config/services.js';
 import { LOCATION_PROFILES } from '../config/reviews.js';
-import ReviewCard from '../components/ReviewCard.astro';
+import ReviewDrawer from '../components/ReviewDrawer.astro';
 import { breadcrumbSchema, webPageSchema, locationReviewsSchema } from '../lib/schema.js';
 
 export function getStaticPaths() {
@@ -76,8 +76,8 @@ const copy = LOCAL[loc.id];
 const profile = LOCATION_PROFILES[loc.id];
 // Newest first, up to 30 shown. The full list stays on Google (the link below).
 const officeReviews = profile.reviews.slice(0, 30);
-/** Reviews shown before the fold. The rest stay in the page, in a closed section, so crawlers and AI tools still read them all. */
-const SHOWN_REVIEWS = 3;
+/** Review tabs shown before the fold. The rest stay in the page, in a closed section, so crawlers and AI tools still read them all. */
+const SHOWN_REVIEWS = 12;
 /** The Google link for leaving a review. Set `reviewUrl` on the office in site.js to a Business Profile review link; until then the Maps profile opens, where the review button is. */
 const reviewUrl = loc.reviewUrl ?? loc.mapLink;
 
@@ -234,21 +234,32 @@ const isPrimary = loc.isPrimary;
                 Leave a review on Google<span class="sr-only"> (opens Google in a new tab)</span>
               </a>
             </p>
-            <ul class="mt-5 grid gap-4 md:grid-cols-2">
-              {officeReviews.slice(0, SHOWN_REVIEWS).map((r) => <ReviewCard r={r} />)}
-            </ul>
+            <div class="mt-5">
+              <ReviewDrawer reviews={officeReviews.slice(0, SHOWN_REVIEWS)} office={loc.id} tone="on-alt" columns={2} />
+            </div>
             {
               officeReviews.length > SHOWN_REVIEWS && (
                 <details class="group mt-4" data-more-reviews>
                   <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-base font-semibold underline">
                     Show {officeReviews.length - SHOWN_REVIEWS} more reviews
                   </summary>
-                  <ul class="mt-4 grid gap-4 md:grid-cols-2">
-                    {officeReviews.slice(SHOWN_REVIEWS).map((r) => <ReviewCard r={r} />)}
-                  </ul>
+                  <div class="mt-4">
+                    <ReviewDrawer reviews={officeReviews.slice(SHOWN_REVIEWS)} office={`${loc.id}-more`} tone="on-alt" columns={2} />
+                  </div>
                 </details>
               )
             }
+            <p class="mt-5">
+              <a
+                href={reviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+                data-review-link
+              >
+                Leave a review on Google<span class="sr-only"> (opens Google in a new tab)</span>
+              </a>
+            </p>
           </div>
         </section>
       </div>
