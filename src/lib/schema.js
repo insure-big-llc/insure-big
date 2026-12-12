@@ -88,8 +88,13 @@ export function serviceSchema({ name, description, path }) {
  *
  * ⚠️ Staff reviews are excluded upstream: `CUSTOMER_REVIEWS` only ever contains
  * genuine customer reviews. Google's policy prohibits marking up anything else.
+ *
+ * ⚠️ No `itemReviewed`. Every review is nested inside the node it reviews (the agency
+ * on the home page, one office on its office page), so naming that node again is a
+ * "directional conflict" in Google's review snippet report (Search Console, Dec 2026).
+ * The nesting already says what is being reviewed.
  */
-function reviewNode(review, itemReviewedId = ORG_ID) {
+function reviewNode(review) {
   const node = {
     '@type': 'Review',
     author: { '@type': 'Person', name: review.author },
@@ -100,7 +105,6 @@ function reviewNode(review, itemReviewedId = ORG_ID) {
       worstRating: 1,
     },
     reviewBody: review.text,
-    itemReviewed: { '@id': itemReviewedId },
   };
   if (review.date) node.datePublished = review.date;
   return node;
@@ -139,7 +143,7 @@ export function locationReviewsSchema(locationId, reviews, aggregate) {
   return {
     '@type': 'LocalBusiness',
     '@id': id,
-    review: reviews.map((r) => reviewNode(r, id)),
+    review: reviews.map((r) => reviewNode(r)),
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: aggregate.rating,

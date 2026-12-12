@@ -374,6 +374,8 @@ if (!existsSync(homePage)) {
           if ('datePublished' in r && !/^\d{4}-\d{2}-\d{2}$/.test(r.datePublished)) {
             fail(`/: malformed datePublished "${r.datePublished}"`);
           }
+          // A review nested in the node it reviews must not repeat that node (Google review snippet report).
+          if ('itemReviewed' in r) fail('/: a nested Review carries itemReviewed (Google calls it a directional conflict)');
         }
         notes.push(
           `/: ${reviews.length} Review nodes, aggregate ${org.aggregateRating?.ratingValue}/${org.aggregateRating?.reviewCount}, 0 staff reviews`,
@@ -427,8 +429,8 @@ for (const [slug, expectedCount] of [['lees-summit', reviewCountOf('lees-summit'
     fail(`/${slug}: office aggregate reviewCount is ${node.aggregateRating?.reviewCount}, expected ${expectedCount}`);
   }
   for (const r of reviews) {
-    if (r.itemReviewed?.['@id'] !== officeId) {
-      fail(`/${slug}: a Review node does not itemReviewed the office node`);
+    if ('itemReviewed' in r) {
+      fail(`/${slug}: a nested Review carries itemReviewed (Google calls it a directional conflict)`);
     }
     if (STAFF_REVIEWERS.some((s) => s.toLowerCase() === String(r.author?.name ?? '').toLowerCase())) {
       fail(`/${slug}: STAFF review "${r.author?.name}" is present in Review markup`);
