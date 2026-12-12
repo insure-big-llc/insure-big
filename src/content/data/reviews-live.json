@@ -1,12 +1,12 @@
 {
   "source": "google-business-profile via n8n review sync",
-  "syncedAt": "2026-12-02T11:54:04.107Z",
+  "syncedAt": "2026-12-11T22:00:04.995Z",
   "offices": {
     "northland": {
       "profileName": "Farmers Insurance - Bret Ballentine",
       "rating": 5,
-      "count": 54,
-      "observedOn": "2026-12-02",
+      "count": 55,
+      "observedOn": "2026-12-11",
       "reviews": [
         {
           "id": "AbFvOql3510OabBVI7TqWuwW2_44EzskzlwzZOY6fWmnSre8FWArwNeOnGzFCUy7oINJAX5zXXKxXQ",
@@ -407,10 +407,10 @@
       ]
     },
     "lees-summit": {
-      "profileName": "Farmers Insurance - Bret Ballentine",
+      "profileName": "Farmers Insurance - Ballentine Insurance Group",
       "rating": 5,
       "count": 86,
-      "observedOn": "2026-12-02",
+      "observedOn": "2026-12-06",
       "reviews": [
         {
           "id": "AbFvOqmdOHpAaEie_9-7Q8mR3_WiDEbR9vdbZfxjpzwKLLECBo-ePW8qf_PlBP9t3eS88T3Ir4ITfQ",
@@ -418,7 +418,8 @@
           "rating": 5,
           "text": "Agent did excellent job and did exactly as i asked while other  companies wouldn't email me my quote. I didn't even respond to the other companies.",
           "date": "2026-11-24",
-          "dateText": "November 24, 2026"
+          "dateText": "November 24, 2026",
+          "response": "Thanks for taking the time to share this, Charles. Getting your quote sent over the way you requested is just common sense service, and I'm glad our team took care of you properly. We're glad to have you with our Lee's Summit office. - Bret"
         },
         {
           "id": "AbFvOqlMbBzbGElTKRBryYnbcXTEkYvRfaJhgk6JooMiiVkCF54lwVuN7YB2zLaRBmap7I3FmWtpDg",
@@ -426,7 +427,8 @@
           "rating": 5,
           "text": "Ashley is by far the BEST Agent that I have ever had in my life so far. She goes ABOVE and BEYOND when it comes to getting you the best rates. She shops/handles every single customer with care and always sees if there is anything that she can do for you after she finds you the best policy. I would one thousand percent recommend her to anyone that needs a good agent. 🙂",
           "date": "2026-11-16",
-          "dateText": "November 16, 2026"
+          "dateText": "November 16, 2026",
+          "response": "Ashley takes real pride in looking out for folks, so it means a lot to see her get this kind of recognition, Steve. I'll make sure she sees your shoutout, and we're glad to have you with our Lee's Summit agency. - Bret"
         },
         {
           "id": "AbFvOqm8APqdKvFJvYf3_qgxt3kl0m3EPDTGipPuHWfZITovfmPbQj7GgZVawaTjMayWq8bwRX4Y9A",
