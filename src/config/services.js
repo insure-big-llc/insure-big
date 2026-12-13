@@ -15,7 +15,7 @@
  * `source` records where the copy came from — nothing is invented (scope §13).
  */
 
-import homeFaq from '../content/data/home-faq.json';
+import homeFaq from '../content/data/home-faq.json' with { type: 'json' };
 
 export const HUBS = [  {
     slug: 'personal-insurance',

@@ -22,9 +22,9 @@
  *   the live feed provides. The hand kept fallback has none, so it emits none.
  */
 
-import live from '../content/data/reviews-live.json';
-import northland from '../content/data/reviews-northland.json';
-import leesSummit from '../content/data/reviews-lees-summit.json';
+import live from '../content/data/reviews-live.json' with { type: 'json' };
+import northland from '../content/data/reviews-northland.json' with { type: 'json' };
+import leesSummit from '../content/data/reviews-lees-summit.json' with { type: 'json' };
 import { isStaffReviewer } from './review-rules.js';
 import { LOCATIONS } from './site.js';
 

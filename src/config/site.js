@@ -10,7 +10,7 @@
  * If a fact changes, it changes HERE and nowhere else.
  */
 
-import hours from '../content/data/hours.json';
+import hours from '../content/data/hours.json' with { type: 'json' };
 
 export const SITE = {
   /** Bare domain, no www, no trailing slash. Matches sitemap.website.xml. */
