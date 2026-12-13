@@ -65,3 +65,14 @@ as $$
   order by c.embedding <=> query_embedding
   limit match_count;
 $$;
+
+-- Server-side access only. The ingest and search workflows use the service
+-- role key, which bypasses RLS; the public anon/authenticated roles get no
+-- access. Tables created outside Supabase's migration runner do NOT inherit
+-- the default DML grants, so grant them explicitly or the ingest fails with
+-- "permission denied for table".
+alter table public.ingest_runs enable row level security;
+alter table public.chunks enable row level security;
+
+grant select, insert, update, delete on public.ingest_runs to service_role;
+grant select, insert, update, delete on public.chunks to service_role;
