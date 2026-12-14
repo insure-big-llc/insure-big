@@ -279,6 +279,56 @@
   font-weight: 600;
 }
 
+.bigc-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.bigc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-self: flex-start;
+}
+
+.bigc-chip {
+  border: 1px solid var(--color-brand-300);
+  background: var(--color-surface);
+  color: var(--color-brand-700);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  padding: 0.5rem 0.875rem;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out), transform 0.15s var(--ease-out);
+}
+
+.bigc-chip:hover {
+  background: var(--color-brand-500);
+  color: var(--color-surface);
+  transform: translateY(-1px);
+}
+
+.bigc-chip:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.bigc-chip:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+.bigc-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--color-brand-500);
+  animation: bigc-blink 1s steps(2, start) infinite;
+}
+
 .bigc-live {
   position: absolute;
   width: 1px;
@@ -314,6 +364,16 @@
   }
 }
 
+@keyframes bigc-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
 /* ── mobile: near full screen sheet ────────────────────────────────────── */
 
 @media (max-width: 640px) {
@@ -335,8 +395,14 @@
     animation: none;
   }
 
+  .bigc-caret {
+    animation: none;
+  }
+
   .bigc-send,
-  .bigc-send:hover {
+  .bigc-send:hover,
+  .bigc-chip,
+  .bigc-chip:hover {
     transform: none;
     transition-duration: 0.01ms;
   }
