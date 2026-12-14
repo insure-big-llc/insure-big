@@ -1,14 +1,16 @@
 /**
- * One-off patch run by the json-import-attributes workflow.
+ * Adds the `with { type: 'json' }` attribute to every top-level JSON import in
+ * the four config files that still lacks one.
  *
- * Main's config files import JSON without the `with { type: 'json' }` attribute
- * that Node 22 requires for plain node scripts. The Astro build tolerates that
- * (Vite resolves JSON itself), which is why the site built, but emit-rag.mjs
- * runs under plain node and crashed with ERR_IMPORT_ATTRIBUTE_MISSING.
+ * Why this runs in prebuild: main's config files import JSON without the
+ * attribute that Node 22 requires for plain node scripts. The Astro build
+ * tolerates that (Vite resolves JSON itself), but scripts like emit-rag.mjs run
+ * under plain node and crash with ERR_IMPORT_ATTRIBUTE_MISSING. The chat branch
+ * already carries the attributes in these files; until that branch merges, this
+ * patch keeps the production build's plain node scripts working.
  *
- * This adds the attribute to every top-level JSON import in the four config
- * files that still lacks one, matching what the chat branch already has.
- * It is safe to run repeatedly: imports that already carry `with` do not match.
+ * It is safe to run every build: imports that already carry `with` do not
+ * match, and when nothing is left to patch it exits 0 silently.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -33,12 +35,9 @@ for (const f of FILES) {
   if (out !== src) {
     writeFileSync(f, out);
     console.log(`patched ${f}`);
-  } else {
-    console.log(`no change in ${f}`);
   }
 }
 
 if (!any) {
-  console.error('no plain JSON imports found; nothing to patch');
-  process.exit(1);
+  console.log('nothing to patch: config JSON imports already carry attributes');
 }
