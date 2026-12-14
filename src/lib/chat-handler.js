@@ -75,7 +75,7 @@ function relay(n8nBody, { signal, onDone } = {}) {
               continue;
             }
             const nodeName = obj.metadata?.nodeName;
-            const isRespond = nodeName === 'Respond' || nodeName === 'Respond refusal';
+            const isRespond = nodeName === 'Respond' || nodeName === 'Respond refusal' || nodeName === 'Respond welcome';
             if (obj.type === 'item') {
               if (isRespond) {
                 let meta;
@@ -84,8 +84,10 @@ function relay(n8nBody, { signal, onDone } = {}) {
                 } catch {
                   meta = { content: obj.content };
                 }
-                if (meta && typeof meta === 'object' && meta.refused === true && typeof meta.answer === 'string') {
-                  // A refusal: the answer goes out as one item, then a clean meta without it.
+                if (meta && typeof meta === 'object' && typeof meta.answer === 'string') {
+                  // Any responder payload that carries an answer (a refusal, a
+                  // canned welcome, or the answer metadata) goes out as one
+                  // item, then a clean meta without the answer.
                   send(controller, { type: 'item', content: meta.answer });
                   const { answer, ...rest } = meta;
                   send(controller, { ...rest, type: 'meta' });
