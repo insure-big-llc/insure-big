@@ -1,4 +1,4 @@
-import type { Config, Context } from '@netlify/functions';
+import type { Config } from '@netlify/functions';
 import { handleChat } from '../../src/lib/chat-handler.js';
 
 declare const Netlify: { env: { get(name: string): string | undefined } };
@@ -11,7 +11,7 @@ declare const Netlify: { env: { get(name: string): string | undefined } };
  *   N8N_CHAT_WEBHOOK_URL     the production webhook URL of "BIG - RAG Chat"
  *   N8N_CHAT_WEBHOOK_SECRET  the shared secret that workflow checks in X-Chat-Secret
  */
-export default async (req: Request, context: Context) =>
+export default async (req: Request) =>
   handleChat(req, {
     webhookUrl: Netlify.env.get('N8N_CHAT_WEBHOOK_URL'),
     webhookSecret: Netlify.env.get('N8N_CHAT_WEBHOOK_SECRET'),
