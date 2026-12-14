@@ -33,15 +33,22 @@ export interface StreamResult {
   meta: MetaEvent | null;
 }
 
-/** Map the brain's citation objects (source_url, page_title) to {title, url}. */
+/** Map the brain's citation objects (source_url, page_title) to {title, url},
+ *  deduplicated per page and capped, so section chunks never repeat a link. */
 export function mapCitations(meta: MetaEvent | null): Citation[] {
   if (!meta || !Array.isArray(meta.citations)) return [];
   const out: Citation[] = [];
+  const seen = new Set<string>();
   for (const c of meta.citations) {
     if (!c || !c.source_url) continue;
     let url = c.source_url;
     if (url.startsWith('/')) url = 'https://insure-big.com' + url;
-    out.push({ title: c.page_title || url, url });
+    const title = c.page_title || url;
+    const key = `${url}|${title}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ title, url });
+    if (out.length >= 4) break;
   }
   return out;
 }
@@ -58,7 +65,8 @@ async function readErrorBody(res: Response): Promise<string | null> {
 /**
  * Send one message and consume the stream. `onItem` receives each token chunk
  * as it arrives; nothing is buffered or replaced. Resolves when the stream
- * ends, fails, or is aborted.
+ * ends, fails, or is aborted (abort resolves with kind 'failed' and the drop
+ * copy the caller supplies via onAbortError).
  */
 export async function postChat(
   message: string,
@@ -81,9 +89,10 @@ export async function postChat(
 
   if (!res.ok || res.status !== 200) {
     const status = res.status;
+    const upstream = await readErrorBody(res);
     if (status === 429) return { kind: 'failed', error: 'rate', meta: null };
     if (status === 400) return { kind: 'failed', error: 'cap', meta: null };
-    return { kind: 'failed', error: 'outage', meta: null };
+    return { kind: 'failed', error: upstream ? `outage:${upstream}` : 'outage', meta: null };
   }
 
   if (!res.body) return { kind: 'failed', error: 'outage', meta: null };
@@ -137,6 +146,8 @@ export async function postChat(
     if (buffer.trim()) dispatch(buffer);
   } catch (err) {
     if (signal.aborted) return { kind: 'failed', error: 'aborted', meta: sawMeta ? meta : null };
+    // The bridge closes the stream cleanly on an upstream failure; a raw
+    // network error here means the connection dropped mid answer.
     return { kind: 'failed', error: gotItems ? 'drop' : 'outage', meta: sawMeta ? meta : null };
   }
 
