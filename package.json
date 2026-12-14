@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "prebuild": "node scripts/build-fonts.mjs && node scripts/fetch-reviews.mjs",
+    "prebuild": "node scripts/build-fonts.mjs && node scripts/fetch-reviews.mjs && node scripts/patch-json-imports.mjs",
     "build": "astro build && node scripts/postbuild.mjs && node scripts/emit-rag.mjs",
     "preview": "astro preview",
     "preview:local": "node scripts/local-server.mjs",
