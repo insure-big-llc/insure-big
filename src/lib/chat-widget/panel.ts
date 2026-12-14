@@ -466,6 +466,8 @@ function Panel({ phone, onClose }: PanelProps) {
         { class: 'bigc-input-wrap' },
         h('textarea', {
           class: 'bigc-input',
+          id: 'big-chat-input',
+          name: 'big-chat-input',
           ref: (el: HTMLTextAreaElement | null) => {
             inputRef.current = el;
           },
