@@ -21,6 +21,12 @@ import {
 
 const CAP = 500;
 const PLACEHOLDER = 'Ask about coverage, office hours, or anything on the site.';
+const WELCOME = "Hi, I'm the BIG AI assistant. Ask me about the coverage on this site, office hours, and more.";
+const SUGGESTIONS = [
+  'What do you cover?',
+  'What are your office hours?',
+  'What is general liability insurance?',
+];
 
 const COPY = {
   cap: 'That message is too long. Keep it under 500 characters.',
@@ -328,12 +334,31 @@ function Panel({ phone, onClose }: PanelProps) {
     h(
       'div',
       { class: 'bigc-messages' },
+      messages.length === 0 && phase === 'idle' && !liveText && h(
+        'div',
+        { class: 'bigc-welcome' },
+        h('div', { class: 'bigc-msg bigc-msg-assistant' }, WELCOME),
+        h(
+          'div',
+          { class: 'bigc-chips' },
+          ...SUGGESTIONS.map((s) =>
+            h('button', {
+              type: 'button',
+              class: 'bigc-chip',
+              onClick: () => {
+                if (phase === 'idle') void run(s);
+              },
+            }, s),
+          ),
+        ),
+      ),
       ...messages.map((msg, i) => h(Message, { key: i, msg, index: i, onRetry: retry })),
       phase !== 'idle' && h(ThinkingDots),
       liveText && h(
         'div',
         { class: 'bigc-msg bigc-msg-assistant' },
         liveText,
+        phase === 'streaming' && h('span', { class: 'bigc-caret', 'aria-hidden': 'true' }),
         liveFailed && h('div', { class: 'bigc-note' }, liveNote),
         liveFailed && h('button', {
           class: 'bigc-retry',
