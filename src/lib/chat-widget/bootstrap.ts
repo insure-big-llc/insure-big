@@ -66,6 +66,8 @@ export function initChatWidget(): void {
     dismissTeaser();
     teaser?.remove();
     teaser = null;
+    // The panel replaces the launcher while it is open; the logo returns on close.
+    launcher.hidden = true;
 
     const mount = document.createElement('div');
     mount.className = 'bigc-panel-mount';
@@ -75,6 +77,7 @@ export function initChatWidget(): void {
       mountPanel(mount, phone, () => {
         panelOpen = false;
         mount.remove();
+        launcher.hidden = false;
         launcher.focus();
       });
     });
