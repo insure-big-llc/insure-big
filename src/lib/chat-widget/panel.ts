@@ -303,6 +303,7 @@ function Panel({ phone, onClose }: PanelProps) {
     const text = input.trim();
     if (!text || text.length > CAP || phase !== 'idle') return;
     setInput('');
+    if (inputRef.current) inputRef.current.style.height = 'auto';
     void run(text);
   };
 
@@ -418,7 +419,12 @@ function Panel({ phone, onClose }: PanelProps) {
           value: input,
           placeholder: PLACEHOLDER,
           'aria-label': 'Your question for the BIG AI assistant',
-          onInput: (e: Event) => setInput((e.currentTarget as HTMLTextAreaElement).value),
+          onInput: (e: Event) => {
+            const el = e.currentTarget as HTMLTextAreaElement;
+            el.style.height = 'auto';
+            el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+            setInput(el.value);
+          },
           onKeyDown: (e: KeyboardEvent) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
