@@ -1,0 +1,147 @@
+/**
+ * Stream consumer for the chat bridge (spec 0009 event contract).
+ *
+ * POSTs to the same origin /api/chat and reads the response body as a stream
+ * (EventSource cannot POST). The bridge emits data-only server sent events,
+ * one JSON object per `data:` line, blank line separated:
+ * thinking, item {content}, meta {citations,intent,refused,sessionId}, end.
+ * A clean `end` with no preceding `meta` means the stream died mid answer.
+ */
+
+export interface MetaEvent {
+  citations?: Array<{ source_url?: string; page_title?: string }>;
+  intent?: string;
+  refused?: boolean;
+  sessionId?: string;
+}
+
+export interface Citation {
+  title: string;
+  url: string;
+}
+
+export interface StreamHandlers {
+  onThinking: () => void;
+  onItem: (content: string) => void;
+  onMeta: (meta: MetaEvent) => void;
+}
+
+export interface StreamResult {
+  kind: 'done' | 'failed';
+  /** The failure message to show, or null when done. */
+  error: string | null;
+  meta: MetaEvent | null;
+}
+
+/** Map the brain's citation objects (source_url, page_title) to {title, url}. */
+export function mapCitations(meta: MetaEvent | null): Citation[] {
+  if (!meta || !Array.isArray(meta.citations)) return [];
+  const out: Citation[] = [];
+  for (const c of meta.citations) {
+    if (!c || !c.source_url) continue;
+    let url = c.source_url;
+    if (url.startsWith('/')) url = 'https://insure-big.com' + url;
+    out.push({ title: c.page_title || url, url });
+  }
+  return out;
+}
+
+async function readErrorBody(res: Response): Promise<string | null> {
+  try {
+    const body = (await res.json()) as { message?: string } | null;
+    return body && typeof body.message === 'string' ? body.message : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Send one message and consume the stream. `onItem` receives each token chunk
+ * as it arrives; nothing is buffered or replaced. Resolves when the stream
+ * ends, fails, or is aborted.
+ */
+export async function postChat(
+  message: string,
+  sessionId: string | null,
+  handlers: StreamHandlers,
+  signal: AbortSignal,
+): Promise<StreamResult> {
+  let res: Response;
+  try {
+    res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(sessionId ? { message, sessionId } : { message }),
+      signal,
+    });
+  } catch (err) {
+    if (signal.aborted) return { kind: 'failed', error: 'aborted', meta: null };
+    return { kind: 'failed', error: 'network', meta: null };
+  }
+
+  if (!res.ok || res.status !== 200) {
+    const status = res.status;
+    if (status === 429) return { kind: 'failed', error: 'rate', meta: null };
+    if (status === 400) return { kind: 'failed', error: 'cap', meta: null };
+    return { kind: 'failed', error: 'outage', meta: null };
+  }
+
+  if (!res.body) return { kind: 'failed', error: 'outage', meta: null };
+
+  handlers.onThinking();
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let sawMeta = false;
+  let meta: MetaEvent | null = null;
+  let sawEnd = false;
+  let gotItems = false;
+
+  const dispatch = (block: string): void => {
+    for (const line of block.split('\n')) {
+      if (!line.startsWith('data: ')) continue;
+      const payload = line.slice(6).trim();
+      if (!payload) continue;
+      let obj: { type?: string; content?: string } & MetaEvent;
+      try {
+        obj = JSON.parse(payload) as { type?: string; content?: string } & MetaEvent;
+      } catch {
+        continue;
+      }
+      if (obj.type === 'item' && typeof obj.content === 'string') {
+        gotItems = true;
+        handlers.onItem(obj.content);
+      } else if (obj.type === 'meta') {
+        sawMeta = true;
+        meta = obj;
+        handlers.onMeta(obj);
+      } else if (obj.type === 'end') {
+        sawEnd = true;
+      }
+    }
+  };
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let splitAt: number;
+      while ((splitAt = buffer.indexOf('\n\n')) !== -1) {
+        const block = buffer.slice(0, splitAt);
+        buffer = buffer.slice(splitAt + 2);
+        dispatch(block);
+      }
+    }
+    if (buffer.trim()) dispatch(buffer);
+  } catch (err) {
+    if (signal.aborted) return { kind: 'failed', error: 'aborted', meta: sawMeta ? meta : null };
+    return { kind: 'failed', error: gotItems ? 'drop' : 'outage', meta: sawMeta ? meta : null };
+  }
+
+  if (sawEnd && sawMeta) return { kind: 'done', error: null, meta };
+  if (sawEnd && !sawMeta) return { kind: 'failed', error: 'end-no-meta', meta: null };
+  if (gotItems) return { kind: 'failed', error: 'drop', meta: sawMeta ? meta : null };
+  return { kind: 'failed', error: 'outage', meta: null };
+}
