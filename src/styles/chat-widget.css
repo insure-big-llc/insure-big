@@ -55,7 +55,7 @@ body.no-call-bar .bigc-root {
   border-radius: inherit;
   border: 1px solid var(--color-brand-500);
   opacity: 0;
-  animation: bigc-ring 2.4s var(--ease-out) 1.6s 3;
+  animation: bigc-ring 2.4s var(--ease-out) 1.6s infinite;
   pointer-events: none;
 }
 
