@@ -1,0 +1,401 @@
+/**
+ * The BIG chat panel, built with Preact's hyperscript API (no JSX transform
+ * needed, so the module is a plain .ts file). Spec 0010.
+ *
+ * This module is only ever loaded through the bootstrap's dynamic import, so
+ * the Preact bundle never ships with a page. The panel owns the stream state
+ * machine, the transcript persistence, the failure copy, and the accessibility
+ * behavior (focus, Esc, the polite live region).
+ */
+import { h, render } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import '../../styles/chat-widget-panel.css';
+import { postChat, mapCitations, type Citation, type MetaEvent } from './stream';
+import {
+  loadMessages,
+  loadSessionId,
+  saveMessages,
+  saveSessionId,
+  type StoredMessage,
+} from './storage';
+
+const CAP = 500;
+const PLACEHOLDER = 'Ask about coverage, office hours, or anything on the site.';
+
+const COPY = {
+  cap: 'That message is too long. Keep it under 500 characters.',
+  rate: 'You are asking faster than I can type. Give me a moment, then try again.',
+  outage: 'I could not reach the assistant. Please try again.',
+  drop: 'The connection dropped. Try again when you are ready.',
+  dropNoSources: 'The connection dropped before the sources loaded.',
+};
+
+type Phase = 'idle' | 'thinking' | 'streaming';
+
+interface PanelProps {
+  phone: string;
+  onClose: () => void;
+}
+
+function iconChat() {
+  return h('svg', {
+    width: 18,
+    height: 18,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.75,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+  }, h('path', {
+    d: 'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 0 1-1.4-4.6 8.5 8.5 0 0 1 8.5-8.5h.5a8.5 8.5 0 0 1 8.5 9.3Z',
+  }));
+}
+
+function iconX() {
+  return h('svg', {
+    width: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round',
+    'aria-hidden': 'true',
+  }, h('path', { d: 'M6 6l12 12M18 6L6 18' }));
+}
+
+function iconSend() {
+  return h('svg', {
+    width: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.75,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+  }, h('path', { d: 'M12 19V5M5 12l7-7 7 7' }));
+}
+
+function ThinkingDots() {
+  return h(
+    'div',
+    { class: 'bigc-thinking', role: 'status', 'aria-label': 'The assistant is thinking' },
+    h('i', {}),
+    h('i', {}),
+    h('i', {}),
+    h('span', { class: 'bigc-thinking-static' }, 'Thinking…'),
+  );
+}
+
+function Sources({ citations }: { citations: Citation[] }) {
+  if (!citations.length) return null;
+  return h(
+    'div',
+    { class: 'bigc-sources' },
+    h('span', {}, 'Sources'),
+    ...citations.map((c) =>
+      h(
+        'a',
+        { href: c.url, target: '_blank', rel: 'noopener noreferrer' },
+        c.title,
+      ),
+    ),
+  );
+}
+
+function Message({
+  msg,
+  index,
+  onRetry,
+}: {
+  msg: StoredMessage;
+  index: number;
+  onRetry: (index: number) => void;
+}) {
+  const isUser = msg.role === 'user';
+  return h(
+    'div',
+    { class: isUser ? 'bigc-msg bigc-msg-user' : 'bigc-msg bigc-msg-assistant' },
+    msg.text,
+    msg.state === 'failed' && h('div', { class: 'bigc-note' }, COPY.drop),
+    msg.state === 'failed' && h('button', {
+      class: 'bigc-retry',
+      type: 'button',
+      onClick: () => onRetry(index),
+    }, 'Try again'),
+    !isUser && h(Sources, { citations: msg.citations }),
+  );
+}
+
+function Panel({ phone, onClose }: PanelProps) {
+  const [messages, setMessages] = useState<StoredMessage[]>(() => loadMessages());
+  const [input, setInput] = useState('');
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [liveText, setLiveText] = useState('');
+  const [liveCitations, setLiveCitations] = useState<Citation[]>([]);
+  const [liveFailed, setLiveFailed] = useState(false);
+  const [liveNote, setLiveNote] = useState<string | null>(null);
+
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const liveRef = useRef<HTMLDivElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const sessionRef = useRef<string | null>(loadSessionId());
+  const messagesRef = useRef(messages);
+  const lastPersistRef = useRef(0);
+
+  messagesRef.current = messages;
+
+  const persist = (next: StoredMessage[]) => {
+    saveMessages(next);
+    setMessages(next);
+  };
+
+  const persistPartial = (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastPersistRef.current < 500) return;
+    lastPersistRef.current = now;
+    setLiveText((text) => {
+      if (!text) return text;
+      const draft: StoredMessage = {
+        role: 'assistant',
+        text,
+        citations: [],
+        refused: false,
+        state: 'failed',
+      };
+      saveMessages([...messagesRef.current, draft]);
+      return text;
+    });
+  };
+
+  const announce = (text: string) => {
+    if (liveRef.current) {
+      const trimmed = text.length > 240 ? `${text.slice(0, 240)}…` : text;
+      liveRef.current.textContent = trimmed ? `The assistant replied: ${trimmed}` : 'The assistant replied.';
+    }
+  };
+
+  const finishStream = (final: StoredMessage, announceText: string) => {
+    const next = [...messagesRef.current, final];
+    persist(next);
+    setPhase('idle');
+    setLiveText('');
+    setLiveCitations([]);
+    setLiveFailed(false);
+    setLiveNote(null);
+    announce(announceText);
+  };
+
+  const run = async (text: string) => {
+    const userMsg: StoredMessage = { role: 'user', text, citations: [], refused: false, state: 'done' };
+    const withUser = [...messagesRef.current, userMsg];
+    persist(withUser);
+    setPhase('thinking');
+    setLiveText('');
+    setLiveCitations([]);
+    setLiveFailed(false);
+    setLiveNote(null);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    let gotText = '';
+    let meta: MetaEvent | null = null;
+
+    const result = await postChat(
+      text,
+      sessionRef.current,
+      {
+        onThinking: () => setPhase('streaming'),
+        onItem: (content) => {
+          gotText += content;
+          setLiveText(gotText);
+          persistPartial();
+        },
+        onMeta: (m) => {
+          meta = m;
+          if (m.sessionId) {
+            sessionRef.current = m.sessionId;
+            saveSessionId(m.sessionId);
+          }
+        },
+      },
+      controller.signal,
+    );
+
+    if (result.kind === 'done' && meta) {
+      finishStream(
+        {
+          role: 'assistant',
+          text: gotText || 'I have nothing to add.',
+          citations: mapCitations(meta),
+          refused: Boolean(meta.refused),
+          state: 'done',
+        },
+        gotText,
+      );
+      return;
+    }
+
+    const failed: StoredMessage = {
+      role: 'assistant',
+      text: gotText,
+      citations: mapCitations(meta),
+      refused: Boolean(meta?.refused),
+      state: 'failed',
+    };
+    const note = result.error === 'end-no-meta'
+      ? COPY.dropNoSources
+      : result.error === 'drop' || result.error === 'aborted'
+        ? COPY.drop
+        : result.error === 'rate'
+          ? `${COPY.rate} Or call ${phone}.`
+          : result.error === 'cap'
+            ? COPY.cap
+            : `${COPY.outage} Or call ${phone}.`;
+    const next = [...messagesRef.current, failed];
+    persist(next);
+    setPhase('idle');
+    setLiveText('');
+    setLiveCitations([]);
+    setLiveFailed(true);
+    setLiveNote(note);
+    announce(note);
+  };
+
+  const send = () => {
+    const text = input.trim();
+    if (!text || text.length > CAP || phase !== 'idle') return;
+    setInput('');
+    void run(text);
+  };
+
+  const retry = (index: number) => {
+    if (phase !== 'idle') return;
+    const target = messages[index];
+    if (!target) return;
+    let text = '';
+    for (let i = index - 1; i >= 0; i -= 1) {
+      if (messages[i].role === 'user') {
+        text = messages[i].text;
+        break;
+      }
+    }
+    if (text) void run(text);
+  };
+
+  useEffect(() => {
+    inputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      abortRef.current?.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const overCap = input.length > CAP;
+  const canSend = phase === 'idle' && input.trim().length > 0 && !overCap;
+
+  return h(
+    'div',
+    {
+      class: 'bigc-panel',
+      role: 'dialog',
+      'aria-modal': 'false',
+      'aria-label': 'BIG AI assistant chat',
+    },
+    h(
+      'div',
+      { class: 'bigc-header' },
+      h('strong', {}, 'BIG AI assistant'),
+      h('button', {
+        type: 'button',
+        'aria-label': 'Close chat',
+        onClick: () => {
+          abortRef.current?.abort();
+          onClose();
+        },
+      }, iconX()),
+    ),
+    h(
+      'div',
+      { class: 'bigc-messages' },
+      ...messages.map((msg, i) => h(Message, { key: i, msg, index: i, onRetry: retry })),
+      phase !== 'idle' && h(ThinkingDots),
+      liveText && h(
+        'div',
+        { class: 'bigc-msg bigc-msg-assistant' },
+        liveText,
+        liveFailed && h('div', { class: 'bigc-note' }, liveNote),
+        liveFailed && h('button', {
+          class: 'bigc-retry',
+          type: 'button',
+          onClick: () => {
+            const lastUser = [...messagesRef.current].reverse().find((m) => m.role === 'user');
+            if (lastUser) void run(lastUser.text);
+          },
+        }, 'Try again'),
+        h(Sources, { citations: liveCitations }),
+      ),
+    ),
+    h(
+      'div',
+      { class: 'bigc-input-row' },
+      h(
+        'div',
+        { class: 'bigc-input-wrap' },
+        h('textarea', {
+          class: 'bigc-input',
+          ref: (el: HTMLTextAreaElement | null) => {
+            inputRef.current = el;
+          },
+          rows: 1,
+          maxLength: CAP,
+          value: input,
+          placeholder: PLACEHOLDER,
+          'aria-label': 'Your question for the BIG AI assistant',
+          onInput: (e: Event) => setInput((e.currentTarget as HTMLTextAreaElement).value),
+          onKeyDown: (e: KeyboardEvent) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              send();
+            }
+          },
+        }),
+        h('button', {
+          class: 'bigc-send',
+          type: 'button',
+          disabled: !canSend,
+          'aria-label': 'Send message',
+          onClick: send,
+        }, iconSend()),
+      ),
+      h(
+        'div',
+        { class: 'bigc-meta' },
+        h('span', {}, overCap ? `Over the ${CAP} character limit` : `${input.length}/${CAP}`),
+        h('span', { class: 'bigc-ai-tag' }, 'AI assistant'),
+      ),
+    ),
+    h('div', {
+      class: 'bigc-live',
+      ref: (el: HTMLDivElement | null) => {
+        liveRef.current = el;
+      },
+      'aria-live': 'polite',
+      'aria-atomic': 'true',
+    }),
+  );
+}
+
+export function mountPanel(container: HTMLElement, phone: string, onClose: () => void): void {
+  render(h(Panel, { phone, onClose }), container);
+}
