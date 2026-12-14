@@ -4,7 +4,8 @@
  *
  * This module is only ever loaded through the bootstrap's dynamic import, so
  * the Preact bundle never ships with a page. The panel owns the stream state
- * machine, the transcript persistence, the failure copy, and the accessibility
+ * machine, the transcript persistence, the failure copy, the auto-scroll,
+ * the link rendering, the once per tab disclosure, and the accessibility
  * behavior (focus, Esc, the polite live region).
  */
 import { h, render } from 'preact';
@@ -16,6 +17,8 @@ import {
   loadSessionId,
   saveMessages,
   saveSessionId,
+  isDisclosed,
+  markDisclosed,
   type StoredMessage,
 } from './storage';
 
@@ -113,6 +116,23 @@ function Sources({ citations }: { citations: Citation[] }) {
   );
 }
 
+/** Render assistant text with https links turned into real clickable links. */
+function renderRich(text: string) {
+  const parts = text.split(/(https?:\/\/[^\s)"'<>]+)/g);
+  return parts.map((part, i) =>
+    /^https?:\/\//.test(part)
+      ? h('a', { key: i, href: part, target: '_blank', rel: 'noopener noreferrer', class: 'bigc-link' }, part)
+      : part,
+  );
+}
+
+/** The disclosure is shown once per tab, prepended to the first assistant message. */
+function withDisclosure(text: string): string {
+  if (!text || isDisclosed()) return text;
+  markDisclosed();
+  return `I'm the BIG AI assistant, here to answer your questions.\n\n${text}`;
+}
+
 function Message({
   msg,
   index,
@@ -126,7 +146,7 @@ function Message({
   return h(
     'div',
     { class: isUser ? 'bigc-msg bigc-msg-user' : 'bigc-msg bigc-msg-assistant' },
-    msg.text,
+    isUser ? msg.text : renderRich(msg.text),
     msg.state === 'failed' && h('div', { class: 'bigc-note' }, COPY.drop),
     msg.state === 'failed' && h('button', {
       class: 'bigc-retry',
@@ -148,12 +168,18 @@ function Panel({ phone, onClose }: PanelProps) {
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const liveRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sessionRef = useRef<string | null>(loadSessionId());
   const messagesRef = useRef(messages);
   const lastPersistRef = useRef(0);
 
   messagesRef.current = messages;
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, liveText, phase]);
 
   const persist = (next: StoredMessage[]) => {
     saveMessages(next);
@@ -237,7 +263,7 @@ function Panel({ phone, onClose }: PanelProps) {
       finishStream(
         {
           role: 'assistant',
-          text: gotText || 'I have nothing to add.',
+          text: withDisclosure(gotText || 'I have nothing to add.'),
           citations: mapCitations(meta),
           refused: Boolean(meta.refused),
           state: 'done',
@@ -249,7 +275,7 @@ function Panel({ phone, onClose }: PanelProps) {
 
     const failed: StoredMessage = {
       role: 'assistant',
-      text: gotText,
+      text: withDisclosure(gotText),
       citations: mapCitations(meta),
       refused: Boolean(meta?.refused),
       state: 'failed',
@@ -333,7 +359,12 @@ function Panel({ phone, onClose }: PanelProps) {
     ),
     h(
       'div',
-      { class: 'bigc-messages' },
+      {
+        class: 'bigc-messages',
+        ref: (el: HTMLDivElement | null) => {
+          listRef.current = el;
+        },
+      },
       messages.length === 0 && phase === 'idle' && !liveText && h(
         'div',
         { class: 'bigc-welcome' },
@@ -357,7 +388,7 @@ function Panel({ phone, onClose }: PanelProps) {
       liveText && h(
         'div',
         { class: 'bigc-msg bigc-msg-assistant' },
-        liveText,
+        renderRich(liveText),
         phase === 'streaming' && h('span', { class: 'bigc-caret', 'aria-hidden': 'true' }),
         liveFailed && h('div', { class: 'bigc-note' }, liveNote),
         liveFailed && h('button', {
