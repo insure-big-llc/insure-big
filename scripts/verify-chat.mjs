@@ -36,6 +36,15 @@ function makeFetch(plan) {
       ].join('\n');
       return new Response(ndjson, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } });
     }
+    if (next === 'refusal') {
+      const meta = { answer: 'I cannot advise on that. Please call the office.', citations: [], intent: 'info', refused: true, sessionId: 'abc' };
+      const ndjson = [
+        '{"type":"begin","event":"begin"}',
+        JSON.stringify({ type: 'item', content: JSON.stringify(meta), metadata: { nodeName: 'Respond refusal' } }),
+        '{"type":"end","metadata":{"nodeName":"Respond refusal"}}',
+      ].join('\n');
+      return new Response(ndjson, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } });
+    }
     return new Response('{}', { status: next });
   };
   return { impl, calls };
@@ -130,6 +139,23 @@ function parseSse(text) {
   if (events[4]?.type !== 'end') fail('the stream must close with end');
 
   if (raw.includes(SECRET)) fail('the shared secret must never appear in the response');
+}
+
+// ── 4. The refusal ─────────────────────────────────────────────────────────────
+{
+  const ref = await run(post('{"message":"quote me a price"}'), ['refusal']);
+  if (ref.res.status !== 200) fail(`a refusal must stream with 200, got ${ref.res.status}`);
+  const raw = await ref.res.text();
+  const events = parseSse(raw);
+  if (events[0]?.type !== 'thinking') fail('the refusal stream must open with thinking');
+  if (events[1]?.type !== 'item' || events[1]?.content !== 'I cannot advise on that. Please call the office.') fail('the refusal text must arrive as an item');
+  if (events[2]?.type !== 'meta') fail('the refusal meta is missing');
+  else {
+    if (events[2].refused !== true) fail('the refusal meta must carry refused true');
+    if (events[2].answer !== undefined) fail('the refusal meta must not carry the answer again');
+    if (events[2].sessionId !== 'abc') fail('the refusal meta must echo the session id');
+  }
+  if (events[3]?.type !== 'end') fail('the refusal stream must close with end');
 }
 
 if (errors.length) {
