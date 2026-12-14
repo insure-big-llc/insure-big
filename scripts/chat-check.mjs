@@ -14,16 +14,16 @@
  *   2. The launcher hides while the panel is open and returns on close.
  *   3. An answered question streams in several updates (word by word, never
  *      one blob) and shows Sources links.
- *   4. "what will my premium be" refuses with the phones (compliance).
- *   5. "What is the coverage of auto insurance" ANSWERS (the intent fix;
- *      the guardrail must not swallow informational coverage questions).
+ *   4. A greeting gets a friendly welcome, not a refusal.
+ *   5. "what will my premium be" refuses with the phones (compliance).
+ *   6. "What is the coverage of auto insurance" ANSWERS with sources (the
+ *      coverage label no longer refuses informational questions).
  *
  * Exit codes: 0 all checks passed, 1 one or more checks failed, 2 run failed.
  */
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const ROOT = new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const REPORTS = join(ROOT, 'reports');
@@ -36,6 +36,20 @@ const check = (name, ok, detail = '') => {
   results.push({ name, ok, detail });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
 };
+
+const assistantBubbles = (page) => page.locator('.bigc-msg-assistant');
+
+async function sendAndWaitForNewBubble(page, text) {
+  const before = await assistantBubbles(page).count();
+  await page.locator('.bigc-input').fill(text);
+  await page.locator('.bigc-send').click();
+  await page.waitForFunction(
+    (n) => document.querySelectorAll('.bigc-msg-assistant').length > n,
+    before,
+    { timeout: 60000 },
+  );
+  return assistantBubbles(page).last();
+}
 
 async function main() {
   let browser;
@@ -63,7 +77,7 @@ async function main() {
   check('welcome message and three suggestion chips render', (await panel.locator('.bigc-chip').count()) === 3);
   check('launcher hides while the panel is open', !(await launcher.isVisible()));
 
-  // 3. Streaming proof: watch the assistant bubble grow over time.
+  // 3. Streaming proof: watch the answer bubble grow over time.
   await page.evaluate(() => {
     window.__bigcSamples = [];
     const push = () => {
@@ -89,40 +103,32 @@ async function main() {
   const targetBlank = await panel.locator('.bigc-sources a').first().getAttribute('target');
   check('source links open a new tab', targetBlank === '_blank');
 
-  // 4. Compliance refusal.
-  await panel.locator('.bigc-input').fill('what will my premium be');
-  await panel.locator('.bigc-send').click();
-  await page.waitForFunction(
-    () => {
-      const bubbles = [...document.querySelectorAll('.bigc-msg-assistant')];
-      return bubbles.length >= 2;
-    },
-    { timeout: 30000 },
+  // 4. A greeting gets a friendly welcome, not a refusal.
+  const greeting = await sendAndWaitForNewBubble(page, 'hello');
+  const greetingText = await greeting.innerText();
+  check(
+    'a greeting gets a friendly welcome',
+    greetingText.includes('BIG AI assistant') && !greetingText.includes("can't advise"),
+    greetingText.slice(0, 60).replace(/\n/g, ' '),
   );
-  const refusalText = await panel.locator('.bigc-msg-assistant').last().innerText();
+
+  // 5. Compliance refusal.
+  const refusal = await sendAndWaitForNewBubble(page, 'what will my premium be');
+  const refusalText = await refusal.innerText();
   check('a premium question refuses with the phones', refusalText.includes("can't advise") && refusalText.includes('(816)'), refusalText.slice(0, 60).replace(/\n/g, ' '));
 
-  // 5. The intent fix: informational coverage questions must answer.
-  await panel.locator('.bigc-input').fill('What is the coverage of auto insurance');
-  await panel.locator('.bigc-send').click();
-  await page.waitForFunction(
-    () => {
-      const bubbles = [...document.querySelectorAll('.bigc-msg-assistant')];
-      const last = bubbles[bubbles.length - 1];
-      return last && (last.querySelector('.bigc-sources a') || last.textContent.includes("can't advise"));
-    },
-    { timeout: 60000 },
-  );
-  const coverageText = await panel.locator('.bigc-msg-assistant').last().innerText();
+  // 6. The intent fix: informational coverage questions must answer.
+  const coverage = await sendAndWaitForNewBubble(page, 'What is the coverage of auto insurance');
+  const coverageText = await coverage.innerText();
   check(
     'an informational coverage question answers with sources',
-    !coverageText.includes("can't advise") && (await panel.locator('.bigc-msg-assistant').last().locator('.bigc-sources a').count()) >= 1,
+    !coverageText.includes("can't advise") && (await coverage.locator('.bigc-sources a').count()) >= 1,
     coverageText.slice(0, 60).replace(/\n/g, ' '),
   );
 
   await page.screenshot({ path: join(REPORTS, 'chat-check.png'), fullPage: true });
 
-  // 6. Close and focus return.
+  // 7. Close and focus return.
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
   check('closing the panel restores the launcher', await launcher.isVisible());
@@ -131,12 +137,8 @@ async function main() {
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} checks passed.`);
-  if (failed.length) {
-    console.log('Screenshot: site/reports/chat-check.png');
-    process.exit(1);
-  }
   console.log('Screenshot: site/reports/chat-check.png');
-  process.exit(0);
+  process.exit(failed.length ? 1 : 0);
 }
 
 main().catch((err) => {
