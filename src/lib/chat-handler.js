@@ -68,10 +68,9 @@ function relay(n8nBody, { signal, onDone } = {}) {
             const raw = buffer.slice(0, nl).trim();
             buffer = buffer.slice(nl + 1);
             if (!raw) continue;
-            const line = raw.startsWith('data:') ? raw.slice(5).trim() : raw;
             let obj;
             try {
-              obj = JSON.parse(line);
+              obj = JSON.parse(raw);
             } catch {
               continue;
             }
@@ -195,8 +194,6 @@ export async function handleChat(req, opts = {}) {
       headers: {
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache, no-transform',
-        Connection: 'keep-alive',
-        'X-Accel-Buffering': 'no',
       },
     });
   } catch (err) {
