@@ -6,6 +6,9 @@
  * one JSON object per `data:` line, blank line separated:
  * thinking, item {content}, meta {citations,intent,refused,sessionId}, end.
  * A clean `end` with no preceding `meta` means the stream died mid answer.
+ *
+ * Timing diagnostics are logged at console.debug level with the [big-chat]
+ * prefix, so the wire behavior is provable from the browser console.
  */
 
 export interface MetaEvent {
@@ -106,6 +109,10 @@ export async function postChat(
   let meta: MetaEvent | null = null;
   let sawEnd = false;
   let gotItems = false;
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const t0 = now();
+  const log = (label: string, detail = '') =>
+    console.debug(`[big-chat] ${label} ${(now() - t0).toFixed(0)}ms ${detail}`);
 
   const dispatch = (block: string): void => {
     for (const line of block.split('\n')) {
@@ -120,13 +127,16 @@ export async function postChat(
       }
       if (obj.type === 'item' && typeof obj.content === 'string') {
         gotItems = true;
+        log('item', `+${obj.content.length} chars`);
         handlers.onItem(obj.content);
       } else if (obj.type === 'meta') {
         sawMeta = true;
         meta = obj;
+        log('meta', `refused=${String(Boolean(obj.refused))}`);
         handlers.onMeta(obj);
       } else if (obj.type === 'end') {
         sawEnd = true;
+        log('end');
       }
     }
   };
