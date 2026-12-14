@@ -36,6 +36,11 @@ const {
   office = null,
   /** The quote page hides the sticky call bar so it cannot cover the Next button. */
   hideCallBar = false,
+  /**
+   * Hides the floating chat widget (spec 0010). Only the 404 page sets this;
+   * the widget also skips /get-a-quote and /forms/* by its own path check.
+   */
+  hideChat = false,
 } = Astro.props;
 
 const canonical = absoluteUrl(path);
@@ -159,7 +164,11 @@ const fullTitle = hasBrand ? title : `${title} ${BRAND_MARKER}`;
       } catch (e) {}
     </script>
   </head>
-  <body class={hideCallBar ? 'no-call-bar' : undefined}>
+  <body
+    class={hideCallBar ? 'no-call-bar' : undefined}
+    data-chat-phone={CONTACT.phone}
+    data-no-chat={hideChat ? '1' : undefined}
+  >
     <a href="#main" class="skip-link sr-only">Skip to main content</a>
     <Header phone={callPhone} phoneHref={callHref} />
     <main id="main">
@@ -206,6 +215,15 @@ const fullTitle = hasBrand ? title : `${title} ${BRAND_MARKER}`;
           window.addEventListener('scroll', show, { passive: true });
         })();
       }
+    </script>
+    <!--
+      Chat widget (spec 0010): a tiny bootstrap that mounts the avatar and
+      teaser at runtime and lazy loads the Preact panel on first open. Nothing
+      chat related is prerendered, so the crawlable HTML stays clean.
+    -->
+    <script>
+      import { initChatWidget } from '../lib/chat-widget/bootstrap.ts';
+      initChatWidget();
     </script>
   </body>
 </html>
