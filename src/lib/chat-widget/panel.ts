@@ -5,8 +5,8 @@
  * This module is only ever loaded through the bootstrap's dynamic import, so
  * the Preact bundle never ships with a page. The panel owns the stream state
  * machine, the transcript persistence, the failure copy, the auto-scroll,
- * the link rendering, the once per tab disclosure, and the accessibility
- * behavior (focus, Esc, the polite live region).
+ * the link rendering, the once per tab disclosure, the progressive reveal,
+ * and the accessibility behavior (focus, Esc, the polite live region).
  */
 import { h, render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -38,6 +38,16 @@ const COPY = {
   drop: 'The connection dropped. Try again when you are ready.',
   dropNoSources: 'The connection dropped before the sources loaded.',
 };
+
+/**
+ * Progressive reveal: the received answer is shown gradually, like a person
+ * typing, even when the network delivers it in one piece. Kept honest: the
+ * full text is always revealed, and reduced motion reveals it instantly.
+ */
+const REVEAL_TICK_MS = 30;
+const REVEAL_CHARS_PER_TICK = 18;
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 type Phase = 'idle' | 'thinking' | 'streaming';
 
@@ -162,6 +172,7 @@ function Panel({ phone, onClose }: PanelProps) {
   const [input, setInput] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
   const [liveText, setLiveText] = useState('');
+  const [displayedText, setDisplayedText] = useState('');
   const [liveCitations, setLiveCitations] = useState<Citation[]>([]);
   const [liveFailed, setLiveFailed] = useState(false);
   const [liveNote, setLiveNote] = useState<string | null>(null);
@@ -173,13 +184,37 @@ function Panel({ phone, onClose }: PanelProps) {
   const sessionRef = useRef<string | null>(loadSessionId());
   const messagesRef = useRef(messages);
   const lastPersistRef = useRef(0);
+  const gotTextRef = useRef('');
+  const displayedLenRef = useRef(0);
+  const revealTimerRef = useRef<number | null>(null);
+
+  const stopReveal = () => {
+    if (revealTimerRef.current !== null) {
+      window.clearInterval(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
+  };
+
+  const ensureReveal = () => {
+    if (prefersReducedMotion()) {
+      setDisplayedText(gotTextRef.current);
+      return;
+    }
+    if (revealTimerRef.current !== null) return;
+    revealTimerRef.current = window.setInterval(() => {
+      const target = gotTextRef.current.length;
+      displayedLenRef.current = Math.min(target, displayedLenRef.current + REVEAL_CHARS_PER_TICK);
+      setDisplayedText(gotTextRef.current.slice(0, displayedLenRef.current));
+      if (displayedLenRef.current >= target) stopReveal();
+    }, REVEAL_TICK_MS);
+  };
 
   messagesRef.current = messages;
 
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, liveText, phase]);
+  }, [messages, liveText, displayedText, phase]);
 
   const persist = (next: StoredMessage[]) => {
     saveMessages(next);
@@ -214,8 +249,10 @@ function Panel({ phone, onClose }: PanelProps) {
   const finishStream = (final: StoredMessage, announceText: string) => {
     const next = [...messagesRef.current, final];
     persist(next);
+    stopReveal();
     setPhase('idle');
     setLiveText('');
+    setDisplayedText('');
     setLiveCitations([]);
     setLiveFailed(false);
     setLiveNote(null);
@@ -237,6 +274,10 @@ function Panel({ phone, onClose }: PanelProps) {
 
     let gotText = '';
     let meta: MetaEvent | null = null;
+    stopReveal();
+    gotTextRef.current = '';
+    displayedLenRef.current = 0;
+    setDisplayedText('');
 
     const result = await postChat(
       text,
@@ -245,7 +286,9 @@ function Panel({ phone, onClose }: PanelProps) {
         onThinking: () => setPhase('streaming'),
         onItem: (content) => {
           gotText += content;
+          gotTextRef.current = gotText;
           setLiveText(gotText);
+          ensureReveal();
           persistPartial();
         },
         onMeta: (m) => {
@@ -291,8 +334,10 @@ function Panel({ phone, onClose }: PanelProps) {
             : `${COPY.outage} Or call ${phone}.`;
     const next = [...messagesRef.current, failed];
     persist(next);
+    stopReveal();
     setPhase('idle');
     setLiveText('');
+    setDisplayedText('');
     setLiveCitations([]);
     setLiveFailed(true);
     setLiveNote(note);
@@ -329,6 +374,7 @@ function Panel({ phone, onClose }: PanelProps) {
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
+      stopReveal();
       abortRef.current?.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -389,7 +435,7 @@ function Panel({ phone, onClose }: PanelProps) {
       liveText && h(
         'div',
         { class: 'bigc-msg bigc-msg-assistant' },
-        renderRich(liveText),
+        renderRich(displayedText),
         phase === 'streaming' && h('span', { class: 'bigc-caret', 'aria-hidden': 'true' }),
         liveFailed && h('div', { class: 'bigc-note' }, liveNote),
         liveFailed && h('button', {
