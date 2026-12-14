@@ -13,11 +13,11 @@
  *   1. The avatar renders and the panel opens with the welcome state.
  *   2. The launcher hides while the panel is open and returns on close.
  *   3. An answered question streams in several updates (word by word, never
- *      one blob) and shows Sources links.
+ *      one blob) and shows Sources links. The raw text lengths are printed as
+ *      "stream samples" so a streaming failure is visible at a glance.
  *   4. A greeting gets a friendly welcome, not a refusal.
  *   5. "what will my premium be" refuses with the phones (compliance).
- *   6. "What is the coverage of auto insurance" ANSWERS with sources (the
- *      coverage label no longer refuses informational questions).
+ *   6. "What is the coverage of auto insurance" ANSWERS with sources.
  *
  * Exit codes: 0 all checks passed, 1 one or more checks failed, 2 run failed.
  */
@@ -97,6 +97,7 @@ async function main() {
     return window.__bigcSamples;
   });
   const distinct = new Set(samples.filter((n) => n > 0));
+  console.log(`stream samples: [${samples.join(', ')}]`);
   check('the answer streams in several updates, not one blob', distinct.size >= 3, `${distinct.size} distinct text lengths observed`);
   const sourceCount = await panel.locator('.bigc-sources a').count();
   check('Sources links render under the answer', sourceCount >= 1, `${sourceCount} source link(s)`);
