@@ -1,10 +1,11 @@
 /**
  * Browser storage for the BIG chat widget (spec 0010 data model).
  *
- * sessionStorage: the brain session id and the tab transcript (capped at the
- * last 50 messages, oldest dropped first). localStorage: the one time teaser
- * flag. Every read and write degrades to a memory fallback when storage is
- * blocked (private browsing), so the widget still works, just with less memory.
+ * sessionStorage: the brain session id, the tab transcript (capped at the
+ * last 50 messages, oldest dropped first), and the once per tab disclosure
+ * flag. localStorage: the one time teaser flag. Every read and write degrades
+ * to a memory fallback when storage is blocked (private browsing), so the
+ * widget still works, just with less memory.
  */
 
 export interface Citation {
@@ -22,6 +23,7 @@ export interface StoredMessage {
 
 const SESSION_KEY = 'big-chat-session';
 const MESSAGES_KEY = 'big-chat-messages';
+const DISCLOSED_KEY = 'big-chat-disclosed';
 const MAX_MESSAGES = 50;
 
 const memory = new Map<string, string>();
@@ -78,4 +80,13 @@ export function isTeaserDismissed(): boolean {
 
 export function dismissTeaser(): void {
   write('local', 'big-chat-teaser-dismissed', '1');
+}
+
+/** The AI disclosure is prepended to the first assistant message of the tab only. */
+export function isDisclosed(): boolean {
+  return read('session', DISCLOSED_KEY) === '1';
+}
+
+export function markDisclosed(): void {
+  write('session', DISCLOSED_KEY, '1');
 }
