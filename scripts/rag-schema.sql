@@ -32,6 +32,7 @@ create table if not exists chunks (
 -- Lookups: chunks by page (for citations) and by run (for the swap).
 create index if not exists chunks_source_url_idx on chunks (source_url);
 create index if not exists chunks_run_id_idx on chunks (run_id);
+create unique index if not exists chunks_unique_idx on chunks (run_id, source_url, chunk_index);
 
 -- Cosine similarity search. The <=> operator is cosine distance, so
 -- 1 - cosine distance is cosine similarity (higher is more relevant).
@@ -41,7 +42,7 @@ create index if not exists chunks_embedding_idx on chunks using hnsw (embedding 
 create or replace function match_chunks(
   query_embedding vector(1536),
   match_count int default 5,
-  match_threshold float default 0.7
+  match_threshold float default 0.5
 )
 returns table (
   id uuid,
