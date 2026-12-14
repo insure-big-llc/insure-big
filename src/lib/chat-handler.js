@@ -85,7 +85,14 @@ function relay(n8nBody, { signal, onDone } = {}) {
                 } catch {
                   meta = { content: obj.content };
                 }
-                send(controller, { ...(meta && typeof meta === 'object' ? meta : {}), type: 'meta' });
+                if (meta && typeof meta === 'object' && meta.refused === true && typeof meta.answer === 'string') {
+                  // A refusal: the answer goes out as one item, then a clean meta without it.
+                  send(controller, { type: 'item', content: meta.answer });
+                  const { answer, ...rest } = meta;
+                  send(controller, { ...rest, type: 'meta' });
+                } else {
+                  send(controller, { ...(meta && typeof meta === 'object' ? meta : {}), type: 'meta' });
+                }
               } else {
                 send(controller, { type: 'item', content: obj.content });
               }
