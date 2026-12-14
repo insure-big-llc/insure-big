@@ -128,12 +128,21 @@ function Sources({ citations }: { citations: Citation[] }) {
 
 /** Render assistant text with https links turned into real clickable links. */
 function renderRich(text: string) {
-  const parts = text.split(/(https?:\/\/[^\s)"'<>]+)/g);
-  return parts.map((part, i) =>
-    /^https?:\/\//.test(part)
-      ? h('a', { key: i, href: part, target: '_blank', rel: 'noopener noreferrer', class: 'bigc-link' }, part)
-      : part,
-  );
+  // The model is asked for plain text, but scrub any stray markdown emphasis
+  // so asterisks never show up or leak into a link.
+  const clean = text
+    .replace(/\*\*/g, '')
+    .replace(/\*/g, '')
+    .replace(/__/g, '')
+    .replace(/_/g, '');
+  const parts = clean.split(/(https?:\/\/[^\s)"'<>*]+)/g);
+  return parts.map((part, i) => {
+    if (/^https?:\/\//.test(part)) {
+      const url = part.replace(/[.,;]+$/, '');
+      return h('a', { key: i, href: url, target: '_blank', rel: 'noopener noreferrer', class: 'bigc-link' }, url);
+    }
+    return part;
+  });
 }
 
 /** The disclosure is shown once per tab, prepended to the first assistant message. */
