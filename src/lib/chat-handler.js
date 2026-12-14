@@ -1,8 +1,17 @@
 /**
  * The /api/chat handler, kept free of Netlify specifics so the build gate can
  * test it. The Netlify function in netlify/functions/chat.mts is a thin wrapper.
+ *
+ * What it does, in order:
+ *   1. POST only, 500 characters max.
+ *   2. The request must come from one of our own origins (the same check the forms use).
+ *   3. Forward to the n8n chat brain with the shared secret and relay its stream
+ *      to the visitor, prefixed with a "thinking" event and normalized to the
+ *      widget contract: thinking, item, meta, end.
+ *   4. On an n8n failure or timeout, return the handoff message.
  */
 import { allowedOrigin } from '../config/forms.js';
+import { CONTACT, LOCATIONS, QUOTE_URL, SITE } from '../config/site.js';
 
 const MAX_MESSAGE_CHARS = 500;
 const FORWARD_TIMEOUT_MS = 26_000;
@@ -13,14 +22,21 @@ const json = (status, body, extra = {}) =>
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra },
   });
 
+const northland = LOCATIONS.find((l) => l.id === 'northland');
+
 const handoff = () =>
   json(502, {
     ok: false,
-    message:
-      'I could not reach the assistant. Please call (816) 868-1787 or (816) 867-0761, email bret@insure-big.com, or use the form at https://insure-big.com/get-a-quote.',
+    message: `I could not reach the assistant. Please call ${CONTACT.phone} or ${northland?.phone ?? CONTACT.phone}, email ${CONTACT.email}, or use the form at ${SITE.url}${QUOTE_URL}.`,
   });
 
-function relay(n8nBody) {
+/**
+ * Pipe the n8n stream into a normalized event stream. The n8n stream is newline
+ * delimited JSON: {"type":"item","content":"…","metadata":{"nodeName":"…"}}.
+ * Map it to the widget contract: thinking, then item (answer tokens), then one
+ * meta (citations, intent, refused, sessionId), then end.
+ */
+function relay(n8nBody, { signal, onDone } = {}) {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   let buffer = '';
@@ -28,6 +44,15 @@ function relay(n8nBody) {
   let reader;
 
   const send = (controller, obj) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`));
+
+  const onAbort = () => {
+    try {
+      reader?.cancel();
+    } catch {
+      /* ignore */
+    }
+  };
+  signal?.addEventListener('abort', onAbort, { once: true });
 
   return new ReadableStream({
     async start(controller) {
@@ -60,7 +85,7 @@ function relay(n8nBody) {
                 } catch {
                   meta = { content: obj.content };
                 }
-                send(controller, { type: 'meta', ...(meta && typeof meta === 'object' ? meta : {}) });
+                send(controller, { ...(meta && typeof meta === 'object' ? meta : {}), type: 'meta' });
               } else {
                 send(controller, { type: 'item', content: obj.content });
               }
@@ -72,8 +97,19 @@ function relay(n8nBody) {
         }
         if (!ended) send(controller, { type: 'end' });
       } catch {
+        // The stream died mid answer; end it cleanly so the widget stops.
         if (!ended) send(controller, { type: 'end' });
       } finally {
+        try {
+          signal?.removeEventListener('abort', onAbort);
+        } catch {
+          /* ignore */
+        }
+        try {
+          onDone?.();
+        } catch {
+          /* ignore */
+        }
         try {
           controller.close();
         } catch {
@@ -91,6 +127,10 @@ function relay(n8nBody) {
   });
 }
 
+/**
+ * @param {Request} req
+ * @param {{ webhookUrl?: string, webhookSecret?: string, fetchImpl?: typeof fetch, log?: (o: object) => void }} opts
+ */
 export async function handleChat(req, opts = {}) {
   const { webhookUrl, webhookSecret, fetchImpl = fetch, log = (o) => console.log(JSON.stringify(o)) } = opts;
 
@@ -121,7 +161,7 @@ export async function handleChat(req, opts = {}) {
     return json(400, { ok: false, message: 'That is too long. Please shorten it.' });
   }
   const sessionId =
-    typeof data?.sessionId === 'string' && data.sessionId ? data.sessionId.slice(0, 80) : 's' + Date.now().toString(36);
+    typeof data?.sessionId === 'string' && data.sessionId ? data.sessionId.slice(0, 80) : crypto.randomUUID();
 
   if (!webhookUrl || !webhookSecret) {
     log({ evt: 'chat', sessionId, status: 'misconfigured' });
@@ -138,11 +178,12 @@ export async function handleChat(req, opts = {}) {
       signal: ctrl.signal,
     });
     if (!res.ok || !res.body) {
+      clearTimeout(timer);
       log({ evt: 'chat', sessionId, status: 'upstream-failed', reason: `http ${res.status}` });
       return handoff();
     }
     log({ evt: 'chat', sessionId, status: 'streaming' });
-    return new Response(relay(res.body), {
+    return new Response(relay(res.body, { signal: ctrl.signal, onDone: () => clearTimeout(timer) }), {
       status: 200,
       headers: {
         'Content-Type': 'text/event-stream; charset=utf-8',
@@ -152,9 +193,8 @@ export async function handleChat(req, opts = {}) {
       },
     });
   } catch (err) {
+    clearTimeout(timer);
     log({ evt: 'chat', sessionId, status: 'failed', reason: err?.name === 'AbortError' ? 'timeout' : 'network' });
     return handoff();
-  } finally {
-    clearTimeout(timer);
   }
 }
