@@ -46,6 +46,8 @@ const COPY = {
  */
 const REVEAL_TICK_MS = 30;
 const REVEAL_CHARS_PER_TICK = 18;
+/** A short thinking pause before the typewriter starts, like real assistants. */
+const REVEAL_PAUSE_MS = 600;
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -196,6 +198,7 @@ function Panel({ phone, onClose }: PanelProps) {
   const gotTextRef = useRef('');
   const displayedLenRef = useRef(0);
   const revealTimerRef = useRef<number | null>(null);
+  const sendAtRef = useRef(0);
 
   const stopReveal = () => {
     if (revealTimerRef.current !== null) {
@@ -204,18 +207,23 @@ function Panel({ phone, onClose }: PanelProps) {
     }
   };
 
-  const ensureReveal = () => {
-    if (prefersReducedMotion()) {
-      setDisplayedText(gotTextRef.current);
-      return;
-    }
-    if (revealTimerRef.current !== null) return;
+  const startReveal = () => {
     revealTimerRef.current = window.setInterval(() => {
       const target = gotTextRef.current.length;
       displayedLenRef.current = Math.min(target, displayedLenRef.current + REVEAL_CHARS_PER_TICK);
       setDisplayedText(gotTextRef.current.slice(0, displayedLenRef.current));
       if (displayedLenRef.current >= target) stopReveal();
     }, REVEAL_TICK_MS);
+  };
+
+  const ensureReveal = () => {
+    if (prefersReducedMotion()) {
+      setDisplayedText(gotTextRef.current);
+      return;
+    }
+    if (revealTimerRef.current !== null) return;
+    const wait = Math.max(0, sendAtRef.current + REVEAL_PAUSE_MS - Date.now());
+    revealTimerRef.current = window.setTimeout(startReveal, wait);
   };
 
   messagesRef.current = messages;
@@ -287,6 +295,7 @@ function Panel({ phone, onClose }: PanelProps) {
     gotTextRef.current = '';
     displayedLenRef.current = 0;
     setDisplayedText('');
+    sendAtRef.current = Date.now();
 
     const result = await postChat(
       text,
@@ -298,7 +307,9 @@ function Panel({ phone, onClose }: PanelProps) {
           gotTextRef.current = gotText;
           setLiveText(gotText);
           ensureReveal();
-          persistPartial();
+          // Save the draft immediately on the first chunk so a page
+          // navigation never loses the whole answer.
+          persistPartial(gotText.length === content.length);
         },
         onMeta: (m) => {
           meta = m;
