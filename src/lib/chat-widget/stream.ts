@@ -74,6 +74,7 @@ async function readErrorBody(res: Response): Promise<string | null> {
 export async function postChat(
   message: string,
   sessionId: string | null,
+  messageId: string,
   handlers: StreamHandlers,
   signal: AbortSignal,
 ): Promise<StreamResult> {
@@ -82,7 +83,7 @@ export async function postChat(
     res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(sessionId ? { message, sessionId } : { message }),
+      body: JSON.stringify({ message, sessionId, messageId }),
       signal,
     });
   } catch (err) {
