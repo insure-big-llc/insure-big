@@ -199,6 +199,9 @@ function Panel({ phone, onClose }: PanelProps) {
   const displayedLenRef = useRef(0);
   const revealTimerRef = useRef<number | null>(null);
   const sendAtRef = useRef(0);
+  const firstTextAtRef = useRef(0);
+  const phaseRef = useRef<Phase>('idle');
+  phaseRef.current = phase;
 
   const stopReveal = () => {
     if (revealTimerRef.current !== null) {
@@ -222,7 +225,10 @@ function Panel({ phone, onClose }: PanelProps) {
       return;
     }
     if (revealTimerRef.current !== null) return;
-    const wait = Math.max(0, sendAtRef.current + REVEAL_PAUSE_MS - Date.now());
+    // The pause is measured from the moment the first text arrives, so the
+    // thinking dots always hold briefly before the typing starts.
+    const base = firstTextAtRef.current || sendAtRef.current;
+    const wait = Math.max(0, base + REVEAL_PAUSE_MS - Date.now());
     revealTimerRef.current = window.setTimeout(startReveal, wait);
   };
 
@@ -294,6 +300,7 @@ function Panel({ phone, onClose }: PanelProps) {
     stopReveal();
     gotTextRef.current = '';
     displayedLenRef.current = 0;
+    firstTextAtRef.current = 0;
     setDisplayedText('');
     sendAtRef.current = Date.now();
 
@@ -305,6 +312,7 @@ function Panel({ phone, onClose }: PanelProps) {
         onItem: (content) => {
           gotText += content;
           gotTextRef.current = gotText;
+          if (firstTextAtRef.current === 0) firstTextAtRef.current = Date.now();
           setLiveText(gotText);
           ensureReveal();
           // Save the draft immediately on the first chunk so a page
@@ -391,9 +399,22 @@ function Panel({ phone, onClose }: PanelProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
+    // A full page navigation tears the page down without unmount hooks, so
+    // save a retry placeholder when leaving mid answer with no text yet.
+    const onPageHide = () => {
+      if (phaseRef.current !== 'idle' && !gotTextRef.current) {
+        const last = messagesRef.current[messagesRef.current.length - 1];
+        const isDraft = last?.role === 'assistant' && last?.state === 'failed' && !last?.text;
+        if (!isDraft) {
+          saveMessages([...messagesRef.current, { role: 'assistant', text: '', citations: [], refused: false, state: 'failed' }]);
+        }
+      }
+    };
     document.addEventListener('keydown', onKey);
+    window.addEventListener('pagehide', onPageHide);
     return () => {
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('pagehide', onPageHide);
       stopReveal();
       abortRef.current?.abort();
     };
