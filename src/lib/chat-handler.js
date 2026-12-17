@@ -9,6 +9,9 @@
  *      to the visitor, prefixed with a "thinking" event and normalized to the
  *      widget contract: thinking, item, meta, end.
  *   4. On an n8n failure or timeout, return the handoff message.
+ *   5. Every completed answer is stored per session (message id keyed) so a
+ *      visitor who navigated away mid answer can recover it via
+ *      /api/chat-answers.
  */
 import { allowedOrigin } from '../config/forms.js';
 import { CONTACT, LOCATIONS, QUOTE_URL, SITE } from '../config/site.js';
@@ -36,12 +39,14 @@ const handoff = () =>
  * Map it to the widget contract: thinking, then item (answer tokens), then one
  * meta (citations, intent, refused, sessionId), then end.
  */
-function relay(n8nBody, { signal, onDone } = {}) {
+function relay(n8nBody, { signal, onDone, onAnswer } = {}) {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   let buffer = '';
   let ended = false;
   let reader;
+  let answerAcc = '';
+  let metaRef = null;
 
   const send = (controller, obj) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`));
 
@@ -89,12 +94,16 @@ function relay(n8nBody, { signal, onDone } = {}) {
                   // canned welcome, or the answer metadata) goes out as one
                   // item, then a clean meta without the answer.
                   send(controller, { type: 'item', content: meta.answer });
+                  answerAcc += meta.answer;
                   const { answer, ...rest } = meta;
+                  metaRef = rest;
                   send(controller, { ...rest, type: 'meta' });
                 } else {
+                  metaRef = meta && typeof meta === 'object' ? meta : metaRef;
                   send(controller, { ...(meta && typeof meta === 'object' ? meta : {}), type: 'meta' });
                 }
               } else {
+                answerAcc += obj.content;
                 send(controller, { type: 'item', content: obj.content });
               }
             } else if (obj.type === 'end' && isRespond) {
@@ -114,7 +123,12 @@ function relay(n8nBody, { signal, onDone } = {}) {
           /* ignore */
         }
         try {
-          onDone?.();
+          await onAnswer?.(answerAcc, metaRef);
+        } catch {
+          /* ignore */
+        }
+        try {
+          await onDone?.();
         } catch {
           /* ignore */
         }
@@ -137,10 +151,10 @@ function relay(n8nBody, { signal, onDone } = {}) {
 
 /**
  * @param {Request} req
- * @param {{ webhookUrl?: string, webhookSecret?: string, fetchImpl?: typeof fetch, log?: (o: object) => void }} opts
+ * @param {{ webhookUrl?: string, webhookSecret?: string, fetchImpl?: typeof fetch, store?: { get?: (k: string, o?: object) => Promise<any>, setJSON?: (k: string, v: any) => Promise<void> } | null, log?: (o: object) => void }} opts
  */
 export async function handleChat(req, opts = {}) {
-  const { webhookUrl, webhookSecret, fetchImpl = fetch, log = (o) => console.log(JSON.stringify(o)) } = opts;
+  const { webhookUrl, webhookSecret, fetchImpl = fetch, store = null, log = (o) => console.log(JSON.stringify(o)) } = opts;
 
   if (req.method !== 'POST') return json(405, { ok: false, message: 'POST only.' }, { Allow: 'POST' });
 
@@ -170,6 +184,7 @@ export async function handleChat(req, opts = {}) {
   }
   const sessionId =
     typeof data?.sessionId === 'string' && data.sessionId ? data.sessionId.slice(0, 80) : crypto.randomUUID();
+  const messageId = typeof data?.messageId === 'string' && data.messageId ? data.messageId.slice(0, 80) : crypto.randomUUID();
 
   if (!webhookUrl || !webhookSecret) {
     log({ evt: 'chat', sessionId, status: 'misconfigured' });
@@ -178,11 +193,36 @@ export async function handleChat(req, opts = {}) {
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FORWARD_TIMEOUT_MS);
+
+  // Store the completed answer under the session so a visitor who navigated
+  // away mid answer can recover it from the next page. Best effort: a store
+  // failure never breaks the chat response itself.
+  const persistAnswer = async (answer, meta) => {
+    if (!store || !answer || !meta) return;
+    try {
+      const key = `chat:${sessionId}`;
+      const existing = (await store.get(key, { type: 'json' })) || [];
+      const list = Array.isArray(existing) ? existing : [];
+      list.push({
+        messageId,
+        question: message.slice(0, 300),
+        answer,
+        citations: meta.citations || [],
+        intent: meta.intent || 'unknown',
+        refused: meta.refused === true,
+        createdAt: new Date().toISOString(),
+      });
+      await store.setJSON(key, list.slice(-50));
+    } catch {
+      /* ignore */
+    }
+  };
+
   try {
     const res = await fetchImpl(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Chat-Secret': webhookSecret, Accept: 'text/event-stream' },
-      body: JSON.stringify({ message, sessionId }),
+      body: JSON.stringify({ message, sessionId, messageId }),
       signal: ctrl.signal,
     });
     if (!res.ok || !res.body) {
@@ -190,8 +230,8 @@ export async function handleChat(req, opts = {}) {
       log({ evt: 'chat', sessionId, status: 'upstream-failed', reason: `http ${res.status}` });
       return handoff();
     }
-    log({ evt: 'chat', sessionId, status: 'streaming' });
-    return new Response(relay(res.body, { signal: ctrl.signal, onDone: () => clearTimeout(timer) }), {
+    log({ evt: 'chat', sessionId, messageId, status: 'streaming' });
+    return new Response(relay(res.body, { signal: ctrl.signal, onDone: () => clearTimeout(timer), onAnswer: persistAnswer }), {
       status: 200,
       headers: {
         'Content-Type': 'text/event-stream; charset=utf-8',
