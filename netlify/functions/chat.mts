@@ -1,4 +1,5 @@
 import type { Config } from '@netlify/functions';
+import { getStore } from '@netlify/blobs';
 import { handleChat } from '../../src/lib/chat-handler.js';
 
 declare const Netlify: { env: { get(name: string): string | undefined } };
@@ -15,6 +16,7 @@ export default async (req: Request) =>
   handleChat(req, {
     webhookUrl: Netlify.env.get('N8N_CHAT_WEBHOOK_URL'),
     webhookSecret: Netlify.env.get('N8N_CHAT_WEBHOOK_SECRET'),
+    store: getStore('big-chat'),
   });
 
 export const config: Config = {
