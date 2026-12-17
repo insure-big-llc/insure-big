@@ -19,6 +19,8 @@ export interface StoredMessage {
   citations: Citation[];
   refused: boolean;
   state: 'done' | 'failed';
+  /** The per question id the bridge stores answers under, for recovery. */
+  messageId?: string;
 }
 
 const SESSION_KEY = 'big-chat-session';
