@@ -11,8 +11,8 @@
  *      widget contract: thinking, item, meta, end.
  *   5. On an n8n failure or timeout, return the handoff message.
  *   6. Every completed answer is stored per session (message id keyed) so a
- *      visitor who navigated away mid answer can recover it via
- *      /api/chat-answers, and per question for the cache.
+ *      visitor who navigated away mid answer can recover it from the next page,
+ *      and per question for the cache.
  */
 import { allowedOrigin } from '../config/forms.js';
 import { CONTACT, LOCATIONS, QUOTE_URL, SITE } from '../config/site.js';
@@ -218,7 +218,9 @@ export async function handleChat(req, opts = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FORWARD_TIMEOUT_MS);
 
-  const cacheKey = `chatcache:${normalizeQuestion(message)}`;
+  // The cache key carries a prompt version: bump it whenever the answer
+  // prompt changes so stale answers never replay.
+  const cacheKey = `chatcache:v16:${normalizeQuestion(message)}`;
 
   // Serve a recent answer to the same question instantly (24 h window).
   if (store && cacheKey) {
