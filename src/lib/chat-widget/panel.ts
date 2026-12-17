@@ -6,7 +6,8 @@
  * the Preact bundle never ships with a page. The panel owns the stream state
  * machine, the transcript persistence, the failure copy, the auto-scroll,
  * the link rendering, the once per tab disclosure, the progressive reveal,
- * and the accessibility behavior (focus, Esc, the polite live region).
+ * the answer recovery poll, and the accessibility behavior (focus, Esc, the
+ * polite live region).
  */
 import { h, render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -283,7 +284,8 @@ function Panel({ phone, onClose }: PanelProps) {
   };
 
   const run = async (text: string) => {
-    const userMsg: StoredMessage = { role: 'user', text, citations: [], refused: false, state: 'done' };
+    const messageId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    const userMsg: StoredMessage = { role: 'user', text, citations: [], refused: false, state: 'done', messageId };
     const withUser = [...messagesRef.current, userMsg];
     persist(withUser);
     setPhase('thinking');
@@ -307,6 +309,7 @@ function Panel({ phone, onClose }: PanelProps) {
     const result = await postChat(
       text,
       sessionRef.current,
+      messageId,
       {
         onThinking: () => setPhase('streaming'),
         onItem: (content) => {
@@ -394,6 +397,50 @@ function Panel({ phone, onClose }: PanelProps) {
     if (text) void run(text);
   };
 
+  /** Recover an answer that was generated while the visitor was on another page. */
+  const recoverPending = async () => {
+    const sessionId = sessionRef.current;
+    if (!sessionId) return;
+    const msgs = messagesRef.current;
+    const lastUser = [...msgs].reverse().find((m) => m.role === 'user');
+    if (!lastUser || !lastUser.messageId) return;
+    const lastUserIdx = msgs.lastIndexOf(lastUser);
+    const after = msgs.slice(lastUserIdx + 1);
+    if (after.some((m) => m.state === 'done')) return;
+
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      try {
+        const res = await fetch(`/api/chat-answers?sessionId=${encodeURIComponent(sessionId)}`);
+        if (res.ok) {
+          const body = (await res.json()) as {
+            answers?: Array<{ messageId?: string; answer?: string; citations?: Array<{ source_url?: string; page_title?: string }>; refused?: boolean }>;
+          };
+          const found = (body.answers || []).find((a) => a.messageId === lastUser.messageId);
+          if (found) {
+            const assistant: StoredMessage = {
+              role: 'assistant',
+              text: withDisclosure(found.answer || ''),
+              citations: (found.citations || [])
+                .map((c) => ({ title: c.page_title || '', url: c.source_url || '' }))
+                .filter((c) => c.url),
+              refused: Boolean(found.refused),
+              state: 'done',
+            };
+            const next = [...msgs];
+            const draftIdx = next.findIndex((m, i) => i > lastUserIdx && m.role === 'assistant' && m.state === 'failed');
+            if (draftIdx >= 0) next.splice(draftIdx, 1);
+            next.push(assistant);
+            persist(next);
+            return;
+          }
+        }
+      } catch {
+        /* retry */
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  };
+
   useEffect(() => {
     inputRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -412,6 +459,7 @@ function Panel({ phone, onClose }: PanelProps) {
     };
     document.addEventListener('keydown', onKey);
     window.addEventListener('pagehide', onPageHide);
+    void recoverPending();
     return () => {
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('pagehide', onPageHide);
