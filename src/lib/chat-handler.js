@@ -220,7 +220,7 @@ export async function handleChat(req, opts = {}) {
 
   // The cache key carries a prompt version: bump it whenever the answer
   // prompt changes so stale answers never replay.
-  const cacheKey = `chatcache:v17:${normalizeQuestion(message)}`;
+  const cacheKey = `chatcache:v18:${normalizeQuestion(message)}`;
 
   // Serve a recent answer to the same question instantly (24 h window).
   if (store && cacheKey) {
