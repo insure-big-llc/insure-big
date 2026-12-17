@@ -7,8 +7,9 @@
  * thinking, item {content}, meta {citations,intent,refused,sessionId}, end.
  * A clean `end` with no preceding `meta` means the stream died mid answer.
  *
- * Timing diagnostics are logged to the browser console with the [big-chat]
- * prefix, so the wire behavior is provable from the console.
+ * Timing diagnostics are logged at console.debug level with the [big-chat]
+ * prefix, so the wire behavior is provable from the browser console when
+ * verbose logging is enabled.
  */
 
 export interface MetaEvent {
@@ -112,7 +113,7 @@ export async function postChat(
   let gotItems = false;
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const log = (label: string, detail = '') =>
-    console.log(`[big-chat] ${label} ${(t0 ? (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0 : 0).toFixed(0)}ms ${detail}`);
+    console.debug(`[big-chat] ${label} ${(t0 ? (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0 : 0).toFixed(0)}ms ${detail}`);
 
   const dispatch = (block: string): void => {
     for (const line of block.split('\n')) {
