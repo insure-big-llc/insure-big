@@ -1,11 +1,10 @@
 /**
  * Browser storage for the BIG chat widget (spec 0010 data model).
  *
- * sessionStorage: the brain session id, the tab transcript (capped at the
- * last 50 messages, oldest dropped first), and the once per tab disclosure
- * flag. localStorage: the one time teaser flag. Every read and write degrades
- * to a memory fallback when storage is blocked (private browsing), so the
- * widget still works, just with less memory.
+ * sessionStorage: the brain session id and the tab transcript (capped at the
+ * last 50 messages, oldest dropped first). localStorage: the one time teaser
+ * flag. Every read and write degrades to a memory fallback when storage is
+ * blocked (private browsing), so the widget still works, just with less memory.
  */
 
 export interface Citation {
@@ -21,6 +20,8 @@ export interface StoredMessage {
   state: 'done' | 'failed';
   /** The per question id the bridge stores answers under, for recovery. */
   messageId?: string;
+  /** The specific failure note (rate, outage, drop); falls back to the drop copy. */
+  note?: string;
 }
 
 const SESSION_KEY = 'big-chat-session';

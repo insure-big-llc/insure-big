@@ -167,7 +167,7 @@ function Message({
     'div',
     { class: isUser ? 'bigc-msg bigc-msg-user' : 'bigc-msg bigc-msg-assistant' },
     isUser ? msg.text : renderRich(msg.text),
-    msg.state === 'failed' && h('div', { class: 'bigc-note' }, COPY.drop),
+    msg.state === 'failed' && h('div', { class: 'bigc-note' }, msg.note ?? COPY.drop),
     msg.state === 'failed' && h('button', {
       class: 'bigc-retry',
       type: 'button',
@@ -371,6 +371,7 @@ function Panel({ phone, onClose }: PanelProps) {
       citations: mapCitations(meta),
       refused: Boolean(meta?.refused),
       state: 'failed',
+      note,
     };
     const note = result.error === 'end-no-meta'
       ? COPY.dropNoSources
