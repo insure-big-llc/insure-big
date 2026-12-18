@@ -21,10 +21,12 @@
  *   6. "What is the coverage of auto insurance" ANSWERS with sources.
  *   7. Keyboard only: Enter opens, Enter sends, Escape closes and returns
  *      focus to the avatar.
- *   8. The widget never mounts on /get-a-quote, /forms/ pages, or /404.
- *   9. Reduced motion reveals answers instantly (no typing).
- *  10. The 21st message in a minute shows the rate limit copy with a phone,
- *      and a 600 character message is rejected by the bridge with a 400.
+ *   8. The conversation survives navigation and reload; an offline send
+ *      shows the retry copy with a phone.
+ *   9. The widget never mounts on /get-a-quote, /forms/ pages, or /404.
+ *  10. Reduced motion reveals answers instantly (no typing).
+ *  11. The rate limit copy shows with a phone after a burst, and a 600
+ *      character message is rejected by the bridge with a 400.
  *
  * Exit codes: 0 all checks passed, 1 one or more checks failed, 2 run failed.
  */
@@ -202,6 +204,37 @@ async function main() {
   const focusBack = await page.evaluate(() => document.activeElement?.classList?.contains('bigc-launcher'));
   check('Escape closes and returns focus to the avatar', focusBack);
 
+  // 8b. The transcript survives navigation and reload within the tab.
+  const transcriptBefore = await page.evaluate(
+    () => [...document.querySelectorAll('.bigc-msg-assistant')].filter((b) => !b.closest('.bigc-welcome')).length,
+  );
+  await page.goto(`${BASE}about`, { waitUntil: 'networkidle' });
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'networkidle' });
+  await launcher.waitFor({ timeout: 15000 });
+  await launcher.click();
+  await panel.waitFor({ timeout: 15000 });
+  const transcriptAfter = await page.evaluate(
+    () => [...document.querySelectorAll('.bigc-msg-assistant')].filter((b) => !b.closest('.bigc-welcome')).length,
+  );
+  check('the conversation survives navigation and reload', transcriptAfter >= transcriptBefore, `${transcriptAfter} of ${transcriptBefore} bubbles`);
+
+  // 8c. An offline send shows the retry copy with a phone.
+  const context = page.context();
+  await context.setOffline(true);
+  let offlineBubble = null;
+  try {
+    offlineBubble = await sendAndWaitForNewBubble(page, 'offline test question');
+  } finally {
+    await context.setOffline(false);
+  }
+  const offlineText = await offlineBubble.innerText();
+  check(
+    'an offline send shows the retry copy with a phone',
+    offlineText.includes('Try again') && offlineText.includes('(816)'),
+    offlineText.slice(0, 60).replace(/\n/g, ' '),
+  );
+
   // 9. The widget never mounts on the excluded pages.
   for (const path of ['get-a-quote', 'forms/commercial-intake', '404']) {
     await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
@@ -236,15 +269,27 @@ async function main() {
   check('reduced motion still shows the full answer', reduceText.trim().length > 40, `${reduceText.length} chars`);
   await reducePage.close();
 
-  // 11. The 21st message in a minute shows the rate limit copy with a phone.
+  // 11. The rate limit: exhaust the bridge quickly, then one widget send must
+  // show the rate copy with a phone. Rapid fetches keep the window full, which
+  // the typewriter-paced widget sends cannot.
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await launcher.waitFor({ timeout: 15000 });
   await launcher.click();
   await panel.waitFor({ timeout: 15000 });
-  let rateBubble = null;
-  for (let i = 0; i < 21; i += 1) {
-    rateBubble = await sendAndWaitForNewBubble(page, 'what is general liability insurance');
-  }
+  await page.evaluate(async () => {
+    for (let i = 0; i < 21; i += 1) {
+      try {
+        await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: 'rate limit fill' }),
+        });
+      } catch {
+        /* ignore */
+      }
+    }
+  });
+  const rateBubble = await sendAndWaitForNewBubble(page, 'rate limit fill');
   const rateText = await rateBubble.innerText();
   check('the rate limit copy shows with a phone', rateText.includes('(816)'), rateText.slice(0, 60).replace(/\n/g, ' '));
 
