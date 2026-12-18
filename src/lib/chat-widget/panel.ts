@@ -4,10 +4,8 @@
  *
  * This module is only ever loaded through the bootstrap's dynamic import, so
  * the Preact bundle never ships with a page. The panel owns the stream state
- * machine, the transcript persistence, the failure copy, the auto-scroll,
- * the link rendering, the once per tab disclosure, the progressive reveal,
- * the answer recovery poll, and the accessibility behavior (focus, Esc, the
- * polite live region).
+ * machine, the transcript persistence, the failure copy, and the accessibility
+ * behavior (focus, Esc, the polite live region).
  */
 import { h, render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -199,6 +197,7 @@ function Panel({ phone, onClose }: PanelProps) {
   const gotTextRef = useRef('');
   const displayedLenRef = useRef(0);
   const revealTimerRef = useRef<number | null>(null);
+  const pendingCommitRef = useRef<{ final: StoredMessage; announceText: string } | null>(null);
   const sendAtRef = useRef(0);
   const firstTextAtRef = useRef(0);
   const phaseRef = useRef<Phase>('idle');
@@ -216,7 +215,10 @@ function Panel({ phone, onClose }: PanelProps) {
       const target = gotTextRef.current.length;
       displayedLenRef.current = Math.min(target, displayedLenRef.current + REVEAL_CHARS_PER_TICK);
       setDisplayedText(gotTextRef.current.slice(0, displayedLenRef.current));
-      if (displayedLenRef.current >= target) stopReveal();
+      if (displayedLenRef.current >= target) {
+        stopReveal();
+        commitPending();
+      }
     }, REVEAL_TICK_MS);
   };
 
@@ -238,7 +240,7 @@ function Panel({ phone, onClose }: PanelProps) {
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, liveText, displayedText, phase]);
+  }, [messages, liveText, phase]);
 
   const persist = (next: StoredMessage[]) => {
     saveMessages(next);
@@ -271,7 +273,23 @@ function Panel({ phone, onClose }: PanelProps) {
   };
 
   const finishStream = (final: StoredMessage, announceText: string) => {
-    const next = [...messagesRef.current, final];
+    // The wire delivers one item, so the stream ends almost at once. Keep the
+    // live bubble and let the typewriter finish before committing, so the
+    // reveal is visible instead of being killed in its start pause. Reduced
+    // motion commits instantly, as designed.
+    pendingCommitRef.current = { final, announceText };
+    if (prefersReducedMotion() || displayedLenRef.current >= gotTextRef.current.length) {
+      commitPending();
+      return;
+    }
+    if (revealTimerRef.current === null) ensureReveal();
+  };
+
+  const commitPending = () => {
+    const pending = pendingCommitRef.current;
+    if (!pending) return;
+    pendingCommitRef.current = null;
+    const next = [...messagesRef.current, pending.final];
     persist(next);
     stopReveal();
     setPhase('idle');
@@ -280,7 +298,7 @@ function Panel({ phone, onClose }: PanelProps) {
     setLiveCitations([]);
     setLiveFailed(false);
     setLiveNote(null);
-    announce(announceText);
+    announce(pending.announceText);
   };
 
   const run = async (text: string) => {
@@ -379,7 +397,6 @@ function Panel({ phone, onClose }: PanelProps) {
     const text = input.trim();
     if (!text || text.length > CAP || phase !== 'idle') return;
     setInput('');
-    if (inputRef.current) inputRef.current.style.height = 'auto';
     void run(text);
   };
 
