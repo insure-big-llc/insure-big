@@ -9,6 +9,8 @@
  *      reports a 502 with the handoff when n8n is unreachable or misconfigured.
  *   3. The stream normalises n8n's newline delimited JSON into the widget's SSE
  *      contract: thinking, then item chunks, then one meta, then end.
+ *   4. The question cache stores only clean ends: a dying stream keeps the
+ *      partial under the session key, never under the question cache key.
  */
 import { handleChat } from '../src/lib/chat-handler.js';
 
@@ -44,6 +46,27 @@ function makeFetch(plan) {
         '{"type":"end","metadata":{"nodeName":"Respond refusal"}}',
       ].join('\n');
       return new Response(ndjson, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } });
+    }
+    if (next === 'die') {
+      // The upstream sends part of an answer, then the connection dies before
+      // the brain's end event. The bridge must end the stream cleanly for the
+      // widget, but the question cache must not store the partial.
+      const meta = { citations: ['https://insure-big.com'], intent: 'info', refused: false, sessionId: 'abc' };
+      const ndjson = [
+        '{"type":"begin","event":"begin"}',
+        '{"type":"item","content":"I","metadata":{"nodeName":"Agent"}}',
+        '{"type":"item","content":" can help","metadata":{"nodeName":"Agent"}}',
+        JSON.stringify({ type: 'item', content: JSON.stringify(meta), metadata: { nodeName: 'Respond' } }),
+      ].join('\n');
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(ndjson));
+          // The death lands after the chunk is delivered, like a real network
+          // drop mid stream, not before the consumer ever reads.
+          setTimeout(() => controller.error(new Error('upstream died')), 0);
+        },
+      });
+      return new Response(stream, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } });
     }
     return new Response('{}', { status: next });
   };
@@ -98,7 +121,7 @@ function parseSse(text) {
 {
   const noEnv = await run(post('{"message":"hi"}'), ['stream'], { webhookUrl: '', webhookSecret: '' });
   const noEnvBody = await noEnv.res.json().catch(() => ({}));
-  if (noEnv.res.status !== 502 || !noEnvBody.ok === false || noEnv.calls.length) fail('missing configuration must get 502 and not be forwarded');
+  if (noEnv.res.status !== 502 || noEnvBody.ok !== false || noEnv.calls.length) fail('missing configuration must get 502 and not be forwarded');
 
   const upstream = await run(post('{"message":"hi"}'), [500]);
   const upstreamBody = await upstream.res.json().catch(() => ({}));
@@ -158,11 +181,58 @@ function parseSse(text) {
   if (events[3]?.type !== 'end') fail('the refusal stream must close with end');
 }
 
+// ── 5. The question cache stores only clean ends ──────────────────────────────
+{
+  const mkStore = () => {
+    const writes = [];
+    return {
+      writes,
+      async get() {
+        return null;
+      },
+      async setJSON(key, value) {
+        writes.push({ key, value });
+      },
+    };
+  };
+
+  // A clean stream: the session store and the question cache both get the answer.
+  {
+    const store = mkStore();
+    const ok = await run(post('{"message":"How much does general liability insurance cost?","sessionId":"abc"}'), ['stream'], { store });
+    if (ok.res.status !== 200) fail('the clean stream must answer with 200');
+    await ok.res.text(); // drive the stream so the persist callbacks run
+    const sessionWrite = store.writes.find((w) => w.key === 'chat:abc');
+    if (!sessionWrite || !Array.isArray(sessionWrite.value) || sessionWrite.value[0]?.answer !== 'I can help') {
+      fail('the clean stream must store the answer under the session key');
+    }
+    const cacheWrite = store.writes.find((w) => w.key.startsWith('chatcache:v18:'));
+    if (!cacheWrite || cacheWrite.value.answer !== 'I can help') {
+      fail('the clean stream must store the complete answer under the question cache key');
+    }
+  }
+
+  // A stream that dies mid answer: the session store keeps the partial (recovery),
+  // but the question cache must never see it (no truncated answers for 24 hours).
+  {
+    const store = mkStore();
+    const died = await run(post('{"message":"How much does general liability insurance cost?","sessionId":"abc"}'), ['die'], { store });
+    if (died.res.status !== 200) fail(`a dying upstream must still stream with 200, got ${died.res.status}`);
+    await died.res.text(); // drive the stream so the persist callbacks run
+    const sessionWrite = store.writes.find((w) => w.key === 'chat:abc');
+    if (!sessionWrite || !Array.isArray(sessionWrite.value) || sessionWrite.value[0]?.answer !== 'I can help') {
+      fail('a dying stream must keep the partial under the session key for recovery');
+    }
+    const cacheWrite = store.writes.find((w) => w.key.startsWith('chatcache:v18:'));
+    if (cacheWrite) fail('a dying stream must never write the question cache key');
+  }
+}
+
 if (errors.length) {
   console.error(`\n✗  ${errors.length} error(s) in the chat bridge:`);
   for (const e of errors) console.error(`   • ${e}`);
   process.exit(1);
 }
 console.log('\n✓  Chat bridge is valid.');
-notes.push('origin check, message cap, secret header, stream normalisation (thinking, item, meta, end) and the 502 handoff');
+notes.push('origin check, message cap, secret header, stream normalisation (thinking, item, meta, end), the 502 handoff, and the clean-end cache gate');
 for (const n of notes) console.log(`   • ${n}`);

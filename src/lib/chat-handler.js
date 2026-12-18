@@ -12,7 +12,7 @@
  *   5. On an n8n failure or timeout, return the handoff message.
  *   6. Every completed answer is stored per session (message id keyed) so a
  *      visitor who navigated away mid answer can recover it from the next page,
- *      and per question for the cache.
+ *      and per question for the cache (clean ends only).
  */
 import { allowedOrigin } from '../config/forms.js';
 import { CONTACT, LOCATIONS, QUOTE_URL, SITE } from '../config/site.js';
@@ -87,6 +87,47 @@ function relay(n8nBody, { signal, onDone, onAnswer } = {}) {
     async start(controller) {
       send(controller, { type: 'thinking' });
       reader = n8nBody.getReader();
+
+      const handleLine = (raw) => {
+        let obj;
+        try {
+          obj = JSON.parse(raw);
+        } catch {
+          return;
+        }
+        const nodeName = obj.metadata?.nodeName;
+        const isRespond = nodeName === 'Respond' || nodeName === 'Respond refusal' || nodeName === 'Respond welcome';
+        if (obj.type === 'item') {
+          if (isRespond) {
+            let meta;
+            try {
+              meta = JSON.parse(obj.content);
+            } catch {
+              meta = { content: obj.content };
+            }
+            if (meta && typeof meta === 'object' && typeof meta.answer === 'string') {
+              // Any responder payload that carries an answer (a refusal, a
+              // canned welcome, or the answer metadata) goes out as one
+              // item, then a clean meta without the answer.
+              send(controller, { type: 'item', content: meta.answer });
+              answerAcc += meta.answer;
+              const { answer, ...rest } = meta;
+              metaRef = rest;
+              send(controller, { ...rest, type: 'meta' });
+            } else {
+              metaRef = meta && typeof meta === 'object' ? meta : metaRef;
+              send(controller, { ...(meta && typeof meta === 'object' ? meta : {}), type: 'meta' });
+            }
+          } else {
+            answerAcc += obj.content;
+            send(controller, { type: 'item', content: obj.content });
+          }
+        } else if (obj.type === 'end' && isRespond) {
+          send(controller, { type: 'end' });
+          ended = true;
+        }
+      };
+
       try {
         for (;;) {
           const { done, value } = await reader.read();
@@ -97,48 +138,24 @@ function relay(n8nBody, { signal, onDone, onAnswer } = {}) {
             const raw = buffer.slice(0, nl).trim();
             buffer = buffer.slice(nl + 1);
             if (!raw) continue;
-            let obj;
-            try {
-              obj = JSON.parse(raw);
-            } catch {
-              continue;
-            }
-            const nodeName = obj.metadata?.nodeName;
-            const isRespond = nodeName === 'Respond' || nodeName === 'Respond refusal' || nodeName === 'Respond welcome';
-            if (obj.type === 'item') {
-              if (isRespond) {
-                let meta;
-                try {
-                  meta = JSON.parse(obj.content);
-                } catch {
-                  meta = { content: obj.content };
-                }
-                if (meta && typeof meta === 'object' && typeof meta.answer === 'string') {
-                  // Any responder payload that carries an answer (a refusal, a
-                  // canned welcome, or the answer metadata) goes out as one
-                  // item, then a clean meta without the answer.
-                  send(controller, { type: 'item', content: meta.answer });
-                  answerAcc += meta.answer;
-                  const { answer, ...rest } = meta;
-                  metaRef = rest;
-                  send(controller, { ...rest, type: 'meta' });
-                } else {
-                  metaRef = meta && typeof meta === 'object' ? meta : metaRef;
-                  send(controller, { ...(meta && typeof meta === 'object' ? meta : {}), type: 'meta' });
-                }
-              } else {
-                answerAcc += obj.content;
-                send(controller, { type: 'item', content: obj.content });
-              }
-            } else if (obj.type === 'end' && isRespond) {
-              send(controller, { type: 'end' });
-              ended = true;
-            }
+            handleLine(raw);
           }
         }
+        // Flush the tail: a stream that ends without a trailing newline still
+        // carries its final event (usually the brain's end). Without this, the
+        // clean end flag would stay false and the answer cache would never fill.
+        if (buffer.trim()) handleLine(buffer.trim());
         if (!ended) send(controller, { type: 'end' });
       } catch {
-        // The stream died mid answer; end it cleanly so the widget stops.
+        // The stream died mid answer. Flush any final line the upstream had
+        // already sent (best effort), then end the stream cleanly so the
+        // widget stops. The persist step below keeps the partial under the
+        // session key, and the question cache skips it because ended is false.
+        try {
+          if (buffer.trim()) handleLine(buffer.trim());
+        } catch {
+          /* ignore */
+        }
         if (!ended) send(controller, { type: 'end' });
       } finally {
         try {
@@ -147,7 +164,11 @@ function relay(n8nBody, { signal, onDone, onAnswer } = {}) {
           /* ignore */
         }
         try {
-          await onAnswer?.(answerAcc, metaRef);
+          // The third argument tells the caller whether the stream ended
+          // cleanly (the brain's own `end` event arrived). The question cache
+          // must only store complete answers; the session recovery store keeps
+          // partials so a visitor who navigated away can still recover them.
+          await onAnswer?.(answerAcc, metaRef, ended);
         } catch {
           /* ignore */
         }
@@ -238,7 +259,12 @@ export async function handleChat(req, opts = {}) {
   // Store the completed answer under the session so a visitor who navigated
   // away mid answer can recover it from the next page. Best effort: a store
   // failure never breaks the chat response itself.
-  const persistAnswer = async (answer, meta) => {
+  //
+  // The question cache (chatcache) only stores CLEAN ends: an aborted stream,
+  // a timeout, or a dead upstream leaves `clean` false, and a truncated answer
+  // must never be served to the next visitor for 24 hours. The session store
+  // keeps partials regardless, which is the intended recovery behavior.
+  const persistAnswer = async (answer, meta, clean) => {
     if (!store || !answer || !meta) return;
     try {
       const key = `chat:${sessionId}`;
@@ -254,12 +280,14 @@ export async function handleChat(req, opts = {}) {
         createdAt: new Date().toISOString(),
       });
       await store.setJSON(key, list.slice(-50));
-      await store.setJSON(cacheKey, {
-        answer,
-        citations: meta.citations || [],
-        refused: meta.refused === true,
-        at: Date.now(),
-      });
+      if (clean && answer.trim()) {
+        await store.setJSON(cacheKey, {
+          answer,
+          citations: meta.citations || [],
+          refused: meta.refused === true,
+          at: Date.now(),
+        });
+      }
     } catch {
       /* ignore */
     }
