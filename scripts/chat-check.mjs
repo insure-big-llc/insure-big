@@ -10,15 +10,21 @@
  * sandbox (browser launch is blocked there); run it on a normal machine.
  *
  * What it proves:
- *   1. The avatar renders and the panel opens with the welcome state.
+ *   1. The avatar renders, the teaser shows the disclosure once and sticks
+ *      dismissed after reload, and the panel opens with the welcome state.
  *   2. The launcher hides while the panel is open and returns on close.
  *   3. An answered question reveals gradually (the widget typewriter, never
- *      one instant blob) and shows Sources links.
+ *      one instant blob) and shows Sources links in new tabs.
  *   4. A greeting gets a friendly welcome, not a refusal (the disclosure
  *      lives in the widget header).
  *   5. "what will my premium be" refuses with the phones (compliance).
- *   6. "What is the coverage of auto insurance" ANSWERS with sources (the
- *      coverage label no longer refuses informational questions).
+ *   6. "What is the coverage of auto insurance" ANSWERS with sources.
+ *   7. Keyboard only: Enter opens, Enter sends, Escape closes and returns
+ *      focus to the avatar.
+ *   8. The widget never mounts on /get-a-quote, /forms/ pages, or /404.
+ *   9. Reduced motion reveals answers instantly (no typing).
+ *  10. The 21st message in a minute shows the rate limit copy with a phone,
+ *      and a 600 character message is rejected by the bridge with a 400.
  *
  * Exit codes: 0 all checks passed, 1 one or more checks failed, 2 run failed.
  */
@@ -75,6 +81,20 @@ async function main() {
   const launcher = page.locator('.bigc-launcher');
   await launcher.waitFor({ timeout: 15000 });
   check('avatar renders bottom right', await launcher.isVisible());
+
+  // 1b. Teaser shows the disclosure once and stays dismissed after reload.
+  await page.waitForTimeout(4000);
+  const teaser = page.locator('.bigc-teaser');
+  const teaserCount = await teaser.count();
+  check('teaser shows the disclosure after a few seconds', teaserCount === 1, `${teaserCount} teaser(s)`);
+  if (teaserCount === 1) {
+    check('teaser carries the BIG AI assistant disclosure', (await teaser.innerText()).includes('BIG AI assistant'));
+    await teaser.locator('button').click();
+    await page.reload({ waitUntil: 'networkidle' });
+    await launcher.waitFor({ timeout: 15000 });
+    await page.waitForTimeout(4000);
+    check('dismissed teaser stays gone after reload', (await page.locator('.bigc-teaser').count()) === 0);
+  }
 
   // 2. Open the panel; welcome state.
   await launcher.click();
@@ -149,6 +169,81 @@ async function main() {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
   check('closing the panel restores the launcher', await launcher.isVisible());
+
+  // 8. Keyboard only: Enter opens, Enter sends, Escape closes with focus back.
+  await launcher.focus();
+  await page.keyboard.press('Enter');
+  await panel.waitFor({ timeout: 15000 });
+  await page.keyboard.type('hello');
+  await page.keyboard.press('Enter');
+  const beforeKeyboard = await assistantBubbles(page).count();
+  await page.waitForFunction(
+    (n) => document.querySelectorAll('.bigc-msg-assistant').length > n && !document.querySelector('.bigc-caret'),
+    beforeKeyboard,
+    { timeout: 60000 },
+  );
+  check('keyboard only sends a message', true);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  const focusBack = await page.evaluate(() => document.activeElement?.classList?.contains('bigc-launcher'));
+  check('Escape closes and returns focus to the avatar', focusBack);
+
+  // 9. The widget never mounts on the excluded pages.
+  for (const path of ['get-a-quote', 'forms/commercial-intake', '404']) {
+    await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1500);
+    const present = await page.locator('.bigc-launcher').count();
+    check(`no avatar on /${path}`, present === 0, present ? 'avatar found' : '');
+  }
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+
+  // 10. Reduced motion reveals instantly.
+  const reducePage = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  await reducePage.goto(BASE, { waitUntil: 'networkidle' });
+  const reduceLauncher = reducePage.locator('.bigc-launcher');
+  await reduceLauncher.waitFor({ timeout: 15000 });
+  await reduceLauncher.click();
+  await reducePage.locator('.bigc-panel').waitFor({ timeout: 15000 });
+  const reduceBubble = await sendAndWaitForNewBubble(reducePage, 'what is life insurance');
+  const reduceSamples = await reducePage.evaluate(async () => {
+    const out = [];
+    for (let i = 0; i < 5; i += 1) {
+      const bubbles = [...document.querySelectorAll('.bigc-msg-assistant')];
+      const last = bubbles[bubbles.length - 1];
+      out.push(last ? last.textContent.length : 0);
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    return out;
+  });
+  const reduceDistinct = new Set(reduceSamples.filter((n) => n > 0));
+  console.log(`reduced motion samples: [${reduceSamples.join(', ')}]`);
+  check('reduced motion reveals the answer instantly', reduceDistinct.size <= 1, `${reduceDistinct.size} distinct text lengths`);
+  const reduceText = await reduceBubble.innerText();
+  check('reduced motion still shows the full answer', reduceText.trim().length > 40, `${reduceText.length} chars`);
+  await reducePage.close();
+
+  // 11. The 21st message in a minute shows the rate limit copy with a phone.
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await launcher.waitFor({ timeout: 15000 });
+  await launcher.click();
+  await panel.waitFor({ timeout: 15000 });
+  let rateBubble = null;
+  for (let i = 0; i < 21; i += 1) {
+    rateBubble = await sendAndWaitForNewBubble(page, 'what is general liability insurance');
+  }
+  const rateText = await rateBubble.innerText();
+  check('the rate limit copy shows with a phone', rateText.includes('(816)'), rateText.slice(0, 60).replace(/\n/g, ' '));
+
+  // 12. The bridge rejects a 600 character message with a 400.
+  const capStatus = await page.evaluate(async () => {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'x'.repeat(600) }),
+    });
+    return res.status;
+  });
+  check('a 600 character message gets a 400 from the bridge', capStatus === 400, `status ${capStatus}`);
 
   await browser.close();
 
