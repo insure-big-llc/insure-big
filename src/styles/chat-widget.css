@@ -1,0 +1,193 @@
+/**
+ * BIG chat widget, eager part (spec 0010): the launcher and the teaser only.
+ * The panel styles live in chat-widget-panel.css and load with the panel
+ * chunk, so the page carries just this small sheet on first paint.
+ *
+ * All values come from the site's Tailwind @theme tokens (global.css). The
+ * client overrode the site's motion restraint for this widget; every animation
+ * still collapses under prefers-reduced-motion.
+ */
+
+:root {
+  --bigc-z: 60;
+  --bigc-gap: 0.75rem;
+}
+
+/* ── root and launcher ─────────────────────────────────────────────────── */
+
+.bigc-root {
+  position: fixed;
+  right: var(--bigc-gap);
+  bottom: calc(var(--bigc-gap) + var(--quote-bar-height, 0px) + env(safe-area-inset-bottom));
+  z-index: var(--bigc-z);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--bigc-gap);
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+body.no-call-bar .bigc-root {
+  bottom: calc(var(--bigc-gap) + env(safe-area-inset-bottom));
+}
+
+.bigc-launcher {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: radial-gradient(120% 120% at 30% 20%, var(--color-brand-300), var(--color-brand-500));
+  box-shadow: var(--shadow-lift);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+  animation: bigc-pop 0.35s var(--ease-out) both;
+}
+
+.bigc-launcher::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 1px solid var(--color-brand-500);
+  opacity: 0;
+  animation: bigc-ring 2.4s var(--ease-out) 1.6s infinite;
+  pointer-events: none;
+}
+
+.bigc-launcher:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.bigc-launcher:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.bigc-launcher:focus-visible {
+  outline: 3px solid var(--color-brand-600);
+  outline-offset: 3px;
+}
+
+.bigc-launcher img {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  padding: 0.25rem;
+  object-fit: contain;
+}
+
+/* ── teaser bubble ─────────────────────────────────────────────────────── */
+
+.bigc-teaser {
+  position: relative;
+  max-width: 17rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-brand-200);
+  border-radius: 1rem;
+  border-bottom-right-radius: 0.25rem;
+  padding: 0.75rem 0.75rem 0.75rem 0.875rem;
+  box-shadow: var(--shadow-lift);
+  font-size: 0.8125rem;
+  animation: bigc-pop 0.3s var(--ease-out) both;
+}
+
+.bigc-teaser p {
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
+.bigc-teaser button {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 9999px;
+  background: var(--color-surface-alt);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.bigc-teaser button:hover {
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+}
+
+.bigc-teaser button:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+/* ── motion ────────────────────────────────────────────────────────────── */
+
+@keyframes bigc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes bigc-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+/* ── mobile ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .bigc-root {
+    right: 0.5rem;
+    bottom: calc(0.5rem + var(--quote-bar-height, 0px) + env(safe-area-inset-bottom));
+  }
+
+  body.no-call-bar .bigc-root {
+    bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ── reduced motion ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .bigc-launcher,
+  .bigc-teaser {
+    animation: none;
+  }
+
+  .bigc-launcher::after {
+    animation: none;
+    display: none;
+  }
+
+  .bigc-launcher,
+  .bigc-launcher:hover,
+  .bigc-launcher:active {
+    transform: none;
+    transition-duration: 0.01ms;
+  }
+}
