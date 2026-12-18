@@ -44,18 +44,12 @@ async function sendAndWaitForNewBubble(page, text) {
   const before = await assistantBubbles(page).count();
   await page.locator('.bigc-input').fill(text);
   await page.locator('.bigc-send').click();
+  // Wait for the commit: a new assistant bubble exists and the typing caret is
+  // gone. The caret only renders while the draft is streaming, so its absence
+  // means the finished message replaced the draft.
   await page.waitForFunction(
-    (n) => document.querySelectorAll('.bigc-msg-assistant').length > n,
+    (n) => document.querySelectorAll('.bigc-msg-assistant').length > n && !document.querySelector('.bigc-caret'),
     before,
-    { timeout: 60000 },
-  );
-  // Wait for the commit: the send button re-enables once the exchange is done,
-  // so the bubble we read is the finished message, not the typing draft.
-  await page.waitForFunction(
-    () => {
-      const btn = document.querySelector('.bigc-send');
-      return btn && !btn.hasAttribute('disabled');
-    },
     { timeout: 60000 },
   );
   return assistantBubbles(page).last();
