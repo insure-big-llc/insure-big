@@ -49,6 +49,15 @@ async function sendAndWaitForNewBubble(page, text) {
     before,
     { timeout: 60000 },
   );
+  // Wait for the commit: the send button re-enables once the exchange is done,
+  // so the bubble we read is the finished message, not the typing draft.
+  await page.waitForFunction(
+    () => {
+      const btn = document.querySelector('.bigc-send');
+      return btn && !btn.hasAttribute('disabled');
+    },
+    { timeout: 60000 },
+  );
   return assistantBubbles(page).last();
 }
 
@@ -62,7 +71,10 @@ async function main() {
     process.exit(2);
   }
 
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  // Force the typewriter on regardless of the OS animation setting, so the
+  // reveal is exercised on every machine. Reduced motion stays a spec behavior
+  // verified separately.
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
   await page.goto(BASE, { waitUntil: 'networkidle' });
 
   // 1. Avatar renders.
@@ -80,15 +92,17 @@ async function main() {
 
   // 3. Reveal proof: sample the answer text on a timer while the typewriter
   // runs (the wire is one item by design; the widget reveals it gradually).
+  // Sample from the moment the bubble appears until the sources render.
   await panel.locator('.bigc-chip', { hasText: 'general liability' }).click();
-  await panel.locator('.bigc-sources a').first().waitFor({ timeout: 60000 });
 
   const samples = await page.evaluate(async () => {
     const out = [];
-    for (let i = 0; i < 20; i += 1) {
+    for (let i = 0; i < 40; i += 1) {
       const bubbles = [...document.querySelectorAll('.bigc-msg-assistant')];
       const last = bubbles[bubbles.length - 1];
       out.push(last ? last.textContent.length : 0);
+      const hasSources = document.querySelector('.bigc-sources a');
+      if (hasSources && out.length > 2) break;
       await new Promise((r) => setTimeout(r, 150));
     }
     return out;
