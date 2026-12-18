@@ -174,6 +174,9 @@ async function main() {
   await launcher.focus();
   await page.keyboard.press('Enter');
   await panel.waitFor({ timeout: 15000 });
+  // Place focus in the input explicitly: the reopen flow does not guarantee
+  // the auto focus lands before we start typing.
+  await page.locator('.bigc-input').focus();
   await page.keyboard.type('hello');
   await page.keyboard.press('Enter');
   const beforeKeyboard = await assistantBubbles(page).count();
