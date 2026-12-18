@@ -47,14 +47,21 @@ const check = (name, ok, detail = '') => {
 const assistantBubbles = (page) => page.locator('.bigc-msg-assistant');
 
 async function sendAndWaitForNewBubble(page, text) {
-  const before = await assistantBubbles(page).count();
+  // Count only real message bubbles: the welcome bubble lives inside
+  // .bigc-welcome and disappears on the first send, so it must not count.
+  const realBubbles = () => page.evaluate(
+    () => [...document.querySelectorAll('.bigc-msg-assistant')].filter((b) => !b.closest('.bigc-welcome')).length,
+  );
+  const before = await realBubbles();
   await page.locator('.bigc-input').fill(text);
   await page.locator('.bigc-send').click();
   // Wait for the commit: a new assistant bubble exists and the typing caret is
   // gone. The caret only renders while the draft is streaming, so its absence
   // means the finished message replaced the draft.
   await page.waitForFunction(
-    (n) => document.querySelectorAll('.bigc-msg-assistant').length > n && !document.querySelector('.bigc-caret'),
+    (n) =>
+      [...document.querySelectorAll('.bigc-msg-assistant')].filter((b) => !b.closest('.bigc-welcome')).length > n &&
+      !document.querySelector('.bigc-caret'),
     before,
     { timeout: 60000 },
   );
@@ -179,9 +186,13 @@ async function main() {
   await page.locator('.bigc-input').focus();
   await page.keyboard.type('hello');
   await page.keyboard.press('Enter');
-  const beforeKeyboard = await assistantBubbles(page).count();
+  const beforeKeyboard = await page.evaluate(
+    () => [...document.querySelectorAll('.bigc-msg-assistant')].filter((b) => !b.closest('.bigc-welcome')).length,
+  );
   await page.waitForFunction(
-    (n) => document.querySelectorAll('.bigc-msg-assistant').length > n && !document.querySelector('.bigc-caret'),
+    (n) =>
+      [...document.querySelectorAll('.bigc-msg-assistant')].filter((b) => !b.closest('.bigc-welcome')).length > n &&
+      !document.querySelector('.bigc-caret'),
     beforeKeyboard,
     { timeout: 60000 },
   );
