@@ -60,7 +60,7 @@ The floating launcher and chat panel, lazy loaded so it never hurts Core Web Vit
    - [x] Failure states, accessibility, and the 99 score gate (AC-6, AC-7, AC-8)
 - [x] Verify it: `/check verify chat widget` (scripts/chat-check.mjs, 25/25, and the PageSpeed ratification)
 - [x] Test it: `/test chat widget` (scripts/chat-check.mjs and verify-chat.mjs are the durable tests)
-- [ ] Review it (fresh model): `/check review chat widget`
+- [x] Review it (fresh model): `/check review chat widget` (docs/reviews/2026-12-18-chat-widget.md, Changes requested: one major, see the review)
 - [x] Document it: `/document chat widget` (docs/ai-assistant-handbook.md)
 Spec [0010](../../specs/0010-chat-widget/index.md) · code in `site/src/lib/chat-widget/` (bootstrap, panel, stream, storage), `site/src/styles/chat-widget.css` and `chat-widget-panel.css`, `site/src/layouts/BaseLayout.astro`, `site/src/pages/404.astro`, and `site/astro.config.mjs`
 
