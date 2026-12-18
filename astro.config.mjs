@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+import preact from '@astrojs/preact';
 
 /**
  * Canonical URL policy — see website-scope.md §4.
@@ -36,7 +37,12 @@ export default defineConfig({
   // that URL instead, so we control the exact output: no <changefreq>, no
   // <priority> (Google ignores both), no trailing slashes, and every URL derived
   // from the same config the pages use.
-  integrations: [],
+  integrations: [
+    // Preact powers the chat widget panel only (spec 0010). The panel bundle
+    // is reached through a dynamic import in the widget bootstrap, never a
+    // client:* island directive, so it never ships with a page.
+    preact(),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },
