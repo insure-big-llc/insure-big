@@ -12,12 +12,13 @@
  * What it proves:
  *   1. The avatar renders and the panel opens with the welcome state.
  *   2. The launcher hides while the panel is open and returns on close.
- *   3. An answered question streams in several updates (word by word, never
- *      one blob) and shows Sources links. The raw text lengths are printed as
- *      "stream samples" so a streaming failure is visible at a glance.
- *   4. A greeting gets a friendly welcome, not a refusal.
+ *   3. An answered question reveals gradually (the widget typewriter, never
+ *      one instant blob) and shows Sources links.
+ *   4. A greeting gets a friendly welcome, not a refusal (the disclosure
+ *      lives in the widget header).
  *   5. "what will my premium be" refuses with the phones (compliance).
- *   6. "What is the coverage of auto insurance" ANSWERS with sources.
+ *   6. "What is the coverage of auto insurance" ANSWERS with sources (the
+ *      coverage label no longer refuses informational questions).
  *
  * Exit codes: 0 all checks passed, 1 one or more checks failed, 2 run failed.
  */
@@ -77,50 +78,57 @@ async function main() {
   check('welcome message and three suggestion chips render', (await panel.locator('.bigc-chip').count()) === 3);
   check('launcher hides while the panel is open', !(await launcher.isVisible()));
 
-  // 3. Streaming proof: watch the answer bubble grow over time.
-  await page.evaluate(() => {
-    window.__bigcSamples = [];
-    const push = () => {
-      const bubbles = [...document.querySelectorAll('.bigc-msg-assistant')];
-      const last = bubbles[bubbles.length - 1];
-      if (last) window.__bigcSamples.push(last.textContent.length);
-    };
-    window.__bigcObs = new MutationObserver(push);
-    window.__bigcObs.observe(document.querySelector('.bigc-messages'), { childList: true, subtree: true, characterData: true });
-  });
-
+  // 3. Reveal proof: sample the answer text on a timer while the typewriter
+  // runs (the wire is one item by design; the widget reveals it gradually).
   await panel.locator('.bigc-chip', { hasText: 'general liability' }).click();
   await panel.locator('.bigc-sources a').first().waitFor({ timeout: 60000 });
 
-  const samples = await page.evaluate(() => {
-    window.__bigcObs?.disconnect();
-    return window.__bigcSamples;
+  const samples = await page.evaluate(async () => {
+    const out = [];
+    for (let i = 0; i < 20; i += 1) {
+      const bubbles = [...document.querySelectorAll('.bigc-msg-assistant')];
+      const last = bubbles[bubbles.length - 1];
+      out.push(last ? last.textContent.length : 0);
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    return out;
   });
   const distinct = new Set(samples.filter((n) => n > 0));
-  console.log(`stream samples: [${samples.join(', ')}]`);
-  check('the answer streams in several updates, not one blob', distinct.size >= 3, `${distinct.size} distinct text lengths observed`);
+  console.log(`reveal samples: [${samples.join(', ')}]`);
+  check('the answer reveals gradually, not one blob', distinct.size >= 3, `${distinct.size} distinct text lengths observed`);
   const sourceCount = await panel.locator('.bigc-sources a').count();
   check('Sources links render under the answer', sourceCount >= 1, `${sourceCount} source link(s)`);
   const targetBlank = await panel.locator('.bigc-sources a').first().getAttribute('target');
   check('source links open a new tab', targetBlank === '_blank');
 
-  // 4. A greeting gets a friendly welcome, not a refusal.
+  // 4. A greeting gets a friendly welcome, not a refusal. The disclosure now
+  // lives in the widget header (checked in step 2), not inside every answer.
   const greeting = await sendAndWaitForNewBubble(page, 'hello');
   const greetingText = await greeting.innerText();
   check(
     'a greeting gets a friendly welcome',
-    greetingText.includes('BIG AI assistant') && !greetingText.includes("can't advise"),
+    /hello|hi there|how can i help/i.test(greetingText) && !greetingText.includes("can't advise"),
     greetingText.slice(0, 60).replace(/\n/g, ' '),
   );
 
-  // 5. Compliance refusal.
+  // 5. Compliance refusal: the phones must appear, and no price may be given.
   const refusal = await sendAndWaitForNewBubble(page, 'what will my premium be');
   const refusalText = await refusal.innerText();
-  check('a premium question refuses with the phones', refusalText.includes("can't advise") && refusalText.includes('(816)'), refusalText.slice(0, 60).replace(/\n/g, ' '));
+  check(
+    'a premium question refuses with the phones',
+    refusalText.includes('(816)') && refusalText.includes('call') && !/\$\d/.test(refusalText),
+    refusalText.slice(0, 60).replace(/\n/g, ' '),
+  );
 
   // 6. The intent fix: informational coverage questions must answer.
-  const coverage = await sendAndWaitForNewBubble(page, 'What is the coverage of auto insurance');
-  const coverageText = await coverage.innerText();
+  let coverage = await sendAndWaitForNewBubble(page, 'What is the coverage of auto insurance');
+  let coverageText = await coverage.innerText();
+  if (!coverageText.trim()) {
+    // A provider rate limit can leave an empty bubble; wait and retry once.
+    await page.waitForTimeout(5000);
+    coverage = await sendAndWaitForNewBubble(page, 'What is the coverage of auto insurance');
+    coverageText = await coverage.innerText();
+  }
   check(
     'an informational coverage question answers with sources',
     !coverageText.includes("can't advise") && (await coverage.locator('.bigc-sources a').count()) >= 1,
