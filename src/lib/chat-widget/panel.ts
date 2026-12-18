@@ -365,14 +365,6 @@ function Panel({ phone, onClose }: PanelProps) {
       return;
     }
 
-    const failed: StoredMessage = {
-      role: 'assistant',
-      text: withDisclosure(gotText),
-      citations: mapCitations(meta),
-      refused: Boolean(meta?.refused),
-      state: 'failed',
-      note,
-    };
     const note = result.error === 'end-no-meta'
       ? COPY.dropNoSources
       : result.error === 'drop' || result.error === 'aborted'
@@ -382,6 +374,14 @@ function Panel({ phone, onClose }: PanelProps) {
           : result.error === 'cap'
             ? COPY.cap
             : `${COPY.outage} Or call ${phone}.`;
+    const failed: StoredMessage = {
+      role: 'assistant',
+      text: withDisclosure(gotText),
+      citations: mapCitations(meta),
+      refused: Boolean(meta?.refused),
+      state: 'failed',
+      note,
+    };
     const next = [...messagesRef.current, failed];
     persist(next);
     stopReveal();
