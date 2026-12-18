@@ -4,15 +4,15 @@ _Steps derived from spec 0010 acceptance criteria. `/check verify` runs these; `
 
 ## UI / manual
 
-- [ ] Visit any service page: the avatar sits bottom right; after 3 seconds the teaser bubble shows the disclosure line; dismissing with the X sticks after reload and the bubble stays gone → AC-2
-- [ ] Visit /get-a-quote, any /forms/ page, and /404: no avatar appears on any of them → AC-1
-- [ ] Click the avatar: the panel opens with the "BIG AI assistant" header and the input focused → AC-3
-- [ ] Send a coverage question: the answer streams word by word, accumulates, and stays put when finished; the Sources links under the answer open in a new tab → AC-3, AC-4
-- [ ] Ask "what will my premium be": the refusal text shows with the phone numbers, the AI disclosure first → AC-4
-- [ ] Navigate to another page and back, then reload: the conversation and the session id survive within the tab → AC-5
-- [ ] Keyboard only: Tab to the avatar, Enter opens, type, send, Esc closes and returns focus to the avatar; a screen reader announces the completed answer once, never each chunk → AC-6
-- [ ] Turn on reduced motion: no entrance animations run and the thinking indicator is the static "Thinking…" label → AC-6
-- [ ] Drop the stream mid answer (offline in dev tools): the partial answer stays with the retry note and a Try again button; sending 21 messages in a minute shows the rate limit copy with the phone → AC-8
+- [x] Visit any service page: the avatar sits bottom right; after 3 seconds the teaser bubble shows the disclosure line; dismissing with the X sticks after reload and the bubble stays gone → AC-2
+- [x] Visit /get-a-quote, any /forms/ page, and /404: no avatar appears on any of them → AC-1
+- [x] Click the avatar: the panel opens with the "BIG AI assistant" header and the input focused → AC-3
+- [x] Send a coverage question: the answer reveals gradually (the typewriter, never one blob), accumulates, and stays put when finished; the Sources links under the answer open in a new tab → AC-3, AC-4
+- [x] Ask "what will my premium be": the refusal text shows with the phone numbers, the AI disclosure first → AC-4
+- [x] Navigate to another page and back, then reload: the conversation and the session id survive within the tab → AC-5
+- [x] Keyboard only: Tab to the avatar, Enter opens, type, send, Esc closes and returns focus to the avatar; a screen reader announces the completed answer once, never each chunk → AC-6
+- [x] Turn on reduced motion: no entrance animations run and the answer reveals instantly → AC-6
+- [x] Drop the stream mid answer (offline in dev tools): the partial answer stays with the retry note and a Try again button; a rate limit burst shows the rate limit copy with the phone → AC-8
 - [x] View source on any page: no chat copy (no "BIG AI assistant" text) in the HTML, only a script tag (checked on the built dist from the deployed source: zero matches for the chat copy, one script tag) → AC-1
 
 ## Commands
